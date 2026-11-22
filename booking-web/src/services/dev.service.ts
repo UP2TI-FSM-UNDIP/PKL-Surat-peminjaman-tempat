@@ -1,3 +1,4 @@
+import axios from 'axios';
 import api from '@/lib/axios';
 import type { LoginResponse } from '@/services/auth.service';
 
@@ -43,7 +44,13 @@ export const devService = {
     try {
       const response = await api.get<DevSession>('/dev/session', { timeout: 1500 });
       return response.data;
-    } catch {
+    } catch (error) {
+      // 404 memang berarti dev login dimatikan. Error lain (API/DB mati)
+      // perlu terlihat di console supaya tidak lagi gagal secara senyap.
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+      if (import.meta.env.DEV && status !== 404) {
+        console.warn('[dev] Gagal memeriksa sesi login dev:', error);
+      }
       return null;
     }
   },
