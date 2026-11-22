@@ -169,6 +169,14 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -235,9 +243,31 @@
     --accent: oklch(0.926 0.024 228);
     --accent-foreground: oklch(0.379 0.069 221);
 
-    /* Destructive: merah semantik, di luar palet ilustrasi */
+    /* --- Warna semantik (status & feedback, di luar palet ilustrasi) --- */
+    /* Success: hijau status aktif. Navy di atasnya 7.4:1. */
+    --success: oklch(0.696 0.149 162.5);
+    --success-foreground: oklch(0.18 0.035 230);
+    /* Warning: amber status kedaluwarsa. Navy 8.7:1. */
+    --warning: oklch(0.769 0.165 70.1);
+    --warning-foreground: oklch(0.18 0.035 230);
+    /* Error: merah status ditolak. Navy 5.0:1. */
+    --error: oklch(0.637 0.208 25.3);
+    --error-foreground: oklch(0.18 0.035 230);
+    /* Info: biru brand untuk status selesai/informasi. Navy 5.5:1. */
+    --info: oklch(0.634 0.168 247.9);
+    --info-foreground: oklch(0.18 0.035 230);
+
+    /* Destructive: merah aksi berbahaya (beda peran dari --error) */
     --destructive: oklch(0.577 0.245 27.3);
     --destructive-foreground: oklch(0.98 0 0);
+
+    /* --- Warna status kalender: satu sumber kebenaran di CSS --- */
+    --status-active: var(--success);
+    --status-reservation: oklch(0.656 0.212 354.3);
+    --status-cancelled: oklch(0.551 0.023 264.4);
+    --status-expired: var(--warning);
+    --status-rejected: var(--error);
+    --status-completed: oklch(0.623 0.188 259.8);
 
     /* Border & Input: turunan pale blue (#D2E1E8) */
     --border: oklch(0.9 0.018 228);

@@ -39,14 +39,14 @@ describe('status kalender Fase 3', () => {
     ).toEqual(['1', '3', '4']);
   });
 
-  it('setiap status punya warna dan label sesuai SPEC', () => {
+  it('setiap status memakai token warna dan label sesuai SPEC', () => {
     expect(CALENDAR_STATUS_META).toMatchObject({
-      active: { color: '#10b981', label: 'Aktif' },
-      reservation: { color: '#ec4899', label: 'Reservasi' },
-      cancelled: { color: '#6b7280', label: 'Dibatalkan' },
-      expired: { color: '#f59e0b', label: 'Kedaluwarsa' },
-      rejected: { color: '#ef4444', label: 'Ditolak' },
-      completed: { color: '#3b82f6', label: 'Selesai' },
+      active: { color: 'var(--status-active)', label: 'Aktif' },
+      reservation: { color: 'var(--status-reservation)', label: 'Reservasi' },
+      cancelled: { color: 'var(--status-cancelled)', label: 'Dibatalkan' },
+      expired: { color: 'var(--status-expired)', label: 'Kedaluwarsa' },
+      rejected: { color: 'var(--status-rejected)', label: 'Ditolak' },
+      completed: { color: 'var(--status-completed)', label: 'Selesai' },
     });
   });
 });
