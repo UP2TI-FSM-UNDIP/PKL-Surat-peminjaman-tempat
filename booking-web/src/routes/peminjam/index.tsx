@@ -99,7 +99,7 @@ function RouteComponent() {
           label="Total Pengajuan"
           value={isLoading ? '—' : total}
           sub="Semua pengajuan Anda"
-          icon={<FileText className="w-5 h-5 text-primary-strong" />}
+          icon={<FileText className="w-5 h-5 text-primary" />}
           color="bg-accent"
           onClick={() => goToPinjam('ALL')}
         />

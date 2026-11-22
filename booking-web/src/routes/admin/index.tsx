@@ -45,7 +45,7 @@ function RouteComponent() {
       title: 'Total Ruangan Aktif',
       value: isLoading ? '...' : stats?.active_rooms?.toString() || '0',
       icon: DoorOpen,
-      textColor: 'text-primary-strong',
+      textColor: 'text-primary',
       bgLight: 'bg-accent',
       onClick: () => navigate({ to: '/admin/rooms' }),
     },

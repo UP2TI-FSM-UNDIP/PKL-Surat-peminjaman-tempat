@@ -414,7 +414,7 @@ function RouteComponent() {
                       {user.email}
                     </TableCell>
                     <TableCell className='text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
-                      <span className='inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium bg-accent text-primary-strong'>
+                      <span className='inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium bg-accent text-primary'>
                         {user.role?.name || '-'}
                       </span>
                     </TableCell>
@@ -469,14 +469,14 @@ function RouteComponent() {
         <div className='flex flex-col sm:flex-row items-center gap-3 sm:gap-6'>
           <div className='text-xs sm:text-sm text-gray-600 font-medium'>
             Menampilkan{' '}
-            <span className='font-bold text-primary-strong'>
+            <span className='font-bold text-primary'>
               {users.length > 0 ? (currentPage - 1) * 10 + 1 : 0}
             </span>{' '}
             -{' '}
-            <span className='font-bold text-primary-strong'>
+            <span className='font-bold text-primary'>
               {Math.min(currentPage * 10, totalItems)}
             </span>{' '}
-            dari <span className='font-bold text-primary-strong'>{totalItems}</span> entri
+            dari <span className='font-bold text-primary'>{totalItems}</span> entri
           </div>
         </div>
         <div className='flex items-center gap-1 sm:gap-2'>

@@ -260,7 +260,7 @@ function RouteComponent() {
 
   const getCategoryBadge = (category: string) => {
     const styles = {
-      FAKULTAS: 'bg-accent text-primary-strong',
+      FAKULTAS: 'bg-accent text-primary',
       DEPARTEMEN: 'bg-green-100 text-green-700',
       HMD: 'bg-purple-100 text-purple-700',
       BEM: 'bg-orange-100 text-orange-700',

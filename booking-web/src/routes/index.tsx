@@ -31,7 +31,7 @@ function RouteComponent() {
             <div className='space-y-4'>
               <h1 className='text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight'>
                 Kemudahan <br />
-                <span className='marker-highlight text-primary-strong'>Peminjaman</span> <br />
+                <span className='marker-highlight text-primary'>Peminjaman</span> <br />
                 Ruang & Fasilitas
               </h1>
               <p className='text-gray-500 text-lg md:text-xl max-w-lg leading-relaxed'>

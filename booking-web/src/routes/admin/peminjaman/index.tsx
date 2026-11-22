@@ -182,8 +182,8 @@ function RouteComponent() {
             <div className='mt-4 flex items-center justify-between bg-white p-3 sm:p-4 rounded-lg border border-gray-200 shadow-sm'>
                 <div className='text-xs sm:text-sm text-gray-600 font-medium'>
                     Menampilkan{' '}
-                    <span className='font-bold text-primary-strong'>{filteredBookings.length}</span>{' '}
-                    dari <span className='font-bold text-primary-strong'>{bookings.length}</span> entri
+                    <span className='font-bold text-primary'>{filteredBookings.length}</span>{' '}
+                    dari <span className='font-bold text-primary'>{bookings.length}</span> entri
                 </div>
             </div>
 

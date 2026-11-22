@@ -162,7 +162,6 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-primary-strong: var(--primary-strong);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -223,13 +222,10 @@
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.263 0.052 230);
 
-    /* PRIMARY: biru ilustrasi (#078FEA) */
-    --primary: oklch(0.634 0.169 248);
-    /* Label navy (#00141E) di atas biru: 5.5:1. Putih hanya 3.4:1. */
-    --primary-foreground: oklch(0.18 0.035 230);
-    /* PRIMARY-STRONG: biru lebih tua (#0066B1) untuk teks/link.
-       Aman di putih (5.9:1) maupun di pale accent (4.8:1). */
-    --primary-strong: oklch(0.5 0.145 248);
+    /* PRIMARY: biru palet pada step 600 (#0066B1).
+       Satu warna solid untuk semua permukaan berlabel putih (5.9:1). */
+    --primary: oklch(0.5 0.145 248);
+    --primary-foreground: oklch(0.98 0 0);
 
     /* SECONDARY: teal ilustrasi (#014A5C) */
     --secondary: oklch(0.379 0.069 221);
@@ -277,7 +273,7 @@
     --input: oklch(0.9 0.018 228);
 
     /* Ring: primary opaque agar indikator fokus >= 3:1 (3.43:1 di putih) */
-    --ring: oklch(0.634 0.169 248);
+    --ring: oklch(0.5 0.145 248);
 
     /* Chart Colors: biru, teal, navy, steel, merah (merah untuk peringatan) */
     --chart-1: oklch(0.634 0.169 248);
@@ -287,14 +283,15 @@
     --chart-5: oklch(0.577 0.245 27.3);
 
     /* SIDEBAR (Light Mode): panel navy seperti elemen gelap ilustrasi */
-    --sidebar: oklch(0.263 0.052 230);
-    --sidebar-foreground: oklch(0.97 0.008 220);
-    --sidebar-primary: oklch(0.634 0.169 248);
-    --sidebar-primary-foreground: oklch(0.18 0.035 230);
-    --sidebar-accent: oklch(0.32 0.05 228);
-    --sidebar-accent-foreground: oklch(0.97 0.008 220);
-    --sidebar-border: oklch(0.35 0.045 228);
-    --sidebar-ring: oklch(0.634 0.169 248);
+    /* Permukaan sidebar terang; semua nilai diturunkan dari token inti. */
+    --sidebar: var(--muted);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--secondary);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
   }
 
   /* --- DARK MODE VALUES --- */
@@ -310,11 +307,9 @@
     --popover: oklch(0.23 0.03 228);
     --popover-foreground: oklch(0.96 0.01 225);
 
-    /* Primary: biru ilustrasi dinaikkan lightness agar terbaca di bg gelap */
-    --primary: oklch(0.7 0.14 246);
-    --primary-foreground: oklch(0.18 0.035 230);
-    /* Versi lebih terang untuk teks/link di atas bg gelap */
-    --primary-strong: oklch(0.74 0.12 246);
+    /* Primary: biru medium agar teks putih tetap lolos di bg gelap */
+    --primary: oklch(0.546 0.215 262.9);
+    --primary-foreground: oklch(0.98 0 0);
 
     /* Secondary: teal ilustrasi versi gelap */
     --secondary: oklch(0.3 0.05 221);
@@ -331,18 +326,18 @@
 
     --border: oklch(0.33 0.03 228);
     --input: oklch(0.33 0.03 228);
-    --ring: oklch(0.7 0.14 246);
+    --ring: oklch(0.546 0.215 262.9);
 
     /* SIDEBAR (Dark Mode) */
     /* Tetap gelap, menyatu dengan background dark mode */
     --sidebar: oklch(0.16 0.02 228);
     --sidebar-foreground: oklch(0.96 0.01 225);
-    --sidebar-primary: oklch(0.7 0.14 246);
-    --sidebar-primary-foreground: oklch(0.18 0.035 230);
+    --sidebar-primary: oklch(0.546 0.215 262.9);
+    --sidebar-primary-foreground: oklch(0.98 0 0);
     --sidebar-accent: oklch(0.24 0.035 228);
     --sidebar-accent-foreground: oklch(0.96 0.01 225);
     --sidebar-border: oklch(0.27 0.025 228);
-    --sidebar-ring: oklch(0.7 0.14 246);
+    --sidebar-ring: oklch(0.546 0.215 262.9);
   }
 
   /* Global Reset Styles */
@@ -390,14 +385,14 @@
 
 /* --- FullCalendar Base Styles --- */
 .fc {
-  /* Tombol FC membawa teks putih, jadi memakai step strong (5.0:1). */
-  --fc-button-bg-color: var(--primary-strong);
-  --fc-button-border-color: var(--primary-strong);
-  --fc-button-text-color: #ffffff;
-  --fc-button-hover-bg-color: oklch(0.48 0.13 248);
-  --fc-button-hover-border-color: oklch(0.48 0.13 248);
-  --fc-button-active-bg-color: oklch(0.44 0.11 248);
-  --fc-button-active-border-color: oklch(0.44 0.11 248);
+  /* Tombol FC memakai primary solid; hover/active adalah shade turunannya. */
+  --fc-button-bg-color: var(--primary);
+  --fc-button-border-color: var(--primary);
+  --fc-button-text-color: var(--primary-foreground);
+  --fc-button-hover-bg-color: color-mix(in oklab, var(--primary) 88%, black);
+  --fc-button-hover-border-color: color-mix(in oklab, var(--primary) 88%, black);
+  --fc-button-active-bg-color: color-mix(in oklab, var(--primary) 78%, black);
+  --fc-button-active-border-color: color-mix(in oklab, var(--primary) 78%, black);
   --fc-today-bg-color: oklch(0.926 0.024 228 / 0.7);
   /* Status memakai permukaan gelap (600/700), jadi teks event putih. */
   --fc-event-text-color: #ffffff;
@@ -429,7 +424,7 @@
   left: 0.25rem;
   width: calc((100% - 1rem) / 3);
   border-radius: 9999px;
-  background: var(--primary-strong);
+  background: var(--primary);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
   pointer-events: none;
   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -475,7 +470,7 @@
   > .fc-button-group
   > .fc-button.fc-button-active:hover {
   background: transparent;
-  color: #ffffff;
+  color: var(--primary-foreground);
 }
 
 .fc-responsive
@@ -505,7 +500,7 @@
     .fc-toolbar-chunk:last-child
     > .fc-button-group
     > .fc-button.fc-button-active {
-    background: var(--primary-strong);
+    background: var(--primary);
   }
 }
 

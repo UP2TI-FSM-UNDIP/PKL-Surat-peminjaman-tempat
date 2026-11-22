@@ -74,7 +74,7 @@ export function SideBar({ menuSections, footerLink }: SideBarProps) {
                         'group/sidebar-item',
                         isActive
                           ? 'bg-primary! text-primary-foreground! hover:bg-primary!'
-                          : 'hover:bg-secondary! hover:text-secondary-foreground!',
+                          : 'hover:bg-accent! hover:text-secondary!',
                       )}
                     >
                       <Link to={item.url}>
@@ -82,7 +82,7 @@ export function SideBar({ menuSections, footerLink }: SideBarProps) {
                           className={
                             isActive
                               ? 'text-primary-foreground'
-                              : 'text-muted-foreground transition-colors group-hover/sidebar-item:text-secondary-foreground'
+                              : 'text-muted-foreground transition-colors group-hover/sidebar-item:text-secondary'
                           }
                         />
                         <span
@@ -91,7 +91,7 @@ export function SideBar({ menuSections, footerLink }: SideBarProps) {
                             'group-data-[collapsible=icon]:-translate-x-1 group-data-[collapsible=icon]:opacity-0',
                             isActive
                               ? 'text-primary-foreground! font-semibold!'
-                              : 'text-foreground transition-colors group-hover/sidebar-item:text-secondary-foreground',
+                              : 'text-foreground transition-colors group-hover/sidebar-item:text-secondary',
                           )}
                         >
                           {item.title}
