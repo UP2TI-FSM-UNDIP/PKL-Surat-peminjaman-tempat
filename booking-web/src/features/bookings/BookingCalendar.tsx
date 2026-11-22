@@ -148,18 +148,15 @@ export default function BookingCalendar() {
                   aria-pressed={isActive}
                   onClick={() => toggleStatus(status)}
                   className='inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition'
-                  style={{
-                    backgroundColor: isActive ? meta.color : '#fff',
-                    borderColor: meta.color,
-                    // Navy terbaca di semua warna status (5.0–8.7:1); putih gagal.
-                    color: 'var(--primary-foreground)',
-                  }}
+                  style={
+                    isActive
+                      ? { backgroundColor: meta.color, borderColor: meta.color, color: '#fff' }
+                      : { backgroundColor: '#fff', borderColor: meta.color, color: meta.color }
+                  }
                 >
                   <span
                     className='h-2 w-2 rounded-full'
-                    style={{
-                      backgroundColor: isActive ? 'var(--primary-foreground)' : meta.color,
-                    }}
+                    style={{ backgroundColor: isActive ? '#fff' : meta.color }}
                   />
                   {meta.label}
                 </button>

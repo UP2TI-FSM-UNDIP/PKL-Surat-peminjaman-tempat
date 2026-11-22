@@ -80,7 +80,7 @@ export function SegmentedControl<T extends string>({
       >
         <span
           aria-hidden='true'
-          className='pointer-events-none absolute inset-y-1 left-0 rounded-full bg-primary shadow-sm transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform'
+          className='pointer-events-none absolute inset-y-1 left-0 rounded-full bg-primary-strong shadow-sm transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform'
           style={{
             transform: `translateX(${indicator.left}px)`,
             width: indicator.width,
@@ -99,7 +99,7 @@ export function SegmentedControl<T extends string>({
               className={cn(
                 'relative z-10 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors',
                 isActive
-                  ? 'text-primary-foreground'
+                  ? 'text-white'
                   : 'text-gray-600 hover:text-gray-900',
               )}
             >

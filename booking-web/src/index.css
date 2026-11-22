@@ -244,18 +244,19 @@
     --accent-foreground: oklch(0.379 0.069 221);
 
     /* --- Warna semantik (status & feedback, di luar palet ilustrasi) --- */
-    /* Success: hijau status aktif. Navy di atasnya 7.4:1. */
-    --success: oklch(0.696 0.149 162.5);
-    --success-foreground: oklch(0.18 0.035 230);
-    /* Warning: amber status kedaluwarsa. Navy 8.7:1. */
-    --warning: oklch(0.769 0.165 70.1);
-    --warning-foreground: oklch(0.18 0.035 230);
-    /* Error: merah status ditolak. Navy 5.0:1. */
-    --error: oklch(0.637 0.208 25.3);
-    --error-foreground: oklch(0.18 0.035 230);
-    /* Info: biru brand untuk status selesai/informasi. Navy 5.5:1. */
-    --info: oklch(0.634 0.168 247.9);
-    --info-foreground: oklch(0.18 0.035 230);
+    /* Permukaan semantik memakai step gelap agar teks putih lolos AA. */
+    /* Success: hijau status aktif (#047857). Putih 5.5:1. */
+    --success: oklch(0.508 0.105 165.6);
+    --success-foreground: oklch(0.98 0 0);
+    /* Warning: amber status kedaluwarsa (#B45309). Putih 5.0:1. */
+    --warning: oklch(0.555 0.146 49);
+    --warning-foreground: oklch(0.98 0 0);
+    /* Error: merah status ditolak (#DC2626). Putih 4.8:1. */
+    --error: oklch(0.577 0.215 27.3);
+    --error-foreground: oklch(0.98 0 0);
+    /* Info: biru status selesai/informasi (#2563EB). Putih 5.2:1. */
+    --info: oklch(0.546 0.215 262.9);
+    --info-foreground: oklch(0.98 0 0);
 
     /* Destructive: merah aksi berbahaya (beda peran dari --error) */
     --destructive: oklch(0.577 0.245 27.3);
@@ -263,12 +264,13 @@
 
     /* --- Warna status kalender: satu sumber kebenaran di CSS --- */
     --status-active: var(--success);
-    /* Reservasi: fuchsia #D946EF; navy 5.4:1, jarak hue cukup dari biru & merah */
-    --status-reservation: oklch(0.667 0.259 322.1);
-    --status-cancelled: oklch(0.551 0.023 264.4);
+    /* Reservasi: fuchsia #C026D3. Putih 4.7:1, tetap jauh dari biru & merah. */
+    --status-reservation: oklch(0.591 0.257 322.9);
+    /* Dibatalkan: slate #4B5563. Putih 7.6:1. */
+    --status-cancelled: oklch(0.446 0.026 256.8);
     --status-expired: var(--warning);
     --status-rejected: var(--error);
-    --status-completed: oklch(0.623 0.188 259.8);
+    --status-completed: var(--info);
 
     /* Border & Input: turunan pale blue (#D2E1E8) */
     --border: oklch(0.9 0.018 228);
@@ -397,8 +399,8 @@
   --fc-button-active-bg-color: oklch(0.44 0.11 248);
   --fc-button-active-border-color: oklch(0.44 0.11 248);
   --fc-today-bg-color: oklch(0.926 0.024 228 / 0.7);
-  /* Teks event: navy, bukan putih; putih gagal di hijau/pink/amber. */
-  --fc-event-text-color: var(--primary-foreground);
+  /* Status memakai permukaan gelap (600/700), jadi teks event putih. */
+  --fc-event-text-color: #ffffff;
 }
 
 /* View switcher kalender: pill dengan indikator geser seperti SegmentedControl. */
@@ -427,7 +429,7 @@
   left: 0.25rem;
   width: calc((100% - 1rem) / 3);
   border-radius: 9999px;
-  background: var(--primary);
+  background: var(--primary-strong);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
   pointer-events: none;
   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -473,7 +475,7 @@
   > .fc-button-group
   > .fc-button.fc-button-active:hover {
   background: transparent;
-  color: var(--primary-foreground);
+  color: #ffffff;
 }
 
 .fc-responsive
@@ -503,7 +505,7 @@
     .fc-toolbar-chunk:last-child
     > .fc-button-group
     > .fc-button.fc-button-active {
-    background: var(--primary);
+    background: var(--primary-strong);
   }
 }
 
