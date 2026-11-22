@@ -21,7 +21,7 @@ function Calendar({
         caption_label: 'text-base font-bold',
         nav: 'absolute right-1 space-x-1 flex items-center',
         nav_button: cn(
-          'h-8 w-8 bg-transparent p-0 inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-gray-100 border border-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
+          'h-8 w-8 bg-transparent p-0 inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-gray-100 border border-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         ),
         nav_button_previous: '',
         nav_button_next: '',
@@ -35,12 +35,12 @@ function Calendar({
         day: 'h-10 w-10 p-0 relative flex items-center justify-center',
         range_end: 'day-range-end',
         selected:
-          'bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-700 font-bold shadow-sm',
-        today: 'bg-blue-50 text-blue-900 font-bold ring-2 ring-blue-500',
+          'bg-primary text-primary-foreground hover:bg-primary/90 focus:bg-primary/90 font-bold shadow-sm',
+        today: 'bg-accent text-secondary font-bold ring-2 ring-ring',
         outside: 'text-gray-300 opacity-50',
         disabled:
           'text-gray-200 opacity-40 cursor-not-allowed hover:bg-transparent',
-        range_middle: 'aria-selected:bg-blue-100 aria-selected:text-blue-900',
+        range_middle: 'aria-selected:bg-accent aria-selected:text-secondary',
         hidden: 'invisible',
         ...classNames,
       }}

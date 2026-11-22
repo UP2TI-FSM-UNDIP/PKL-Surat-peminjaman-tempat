@@ -336,7 +336,7 @@ function RouteComponent() {
             placeholder='Cari workflow...'
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className='pl-10 text-sm h-11 border-gray-200 focus:ring-blue-500 rounded-xl shadow-sm w-full bg-white'
+            className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring rounded-xl shadow-sm w-full bg-white'
           />
         </div>
       </div>

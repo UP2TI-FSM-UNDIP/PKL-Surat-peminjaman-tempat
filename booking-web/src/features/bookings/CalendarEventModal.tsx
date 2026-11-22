@@ -86,7 +86,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document }: Prop
           <div className='flex flex-wrap items-center gap-2'>
             <DialogTitle className='text-xl'>{event.title}</DialogTitle>
             <span
-              className='inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold text-white'
+              className='inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold text-primary-foreground'
               style={{ backgroundColor: meta.color }}
             >
               {event.status_label}
@@ -98,7 +98,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document }: Prop
         </DialogHeader>
 
         {!document && (
-          <p className='rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800'>
+          <p className='rounded-md border border-border bg-accent p-3 text-sm text-secondary'>
             Ringkasan dokumen tidak tersedia.
           </p>
         )}

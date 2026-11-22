@@ -127,7 +127,7 @@ export function TopBar({
   }
 
   return (
-    <header className={`w-full flex items-center justify-between bg-primary border-b border-gray-100 px-4 sm:px-6 py-4 sm:py-6 h-16 sm:h-20 transition-all`}>
+    <header className={`w-full flex items-center justify-between bg-primary-strong border-b border-gray-100 px-4 sm:px-6 py-4 sm:py-6 h-16 sm:h-20 transition-all`}>
       <div className='flex items-center gap-3'>
         {/* Trigger sidebar untuk layout dengan sidebar (admin, role, dll) */}
         {hasSidebar && <SidebarTrigger className='md:hidden text-white' />}
@@ -161,7 +161,7 @@ export function TopBar({
 
             <button
               onClick={handleLogout}
-              className='inline-flex items-center gap-2 bg-white text-primary hover:bg-gray-100 border border-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl shadow-sm transition-all duration-200 text-xs sm:text-sm font-bold active:scale-95'
+              className='inline-flex items-center gap-2 bg-white text-primary-strong hover:bg-gray-100 border border-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl shadow-sm transition-all duration-200 text-xs sm:text-sm font-bold active:scale-95'
             >
               Logout
             </button>
@@ -182,7 +182,7 @@ export function TopBar({
 
             <Button
               onClick={onLoginClick}
-              className='flex rounded-lg items-center gap-1.5 bg-white text-primary hover:bg-gray-100 border border-white px-6 py-2 font-bold transition-all duration-200 text-sm h-auto active:scale-95 shadow-sm'
+              className='flex rounded-lg items-center gap-1.5 bg-white text-primary-strong hover:bg-gray-100 border border-white px-6 py-2 font-bold transition-all duration-200 text-sm h-auto active:scale-95 shadow-sm'
             >
               <span>{actionLabel}</span>
               <svg xmlns='http://www.w3.org/2000/svg' className='h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 duration-200' fill='none' viewBox='0 0 24 24' stroke='currentColor' strokeWidth={2.5}>
@@ -193,7 +193,7 @@ export function TopBar({
         ) : (
           <Link
             to={actionHref}
-            className='flex rounded-lg items-center gap-1.5 bg-white text-primary hover:bg-gray-100 border border-white px-6 py-2 font-bold transition-all duration-200 text-sm active:scale-95 shadow-sm'
+            className='flex rounded-lg items-center gap-1.5 bg-white text-primary-strong hover:bg-gray-100 border border-white px-6 py-2 font-bold transition-all duration-200 text-sm active:scale-95 shadow-sm'
           >
             {actionLabel}
           </Link>

@@ -127,7 +127,7 @@ export function FileDropZone({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          'group relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 text-center transition-[border-color,background-color,transform] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+          'group relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 text-center transition-[border-color,background-color,transform] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring',
           isDragging
             ? 'scale-[1.01] border-primary bg-primary/5'
             : 'border-gray-300 bg-gray-50 hover:border-primary/60 hover:bg-primary/[0.03]',

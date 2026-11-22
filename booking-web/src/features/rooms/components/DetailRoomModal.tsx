@@ -68,7 +68,7 @@ export function DetailRoomModal({ room, isOpen, onClose }: DetailRoomModalProps)
                     {room.description && (
                         <div className='space-y-1.5'>
                             <p className='text-[10px] uppercase tracking-wider font-bold text-gray-400'>Deskripsi</p>
-                            <p className='text-sm text-gray-600 leading-relaxed bg-blue-50/50 p-3 rounded-lg border border-blue-100/30'>
+                            <p className='text-sm text-gray-600 leading-relaxed bg-accent/50 p-3 rounded-lg border border-border/30'>
                                 {room.description}
                             </p>
                         </div>

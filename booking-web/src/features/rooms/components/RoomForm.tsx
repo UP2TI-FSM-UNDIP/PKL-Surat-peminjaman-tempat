@@ -86,7 +86,7 @@ export function RoomForm({
           onChange={(e) => setFormData({ ...formData, facilities: e.target.value })}
           placeholder='AC, Proyektor, Whiteboard'
           rows={3}
-          className='block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+          className='block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring'
         />
       </div>
       <div className='grid gap-2'>
@@ -101,7 +101,7 @@ export function RoomForm({
           }
           placeholder='Ruang kelas untuk kuliah umum'
           rows={3}
-          className='block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+          className='block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring'
         />
       </div>
 
@@ -163,7 +163,7 @@ export function RoomForm({
         <Button
           type='submit'
           disabled={isSubmitting}
-          className='bg-blue-600 hover:bg-blue-700 text-white'
+          className='bg-primary hover:bg-primary/90 text-primary-foreground'
         >
           {isSubmitting ? 'Menyimpan...' : submitLabel}
         </Button>

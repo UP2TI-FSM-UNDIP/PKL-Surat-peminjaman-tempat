@@ -75,7 +75,7 @@ export function DateSelectionModal({
                 )}
 
                 {dayRule?.day_type === 'weekday' && dayRule.is_bookable && (
-                    <div className='flex gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800'>
+                    <div className='flex gap-2 rounded-md border border-border bg-accent p-3 text-sm text-secondary'>
                         <Info className='w-4 h-4 mt-0.5 shrink-0' />
                         <p>{WEEKDAY_WARNING}</p>
                     </div>
@@ -84,7 +84,7 @@ export function DateSelectionModal({
                 <div className='grid gap-4 py-4'>
                     <Button
                         onClick={handleContinue}
-                        className='w-full h-auto py-6 flex flex-col items-center gap-3 bg-blue-600 hover:bg-blue-700'
+                        className='w-full h-auto py-6 flex flex-col items-center gap-3 bg-primary hover:bg-primary/90'
                     >
                         <Calendar className='w-8 h-8' />
                         <div className='text-center'>

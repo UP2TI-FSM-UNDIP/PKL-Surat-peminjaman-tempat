@@ -168,7 +168,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
                                 <Button
                                     type="submit"
-                                    className="w-full h-13 font-black text-base bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary text-white shadow-lg shadow-primary/30 transition-all duration-300 active:scale-[0.98] rounded-xl tracking-widest uppercase relative overflow-hidden group"
+                                    className="w-full h-13 font-black text-base bg-gradient-to-r from-primary-strong to-secondary hover:from-secondary hover:to-primary-strong text-white shadow-lg shadow-primary/30 transition-all duration-300 active:scale-[0.98] rounded-xl tracking-widest uppercase relative overflow-hidden group"
                                     disabled={isLoading}
                                 >
                                     <span className="relative z-10 flex items-center justify-center gap-2">

@@ -81,7 +81,7 @@ function SsoRedirectPage() {
           <p className="text-sm text-gray-500">{error}</p>
           <button
             onClick={() => navigate({ to: '/' })}
-            className="mt-2 px-6 py-2.5 bg-primary text-white rounded-lg text-sm font-bold hover:bg-primary/90 transition-colors"
+            className="mt-2 px-6 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-bold hover:bg-primary/90 transition-colors"
           >
             Kembali ke Beranda
           </button>

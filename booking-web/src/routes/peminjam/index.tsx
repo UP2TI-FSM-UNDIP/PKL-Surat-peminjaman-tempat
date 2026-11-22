@@ -27,7 +27,7 @@ function StatCard({
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex flex-col gap-3 ${onClick ? 'cursor-pointer hover:shadow-md hover:border-blue-300 transition-all' : ''
+      className={`bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex flex-col gap-3 ${onClick ? 'cursor-pointer hover:shadow-md hover:border-primary/40 transition-all' : ''
         }`}
     >
       <div className="flex items-start justify-between">
@@ -99,8 +99,8 @@ function RouteComponent() {
           label="Total Pengajuan"
           value={isLoading ? '—' : total}
           sub="Semua pengajuan Anda"
-          icon={<FileText className="w-5 h-5 text-blue-600" />}
-          color="bg-blue-50"
+          icon={<FileText className="w-5 h-5 text-primary-strong" />}
+          color="bg-accent"
           onClick={() => goToPinjam('ALL')}
         />
         <StatCard

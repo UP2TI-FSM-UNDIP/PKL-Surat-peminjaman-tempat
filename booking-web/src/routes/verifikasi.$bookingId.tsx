@@ -32,7 +32,7 @@ interface VerifiedBooking {
 
 const STATUS_INFO: Record<VerifiedBooking['status'], { label: string; valid: boolean; className: string }> = {
   APPROVED: { label: 'Disetujui', valid: true, className: 'bg-green-100 text-green-800 border-green-200' },
-  COMPLETED: { label: 'Selesai', valid: true, className: 'bg-blue-100 text-blue-800 border-blue-200' },
+  COMPLETED: { label: 'Selesai', valid: true, className: 'bg-accent text-secondary border-border' },
   PENDING: { label: 'Menunggu Persetujuan', valid: false, className: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
   REJECTED: { label: 'Ditolak', valid: false, className: 'bg-red-100 text-red-800 border-red-200' },
   CANCELLED: { label: 'Dibatalkan', valid: false, className: 'bg-gray-100 text-gray-700 border-gray-200' },

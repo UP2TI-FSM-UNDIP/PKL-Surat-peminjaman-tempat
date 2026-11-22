@@ -19,7 +19,7 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <div
-      className={`bg-white rounded-lg shadow-sm border border-gray-200 p-3 md:p-4 hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between h-full min-h-[85px] ${onClick ? 'cursor-pointer hover:border-blue-300' : ''}`}
+      className={`bg-white rounded-lg shadow-sm border border-gray-200 p-3 md:p-4 hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between h-full min-h-[85px] ${onClick ? 'cursor-pointer hover:border-primary/40' : ''}`}
       onClick={onClick}
     >
       <div className='flex items-start justify-between gap-1 mb-2'>

@@ -96,7 +96,7 @@ export function PaginationBar({
               key={page}
               onClick={() => onPageChange(page)}
               className={`min-w-[32px] h-8 rounded-md text-sm font-medium ${page === currentPage
-                ? 'bg-blue-600 text-white'
+                ? 'bg-primary text-primary-foreground'
                 : 'border border-gray-300 text-gray-700 hover:bg-gray-100'
                 }`}
             >

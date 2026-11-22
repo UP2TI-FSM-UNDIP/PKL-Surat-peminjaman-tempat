@@ -29,7 +29,7 @@ interface VisibleRange {
 
 function EmptyBanner({ children }: { children: ReactNode }) {
   return (
-    <div className='mb-4 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800'>
+    <div className='mb-4 rounded-md border border-border bg-accent p-3 text-sm text-secondary'>
       {children}
     </div>
   );
@@ -148,15 +148,18 @@ export default function BookingCalendar() {
                   aria-pressed={isActive}
                   onClick={() => toggleStatus(status)}
                   className='inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition'
-                  style={
-                    isActive
-                      ? { backgroundColor: meta.color, borderColor: meta.color, color: '#fff' }
-                      : { backgroundColor: '#fff', borderColor: meta.color, color: meta.color }
-                  }
+                  style={{
+                    backgroundColor: isActive ? meta.color : '#fff',
+                    borderColor: meta.color,
+                    // Navy terbaca di semua warna status (5.0–8.7:1); putih gagal.
+                    color: 'var(--primary-foreground)',
+                  }}
                 >
                   <span
                     className='h-2 w-2 rounded-full'
-                    style={{ backgroundColor: isActive ? '#fff' : meta.color }}
+                    style={{
+                      backgroundColor: isActive ? 'var(--primary-foreground)' : meta.color,
+                    }}
                   />
                   {meta.label}
                 </button>

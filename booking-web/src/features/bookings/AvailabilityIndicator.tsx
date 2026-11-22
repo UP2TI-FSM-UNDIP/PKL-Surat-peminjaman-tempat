@@ -13,7 +13,7 @@ export function AvailabilityIndicator({
 }: AvailabilityIndicatorProps) {
     if (isChecking) {
         return (
-            <div className='flex items-center gap-2 p-3 rounded-md text-sm bg-blue-50 text-blue-700'>
+            <div className='flex items-center gap-2 p-3 rounded-md text-sm bg-accent text-primary-strong'>
                 <AlertCircle className='w-4 h-4 animate-pulse' />
                 <span>Mengecek ketersediaan...</span>
             </div>

@@ -43,7 +43,7 @@ export function PolicyAuditTable({ audits }: { audits: PolicyAudit[] }) {
                   ))}
                 </ul>
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-xs font-medium text-blue-700">
+                  <summary className="cursor-pointer text-xs font-medium text-primary-strong">
                     Lihat detail
                   </summary>
                   <pre className="mt-2 max-h-48 overflow-auto rounded-md bg-gray-50 p-2 text-[11px] leading-relaxed">
