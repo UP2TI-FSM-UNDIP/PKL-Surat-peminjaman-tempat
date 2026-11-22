@@ -263,7 +263,8 @@
 
     /* --- Warna status kalender: satu sumber kebenaran di CSS --- */
     --status-active: var(--success);
-    --status-reservation: oklch(0.656 0.212 354.3);
+    /* Reservasi: fuchsia #D946EF; navy 5.4:1, jarak hue cukup dari biru & merah */
+    --status-reservation: oklch(0.667 0.259 322.1);
     --status-cancelled: oklch(0.551 0.023 264.4);
     --status-expired: var(--warning);
     --status-rejected: var(--error);
