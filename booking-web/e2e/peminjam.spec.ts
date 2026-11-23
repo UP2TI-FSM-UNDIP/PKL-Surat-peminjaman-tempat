@@ -61,5 +61,16 @@ test('peminjam melihat daftar pengajuan dan wizard reservasi', async ({
     page.getByRole('button', { name: '1 tanggal, banyak ruang' }),
   ).toBeVisible();
 
+  const formWidth = (await page.locator('form').boundingBox())?.width ?? 0;
+  const groupWidth = (await modeGroup.boundingBox())?.width ?? 0;
+  expect(groupWidth).toBeGreaterThan(formWidth * 0.9);
+  const modeWidths = await modeGroup
+    .getByRole('button')
+    .evaluateAll((buttons) =>
+      buttons.map((button) => button.getBoundingClientRect().width),
+    );
+  expect(modeWidths).toHaveLength(2);
+  expect(modeWidths[0]).toBeCloseTo(modeWidths[1], 0);
+
   assertNoPageErrors();
 });

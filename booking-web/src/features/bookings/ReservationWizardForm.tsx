@@ -168,6 +168,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
   return (
     <form className="space-y-6" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <SegmentedControl
+        fullWidth
         ariaLabel='Mode reservasi'
         value={mode}
         onChange={switchMode}

@@ -19,6 +19,7 @@ type SegmentedControlProps<T extends string> = {
   onChange: (value: T) => void;
   ariaLabel: string;
   className?: string;
+  fullWidth?: boolean;
 };
 
 /**
@@ -31,6 +32,7 @@ export function SegmentedControl<T extends string>({
   onChange,
   ariaLabel,
   className,
+  fullWidth = false,
 }: SegmentedControlProps<T>) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
@@ -71,16 +73,22 @@ export function SegmentedControl<T extends string>({
   }, [measure]);
 
   return (
-    <div className={cn('max-w-full overflow-x-auto scrollbar-none', className)}>
+    <div className={cn('max-w-full overflow-x-auto scrollbar-none', fullWidth && 'w-full', className)}>
       <div
         ref={trackRef}
         role='group'
         aria-label={ariaLabel}
-        className='relative flex w-max gap-1 rounded-full border border-gray-200 bg-gray-50 p-1'
+        className={cn(
+          'relative flex gap-1 rounded-full border border-gray-200 bg-gray-50 p-1',
+          fullWidth ? 'w-full min-w-max' : 'w-max',
+        )}
       >
         <span
           aria-hidden='true'
-          className='pointer-events-none absolute inset-y-1 left-0 rounded-full bg-primary shadow-sm transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform'
+          className={cn(
+            'pointer-events-none absolute inset-y-1 left-0 rounded-full bg-primary shadow-sm will-change-transform',
+            indicator.width > 0 && 'transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          )}
           style={{
             transform: `translateX(${indicator.left}px)`,
             width: indicator.width,
@@ -98,6 +106,7 @@ export function SegmentedControl<T extends string>({
               onClick={() => onChange(option.value)}
               className={cn(
                 'relative z-10 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors',
+                fullWidth && 'flex-1 px-2.5',
                 isActive
                   ? 'text-primary-foreground'
                   : 'text-gray-600 hover:text-gray-900',
