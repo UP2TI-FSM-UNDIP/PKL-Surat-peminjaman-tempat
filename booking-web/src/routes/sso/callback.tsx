@@ -71,7 +71,7 @@ function SsoCallbackPage() {
   if (error) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="bg-white p-8 rounded-2xl shadow-lg max-w-md w-full text-center space-y-4 border border-red-100">
+        <div className="bg-white p-8 rounded-xl shadow-lg max-w-md w-full text-center space-y-4 border border-red-100">
           <div className="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto">
             <svg xmlns="http://www.w3.org/2000/svg" className="w-7 h-7 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M12 3C6.477 3 2 7.477 2 12s4.477 9 10 9 10-4.477 10-9S17.523 3 12 3z" />
@@ -92,7 +92,7 @@ function SsoCallbackPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="bg-white p-8 rounded-2xl shadow-lg max-w-sm w-full text-center space-y-4">
+      <div className="bg-white p-8 rounded-xl shadow-lg max-w-sm w-full text-center space-y-4">
         <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
           <svg className="animate-spin h-7 w-7 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />

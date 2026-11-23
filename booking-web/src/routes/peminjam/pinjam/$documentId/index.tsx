@@ -120,7 +120,7 @@ function DetailPage() {
               Lihat receipt
             </Button>
             {receipts[booking.id] && (
-              <pre className="max-h-64 overflow-auto rounded bg-muted p-2 text-xs">
+              <pre className="max-h-64 overflow-auto rounded-md bg-muted p-2 text-xs">
                 {JSON.stringify(receipts[booking.id], null, 2)}
               </pre>
             )}
