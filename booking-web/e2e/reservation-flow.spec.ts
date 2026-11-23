@@ -13,8 +13,17 @@ test.describe('reservasi multi-slot', () => {
     const dates = bookingDates(test.info().retry);
     await page.goto('./peminjam/pinjam/baru');
     await page.getByRole('button', { name: '1 ruang, banyak tanggal' }).click();
+    const rowDate = page.locator('#slot-0-booking-date');
+    await expect(rowDate).toBeDisabled();
+    await expect(
+      page.getByRole('button', { name: 'Tambah tanggal' }),
+    ).toBeDisabled();
     await page.getByLabel('Ruang').click();
     await page.getByRole('option', { name: /F104/ }).click();
+    await expect(rowDate).toBeEnabled();
+    await expect(
+      page.getByRole('button', { name: 'Tambah tanggal' }),
+    ).toBeEnabled();
     await page.getByPlaceholder('Nama kegiatan / tujuan').fill('Rapat Panitia');
     await page.getByLabel('Nama ketua pelaksana').fill('Budi');
     await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
@@ -29,7 +38,16 @@ test.describe('reservasi multi-slot', () => {
   test('menampilkan Buka Sekat hanya untuk ruang bersebelahan', async ({ page }) => {
     await page.goto('./peminjam/pinjam/baru');
     await page.getByRole('button', { name: '1 tanggal, banyak ruang' }).click();
+    const rowRoom = page.getByRole('combobox', { name: 'Ruang' }).first();
+    await expect(rowRoom).toBeDisabled();
+    await expect(
+      page.getByRole('button', { name: 'Tambah ruang' }),
+    ).toBeDisabled();
     await pickDate(page, 'Tanggal', '2026-12-01');
+    await expect(rowRoom).toBeEnabled();
+    await expect(
+      page.getByRole('button', { name: 'Tambah ruang' }),
+    ).toBeEnabled();
     await page.getByRole('button', { name: 'Tambah ruang' }).click();
     await page.getByLabel('Ruang').nth(0).click();
     await page.getByRole('option', { name: /F104/ }).click();

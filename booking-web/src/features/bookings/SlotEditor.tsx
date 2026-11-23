@@ -47,6 +47,8 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
       end_time: mode === 'one_date_many_rooms' ? '16:30' : '16:30',
     });
   };
+  const canAddRow = fields.length < maxRows
+    && (mode === 'one_room_many_dates' ? Boolean(roomId) : Boolean(bookingDate));
 
   return (
     <div className="space-y-3">
@@ -66,6 +68,9 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
           ? roomId
           : row?.room_id;
         const dayRule = rulesByDate[rowDate ?? ''];
+        const dayTypeLabel = dayRule
+          ? dayRule.day_type === 'saturday' ? 'Sabtu' : 'Hari kerja'
+          : 'Belum dipilih';
         const roomRule = dayRule?.rooms.find((room) => room.id === rowRoomId);
         const openTime = dayRule?.open_time ?? undefined;
         const maxEnd = roomRule?.max_end_time;
@@ -95,6 +100,7 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
                       onChange={dateField.onChange}
                       onBlur={dateField.onBlur}
                       aria-label="Tanggal"
+                      disabled={!roomId}
                     />
                   )}
                 />
@@ -108,6 +114,7 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
                       rooms={rooms}
                       value={roomField.value || null}
                       onChange={roomField.onChange}
+                      disabled={!bookingDate}
                     />
                   )}
                 />
@@ -115,7 +122,7 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
               <span className="text-sm text-muted-foreground">
                 {mode === 'one_room_many_dates'
                   ? rooms.find((room) => room.id === roomId)?.code ?? 'Belum dipilih'
-                  : rulesByDate[bookingDate]?.day_type === 'saturday' ? 'Sabtu' : 'Hari kerja'}
+                  : dayTypeLabel}
               </span>
               <Controller
                 control={control}
@@ -160,7 +167,7 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
           </div>
         );
       })}
-      <Button type="button" variant="outline" onClick={addRow} disabled={fields.length >= maxRows}>
+      <Button type="button" variant="outline" onClick={addRow} disabled={!canAddRow}>
         {mode === 'one_room_many_dates' ? 'Tambah tanggal' : 'Tambah ruang'}
       </Button>
     </div>
