@@ -164,7 +164,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className='bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden'>
+    <div className='bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden'>
       <div className='overflow-x-auto'>
         <Table className='w-full'>
           <TableHeader>

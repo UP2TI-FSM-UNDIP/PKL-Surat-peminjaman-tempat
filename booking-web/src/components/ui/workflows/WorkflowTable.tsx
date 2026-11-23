@@ -46,7 +46,7 @@ export function WorkflowTable({
   getCategoryLabel,
 }: WorkflowTableProps) {
   return (
-    <div className='bg-white rounded-lg shadow overflow-x-auto'>
+    <div className='bg-white rounded-xl shadow overflow-x-auto'>
       <Table>
         <TableHeader>
           <TableRow>
