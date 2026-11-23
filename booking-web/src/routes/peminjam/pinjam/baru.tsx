@@ -11,7 +11,6 @@ function NewReservationPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Reservasi Ruang</h1>
-        <p className="text-sm text-muted-foreground">Pilih slot terlebih dahulu. Slot akan ditahan setelah reservasi dibuat.</p>
       </div>
       <ReservationWizardForm
         intent="reservation"
