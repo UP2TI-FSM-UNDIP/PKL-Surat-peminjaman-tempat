@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { Controller, useFieldArray, useWatch, type Control, type UseFormSetValue } from 'react-hook-form';
-import { Input } from '@/components/ui/input';
-import { DateInput } from '@/components/ui/date-input';
+import { DatePicker } from '@/components/ui/date-picker';
+import { TimePicker } from '@/components/ui/time-picker';
 import { Button } from '@/components/ui/button/button';
 import { Trash2 } from 'lucide-react';
+import { addMinutes } from '@/lib/time';
 import type { Room } from '@/services/room.service';
 import type { BookingRuleDate, ReservationMode } from '@/types/reservation';
 import type { ReservationWizardValues } from './reservationForm.types';
@@ -18,9 +19,10 @@ interface Props {
   maxRows: number;
   rowErrors: Record<number, string[]>;
   availability?: Record<number, boolean>;
+  minBookingDate: string;
 }
 
-export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRows, rowErrors, availability }: Props) {
+export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRows, rowErrors, availability, minBookingDate }: Props) {
   const { fields, append, remove } = useFieldArray({ control, name: 'slots' });
   const roomId = useWatch({ control, name: 'room_id' });
   const bookingDate = useWatch({ control, name: 'booking_date' });
@@ -48,7 +50,7 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
 
   return (
     <div className="space-y-3">
-      <div className="hidden gap-2 text-xs font-medium text-muted-foreground md:grid md:grid-cols-[1fr_1fr_110px_110px_44px]">
+      <div className="hidden gap-2 text-xs font-medium text-muted-foreground md:grid md:grid-cols-[1fr_1fr_128px_128px_44px]">
         <span>{mode === 'one_room_many_dates' ? 'Tanggal' : 'Ruang'}</span>
         <span>Keterangan</span>
         <span>Mulai</span>
@@ -56,23 +58,42 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
         <span />
       </div>
       {fields.map((field, index) => {
-        const rowSlot = slots[index];
-        const date = mode === 'one_room_many_dates' ? rowSlot?.booking_date : bookingDate;
-        const rowRoomId = mode === 'one_room_many_dates' ? roomId : rowSlot?.room_id;
-        const rule = rulesByDate[date ?? ''];
-        const maxEnd = rule?.rooms.find((room) => room.id === rowRoomId)?.max_end_time ?? '16:30';
+        const row = slots[index];
+        const rowDate = mode === 'one_room_many_dates'
+          ? row?.booking_date
+          : bookingDate;
+        const rowRoomId = mode === 'one_room_many_dates'
+          ? roomId
+          : row?.room_id;
+        const dayRule = rulesByDate[rowDate ?? ''];
+        const roomRule = dayRule?.rooms.find((room) => room.id === rowRoomId);
+        const openTime = dayRule?.open_time ?? undefined;
+        const maxEnd = roomRule?.max_end_time;
+        const startTime = row?.start_time ?? '';
+        const canEditTime = Boolean(
+          dayRule?.is_bookable && openTime && maxEnd && rowRoomId,
+        );
+        const maxStart = canEditTime && maxEnd
+          ? addMinutes(maxEnd, -1)
+          : undefined;
+        const minEnd = canEditTime && startTime
+          ? addMinutes(startTime, 1)
+          : undefined;
+
         return (
           <div key={field.id} className="space-y-1 rounded-lg border p-3">
-            <div className="grid gap-2 md:grid-cols-[1fr_1fr_110px_110px_44px] md:items-center">
+            <div className="grid gap-2 md:grid-cols-[1fr_1fr_128px_128px_44px] md:items-center">
               {mode === 'one_room_many_dates' ? (
                 <Controller
                   control={control}
                   name={`slots.${index}.booking_date`}
                   render={({ field: dateField }) => (
-                    <DateInput
+                    <DatePicker
                       id={`slot-${index}-booking-date`}
+                      min={minBookingDate}
                       value={dateField.value}
                       onChange={dateField.onChange}
+                      onBlur={dateField.onBlur}
                       aria-label="Tanggal"
                     />
                   )}
@@ -99,12 +120,32 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
               <Controller
                 control={control}
                 name={`slots.${index}.start_time`}
-                render={({ field: timeField }) => <Input type="time" aria-label="Jam mulai" value={timeField.value} onChange={timeField.onChange} />}
+                render={({ field: timeField }) => (
+                  <TimePicker
+                    aria-label="Jam mulai"
+                    value={timeField.value}
+                    onChange={timeField.onChange}
+                    onBlur={timeField.onBlur}
+                    disabled={!canEditTime}
+                    minTime={canEditTime ? openTime : undefined}
+                    maxTime={canEditTime ? maxStart : undefined}
+                  />
+                )}
               />
               <Controller
                 control={control}
                 name={`slots.${index}.end_time`}
-                render={({ field: timeField }) => <Input type="time" aria-label="Jam selesai" max={maxEnd} value={timeField.value} onChange={timeField.onChange} />}
+                render={({ field: timeField }) => (
+                  <TimePicker
+                    aria-label="Jam selesai"
+                    value={timeField.value}
+                    onChange={timeField.onChange}
+                    onBlur={timeField.onBlur}
+                    disabled={!canEditTime}
+                    minTime={canEditTime ? minEnd : undefined}
+                    maxTime={canEditTime ? maxEnd : undefined}
+                  />
+                )}
               />
               <Button type="button" variant="ghost" size="icon" aria-label="Hapus slot" onClick={() => remove(index)}>
                 <Trash2 className="h-4 w-4" />

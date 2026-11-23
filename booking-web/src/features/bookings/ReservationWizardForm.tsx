@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
+import { addDays, format } from 'date-fns';
 import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input';
-import { DateInput } from '@/components/ui/date-input';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Label } from '@/components/ui/label';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { toast } from 'sonner';
 import { roomService } from '@/services/room.service';
 import { reservationService } from '@/services/reservation.service';
@@ -41,6 +43,11 @@ const defaults: ReservationWizardValues = {
   buka_sekat: false,
 };
 
+const MODE_OPTIONS = [
+  { value: 'one_room_many_dates', label: '1 ruang, banyak tanggal' },
+  { value: 'one_date_many_rooms', label: '1 tanggal, banyak ruang' },
+] as const;
+
 export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi', onSuccess }: Props) {
   const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<ReservationWizardValues>({ defaultValues: defaults });
   const mode = useWatch({ control, name: 'mode' });
@@ -55,8 +62,12 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
 
   const roomsQuery = useQuery({ queryKey: ['rooms', 'ACTIVE'], queryFn: () => roomService.getRooms({ status: 'ACTIVE' }) });
   const rooms = useMemo(() => roomsQuery.data ?? [], [roomsQuery.data]);
-  const dates = slots.map((slot) => slot.booking_date);
+  const today = new Date();
+  const todayIso = format(today, 'yyyy-MM-dd');
+  const dates = [...slots.map((slot) => slot.booking_date), todayIso];
   const { rulesByDate, isLoading: rulesLoading } = useBookingRules(dates);
+  const minBookingDays = rulesByDate[todayIso]?.min_booking_days ?? 1;
+  const minBookingDate = format(addDays(today, minBookingDays), 'yyyy-MM-dd');
   const roomsById = useMemo<Record<number, RoomAdjacency | undefined>>(
     () => Object.fromEntries(rooms.map((room) => [room.id, { id: room.id, adjacent_group: room.adjacent_group ?? null, adjacent_position: room.adjacent_position ?? null }])),
     [rooms],
@@ -112,6 +123,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
   });
 
   const switchMode = (nextMode: ReservationWizardValues['mode']) => {
+    if (nextMode === mode) return;
     setValue('mode', nextMode);
     setValue('room_id', null);
     setValue('booking_date', '');
@@ -155,14 +167,12 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
 
   return (
     <form className="space-y-6" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
-      <div className="flex gap-2">
-        <Button type="button" variant={mode === 'one_room_many_dates' ? 'default' : 'outline'} onClick={() => switchMode('one_room_many_dates')}>
-          1 ruang, banyak tanggal
-        </Button>
-        <Button type="button" variant={mode === 'one_date_many_rooms' ? 'default' : 'outline'} onClick={() => switchMode('one_date_many_rooms')}>
-          1 tanggal, banyak ruang
-        </Button>
-      </div>
+      <SegmentedControl
+        ariaLabel='Mode reservasi'
+        value={mode}
+        onChange={switchMode}
+        options={MODE_OPTIONS}
+      />
 
       {mode === 'one_room_many_dates' ? (
         <div className="space-y-2">
@@ -182,8 +192,9 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
             control={control}
             name="booking_date"
             render={({ field }) => (
-              <DateInput
+              <DatePicker
                 id="booking_date"
+                min={minBookingDate}
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -203,6 +214,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
         maxRows={maxRows}
         rowErrors={rowErrors}
         availability={availability}
+        minBookingDate={minBookingDate}
       />
 
       <BukaSekatField control={control} roomsById={roomsById} />

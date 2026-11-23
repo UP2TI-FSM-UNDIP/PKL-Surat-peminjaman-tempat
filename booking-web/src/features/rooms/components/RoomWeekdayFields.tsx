@@ -1,5 +1,6 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { TimePicker } from '@/components/ui/time-picker';
 import {
   Select,
   SelectContent,
@@ -72,13 +73,14 @@ export function RoomWeekdayFields({ value, onChange }: RoomWeekdayFieldsProps) {
         <label htmlFor='weekday-max-end' className='text-sm font-medium'>
           Batas akhir hari kerja
         </label>
-        <Input
+        <TimePicker
           id='weekday-max-end'
-          type='time'
           value={value.weekdayMaxEndTime}
-          onChange={(event) =>
-            onChange({ weekdayMaxEndTime: event.target.value })
-          }
+          onChange={(next) => onChange({ weekdayMaxEndTime: next })}
+          placeholder='Ikuti default (16:30)'
+          defaultValue='16:30'
+          clearable
+          aria-label='Batas akhir hari kerja'
         />
         <p className='text-xs text-gray-500'>
           Kosong berarti memakai batas default 16:30.
