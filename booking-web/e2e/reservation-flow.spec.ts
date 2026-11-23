@@ -44,6 +44,7 @@ test.describe('reservasi multi-slot', () => {
       page.getByRole('button', { name: 'Tambah ruang' }),
     ).toBeDisabled();
     await pickDate(page, 'Tanggal', '2026-12-01');
+    await expect(page.getByText('Ruang tidak dibuka pada tanggal ini.')).toHaveCount(0);
     await expect(rowRoom).toBeEnabled();
     await expect(
       page.getByRole('button', { name: 'Tambah ruang' }),
