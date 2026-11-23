@@ -20,6 +20,8 @@ import {
 import { authService } from '@/services/auth.service';
 import type { CalendarDocument, CalendarEvent } from '@/types/calendar';
 import { CALENDAR_STATUS_META, TERMINAL_STATUSES } from './calendarStatus';
+import { RoomLabel } from './RoomLabel';
+import { roomNameLabel } from './roomDisplay';
 
 interface Props {
   open: boolean;
@@ -107,7 +109,15 @@ export function CalendarEventModal({ open, onOpenChange, event, document }: Prop
           <InfoRow label='Tujuan / Kegiatan' value={document?.purpose ?? '-'} className='sm:col-span-2' />
           <InfoRow label='Tanggal' value={formatDate(event.booking_date)} />
           <InfoRow label='Waktu' value={`${event.start_time}–${event.end_time}`} />
-          <InfoRow label='Ruangan' value={`${event.room.code} — ${event.room.name}`} />
+          <InfoRow
+            label='Ruangan'
+            value={
+              <RoomLabel
+                room={event.room}
+                secondary={roomNameLabel(event.room)}
+              />
+            }
+          />
           <InfoRow
             label='Peminjam'
             value={

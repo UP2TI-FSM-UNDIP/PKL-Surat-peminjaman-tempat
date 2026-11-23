@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { roomService } from '@/services/room.service';
 import { reservationService } from '@/services/reservation.service';
@@ -20,6 +19,7 @@ import type { ReservationContent } from '@/types/reservation';
 import { SlotEditor } from './SlotEditor';
 import { BukaSekatField } from './BukaSekatField';
 import { DayRuleAlert } from './DayRuleAlert';
+import { RoomCombobox } from './RoomCombobox';
 import type { ReservationWizardValues } from './reservationForm.types';
 
 interface Props {
@@ -166,13 +166,14 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
 
       {mode === 'one_room_many_dates' ? (
         <div className="space-y-2">
-          <Label>Ruang</Label>
-          <Select value={String(roomId ?? '')} onValueChange={(value) => setValue('room_id', Number(value))}>
-            <SelectTrigger aria-label="Ruang"><SelectValue placeholder="Pilih ruang" /></SelectTrigger>
-            <SelectContent>
-              {selectableRooms.map((room) => <SelectItem key={room.id} value={String(room.id)}>{room.code} — {room.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <Label htmlFor="room">Ruang</Label>
+          <RoomCombobox
+            id="room"
+            ariaLabel="Ruang"
+            rooms={selectableRooms}
+            value={roomId}
+            onChange={(roomId) => setValue('room_id', roomId)}
+          />
         </div>
       ) : (
         <div className="space-y-2">

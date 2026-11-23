@@ -3,11 +3,11 @@ import { Controller, useFieldArray, useWatch, type Control, type UseFormSetValue
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Button } from '@/components/ui/button/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Trash2 } from 'lucide-react';
 import type { Room } from '@/services/room.service';
 import type { BookingRuleDate, ReservationMode } from '@/types/reservation';
 import type { ReservationWizardValues } from './reservationForm.types';
+import { RoomCombobox } from './RoomCombobox';
 
 interface Props {
   control: Control<ReservationWizardValues>;
@@ -82,14 +82,12 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
                   control={control}
                   name={`slots.${index}.room_id`}
                   render={({ field: roomField }) => (
-                    <Select value={String(roomField.value || '')} onValueChange={(value) => roomField.onChange(Number(value))}>
-                      <SelectTrigger aria-label="Ruang"><SelectValue placeholder="Pilih ruang" /></SelectTrigger>
-                      <SelectContent>
-                        {rooms.map((room) => (
-                          <SelectItem key={room.id} value={String(room.id)}>{room.code} — {room.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <RoomCombobox
+                      ariaLabel="Ruang"
+                      rooms={rooms}
+                      value={roomField.value || null}
+                      onChange={roomField.onChange}
+                    />
                   )}
                 />
               )}
