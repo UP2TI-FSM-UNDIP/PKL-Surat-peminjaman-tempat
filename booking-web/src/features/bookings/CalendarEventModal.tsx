@@ -47,7 +47,7 @@ function InfoRow({
   className?: string;
 }) {
   return (
-    <div className={`rounded-md border bg-gray-50/80 p-3 ${className ?? ''}`}>
+    <div className={`rounded-lg border bg-gray-50/80 p-3 ${className ?? ''}`}>
       <p className='text-xs text-gray-500'>{label}</p>
       <p className='text-sm font-semibold text-gray-900 break-words'>
         {value ?? '-'}
@@ -98,7 +98,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document }: Prop
         </DialogHeader>
 
         {!document && (
-          <p className='rounded-md border border-border bg-accent p-3 text-sm text-secondary'>
+          <p className='rounded-lg border border-border bg-accent p-3 text-sm text-secondary'>
             Ringkasan dokumen tidak tersedia.
           </p>
         )}
@@ -129,7 +129,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document }: Prop
         </div>
 
         {TERMINAL_STATUSES.includes(event.display_status) && (
-          <div className={`rounded-md border p-3 text-sm ${reasonTone}`}>
+          <div className={`rounded-lg border p-3 text-sm ${reasonTone}`}>
             <p className='font-medium'>Alasan</p>
             <p>{event.status_reason ?? 'Tidak ada catatan alasan.'}</p>
           </div>

@@ -239,7 +239,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
 
       {formErrors.map((error) => <p key={error} className="text-sm text-destructive">{error}</p>)}
       {conflicts.length > 0 && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+        <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
           Beberapa slot bentrok. Periksa baris yang ditandai.
         </div>
       )}

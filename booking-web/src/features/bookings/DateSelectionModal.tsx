@@ -65,7 +65,7 @@ export function DateSelectionModal({
                 </DialogHeader>
 
                 {dateIssue && (
-                    <div className='flex gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800'>
+                    <div className='flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800'>
                         <Info className='w-4 h-4 mt-0.5 shrink-0' />
                         <div>
                             <p className='font-medium'>Tanggal ini tidak bisa dipinjam.</p>
@@ -75,7 +75,7 @@ export function DateSelectionModal({
                 )}
 
                 {dayRule?.day_type === 'weekday' && dayRule.is_bookable && (
-                    <div className='flex gap-2 rounded-md border border-border bg-accent p-3 text-sm text-secondary'>
+                    <div className='flex gap-2 rounded-lg border border-border bg-accent p-3 text-sm text-secondary'>
                         <Info className='w-4 h-4 mt-0.5 shrink-0' />
                         <p>{WEEKDAY_WARNING}</p>
                     </div>

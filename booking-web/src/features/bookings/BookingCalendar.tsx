@@ -29,7 +29,7 @@ interface VisibleRange {
 
 function EmptyBanner({ children }: { children: ReactNode }) {
   return (
-    <div className='mb-4 rounded-md border border-border bg-accent p-3 text-sm text-secondary'>
+    <div className='mb-4 rounded-lg border border-border bg-accent p-3 text-sm text-secondary'>
       {children}
     </div>
   );
@@ -131,7 +131,7 @@ export default function BookingCalendar() {
 
   return (
     <>
-      <div className='bg-white rounded-lg shadow-sm border border-gray-200 p-4 fc-responsive'>
+      <div className='bg-white rounded-xl shadow-sm border border-gray-200 p-4 fc-responsive'>
         <div className='mb-4'>
           <p className='mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500'>
             Legenda dan filter
@@ -166,7 +166,7 @@ export default function BookingCalendar() {
         </div>
 
         {isError && (
-          <div className='mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-md text-sm'>
+          <div className='mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm'>
             Gagal memuat data kalender. Silakan coba lagi.
           </div>
         )}
@@ -180,7 +180,7 @@ export default function BookingCalendar() {
 
         <div ref={containerRef} className='relative'>
           {isFetching && data && (
-            <div className='absolute right-2 top-2 z-10 rounded bg-white/90 px-2 py-1 text-xs text-gray-500 shadow'>
+            <div className='absolute right-2 top-2 z-10 rounded-md bg-white/90 px-2 py-1 text-xs text-gray-500 shadow'>
               Memuat…
             </div>
           )}

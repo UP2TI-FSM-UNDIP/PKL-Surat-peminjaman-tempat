@@ -62,7 +62,7 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
         const rule = rulesByDate[date ?? ''];
         const maxEnd = rule?.rooms.find((room) => room.id === rowRoomId)?.max_end_time ?? '16:30';
         return (
-          <div key={field.id} className="space-y-1 rounded-md border p-3">
+          <div key={field.id} className="space-y-1 rounded-lg border p-3">
             <div className="grid gap-2 md:grid-cols-[1fr_1fr_110px_110px_44px] md:items-center">
               {mode === 'one_room_many_dates' ? (
                 <Controller
