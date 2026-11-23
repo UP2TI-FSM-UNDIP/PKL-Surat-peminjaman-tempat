@@ -27,7 +27,7 @@ export function DetailRoomModal({ room, isOpen, onClose }: DetailRoomModalProps)
                                 {room.images.map((path, idx) => (
                                     <div
                                         key={idx}
-                                        className='relative flex-shrink-0 w-full sm:w-80 aspect-video rounded-xl overflow-hidden bg-gray-100 border border-gray-200 snap-center shadow-sm'
+                                        className='relative flex-shrink-0 w-full sm:w-80 aspect-video rounded-lg overflow-hidden bg-gray-100 border border-gray-200 snap-center shadow-sm'
                                     >
                                         <img
                                             src={`${import.meta.env.VITE_API_URL}/rooms/${room.id}/image?path=${encodeURIComponent(path)}`}
@@ -38,23 +38,23 @@ export function DetailRoomModal({ room, isOpen, onClose }: DetailRoomModalProps)
                                 ))}
                             </div>
                         ) : (
-                            <div className='w-full aspect-video rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400'>
+                            <div className='w-full aspect-video rounded-lg bg-gray-50 border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400'>
                                 <Camera className='h-12 w-12 mb-2 opacity-20' />
                                 <p className='text-xs font-medium'>Belum ada foto ruangan</p>
                             </div>
                         )}
                     </div>
 
-                    <div className='grid grid-cols-2 gap-6 bg-gray-50 p-4 rounded-xl border border-gray-100'>
+                    <div className='grid grid-cols-2 gap-6 bg-gray-50 p-4 rounded-lg border border-gray-100'>
                         <div>
                             <p className='text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1'>Kode Ruang</p>
-                            <p className='text-sm font-semibold text-gray-900 bg-white px-3 py-2 rounded-lg border border-gray-200 shadow-sm inline-block min-w-[80px] text-center'>
+                            <p className='text-sm font-semibold text-gray-900 bg-white px-3 py-2 rounded-md border border-gray-200 shadow-sm inline-block min-w-[80px] text-center'>
                                 {room.code}
                             </p>
                         </div>
                         <div>
                             <p className='text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1'>Kapasitas</p>
-                            <p className='text-sm font-semibold text-gray-900 bg-white px-3 py-2 rounded-lg border border-gray-200 shadow-sm inline-block min-w-[80px] text-center'>
+                            <p className='text-sm font-semibold text-gray-900 bg-white px-3 py-2 rounded-md border border-gray-200 shadow-sm inline-block min-w-[80px] text-center'>
                                 {room.capacity ?? '-'} Orang
                             </p>
                         </div>
@@ -81,7 +81,7 @@ export function DetailRoomModal({ room, isOpen, onClose }: DetailRoomModalProps)
                                 {room.facilities.map((facility, index) => (
                                     <span
                                         key={index}
-                                        className='inline-flex items-center rounded-lg bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700 border border-green-100 shadow-sm'
+                                        className='inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700 border border-green-100 shadow-sm'
                                     >
                                         <div className='w-1 h-1 rounded-full bg-green-400 mr-2' />
                                         {facility}

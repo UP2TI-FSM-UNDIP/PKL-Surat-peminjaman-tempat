@@ -1,4 +1,5 @@
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button/button';
 import {
   Select,
@@ -80,20 +81,19 @@ export function RoomForm({
         <label htmlFor='facilities' className='text-sm font-medium'>
           Fasilitas (pisahkan dengan koma)
         </label>
-        <textarea
+        <Textarea
           id='facilities'
           value={formData.facilities}
           onChange={(e) => setFormData({ ...formData, facilities: e.target.value })}
           placeholder='AC, Proyektor, Whiteboard'
           rows={3}
-          className='block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring'
         />
       </div>
       <div className='grid gap-2'>
         <label htmlFor='description' className='text-sm font-medium'>
           Deskripsi/Catatan
         </label>
-        <textarea
+        <Textarea
           id='description'
           value={formData.description}
           onChange={(e) =>
@@ -101,7 +101,6 @@ export function RoomForm({
           }
           placeholder='Ruang kelas untuk kuliah umum'
           rows={3}
-          className='block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring'
         />
       </div>
 

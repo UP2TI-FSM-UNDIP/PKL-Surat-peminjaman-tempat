@@ -28,13 +28,13 @@ export function RoomEditWarnings({
   return (
     <>
       {upcomingBookingCount > 0 && status !== 'ACTIVE' && (
-        <p className='rounded border border-yellow-200 bg-yellow-50 p-2 text-sm text-yellow-800'>
+        <p className='rounded-lg border border-yellow-200 bg-yellow-50 p-2 text-sm text-yellow-800'>
           Ruang ini punya {upcomingBookingCount} booking mendatang. Status
           Maintenance/Nonaktif tidak membatalkan booking tersebut.
         </p>
       )}
       {SEED_CODES.includes(originalCode) && currentCode !== originalCode && (
-        <p className='rounded border border-yellow-200 bg-yellow-50 p-2 text-sm text-yellow-800'>
+        <p className='rounded-lg border border-yellow-200 bg-yellow-50 p-2 text-sm text-yellow-800'>
           Mengubah kode ruang seed membuat seeder tidak mengenali baris ini pada
           run berikutnya.
         </p>
