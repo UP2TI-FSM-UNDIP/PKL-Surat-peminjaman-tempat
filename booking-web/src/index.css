@@ -148,7 +148,8 @@
   /* Radius — skala semantik, jangan menimpa radius primitive di level halaman:
      xl (12px) = permukaan: kartu, panel tabel, dialog
      lg  (8px) = kontrol & blok inline: input, select, button, notice
-     md  (6px) = elemen padat: baris log, chip kode, item menu
+     md  (6px) = elemen padat: baris log, chip kode
+     sm  (4px) = item menu di dalam panel mengambang
      full      = pill: badge status, avatar, segmented control */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
