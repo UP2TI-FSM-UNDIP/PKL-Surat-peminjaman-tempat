@@ -4,9 +4,10 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { TimePicker } from '@/components/ui/time-picker';
 import { Button } from '@/components/ui/button/button';
 import { Trash2 } from 'lucide-react';
+import { isBookableRoomDate } from '@/lib/slotRules';
 import { addMinutes } from '@/lib/time';
 import type { Room } from '@/services/room.service';
-import type { BookingRuleDate, ReservationMode } from '@/types/reservation';
+import type { BookingRuleDate, ReservationMode, ReservationSlot } from '@/types/reservation';
 import type { ReservationWizardValues } from './reservationForm.types';
 import { RoomCombobox } from './RoomCombobox';
 
@@ -22,11 +23,17 @@ interface Props {
   minBookingDate: string;
 }
 
+const EMPTY_SLOTS: ReservationSlot[] = [];
+
 export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRows, rowErrors, availability, minBookingDate }: Props) {
   const { fields, append, remove } = useFieldArray({ control, name: 'slots' });
   const roomId = useWatch({ control, name: 'room_id' });
   const bookingDate = useWatch({ control, name: 'booking_date' });
-  const slots = useWatch({ control, name: 'slots' }) ?? [];
+  const slots = useWatch({ control, name: 'slots' }) ?? EMPTY_SLOTS;
+  const selectedRoom = rooms.find((room) => room.id === roomId);
+  const isDateDisabled = selectedRoom
+    ? (date: Date) => !isBookableRoomDate(date, selectedRoom)
+    : undefined;
 
   useEffect(() => {
     for (let index = 0; index < fields.length; index += 1) {
@@ -38,6 +45,18 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
       }
     }
   }, [bookingDate, fields.length, mode, roomId, setValue]);
+
+  useEffect(() => {
+    if (mode !== 'one_room_many_dates' || !selectedRoom) return;
+    slots.forEach((slot, index) => {
+      if (
+        slot.booking_date
+        && !isBookableRoomDate(new Date(`${slot.booking_date}T00:00:00`), selectedRoom)
+      ) {
+        setValue(`slots.${index}.booking_date`, '', { shouldDirty: true });
+      }
+    });
+  }, [mode, selectedRoom, setValue, slots]);
 
   const addRow = () => {
     append({
@@ -101,6 +120,8 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
                       onBlur={dateField.onBlur}
                       aria-label="Tanggal"
                       disabled={!roomId}
+                      isDateDisabled={isDateDisabled}
+                      placeholder={selectedRoom && !selectedRoom.is_bookable_weekday ? 'Pilih tanggal Sabtu' : undefined}
                     />
                   )}
                 />

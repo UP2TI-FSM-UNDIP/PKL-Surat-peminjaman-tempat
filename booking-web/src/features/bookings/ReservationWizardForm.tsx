@@ -48,6 +48,10 @@ const MODE_OPTIONS = [
   { value: 'one_date_many_rooms', label: '1 tanggal, banyak ruang' },
 ] as const;
 
+function RequiredMark() {
+  return <span aria-hidden="true" className="ml-0.5 text-destructive">*</span>;
+}
+
 export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi', onSuccess }: Props) {
   const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<ReservationWizardValues>({ defaultValues: defaults });
   const mode = useWatch({ control, name: 'mode' });
@@ -62,6 +66,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
 
   const roomsQuery = useQuery({ queryKey: ['rooms', 'ACTIVE'], queryFn: () => roomService.getRooms({ status: 'ACTIVE' }) });
   const rooms = useMemo(() => roomsQuery.data ?? [], [roomsQuery.data]);
+  const selectedRoom = rooms.find((room) => room.id === roomId);
   const today = new Date();
   const todayIso = format(today, 'yyyy-MM-dd');
   const dates = [...slots.map((slot) => slot.booking_date), todayIso];
@@ -177,7 +182,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
 
       {mode === 'one_room_many_dates' ? (
         <div className="space-y-2">
-          <Label htmlFor="room">Ruang</Label>
+          <Label htmlFor="room">Ruang<RequiredMark /></Label>
           <RoomCombobox
             id="room"
             ariaLabel="Ruang"
@@ -185,10 +190,13 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
             value={roomId}
             onChange={(roomId) => setValue('room_id', roomId)}
           />
+          {selectedRoom && !selectedRoom.is_bookable_weekday && (
+            <p className="text-xs text-muted-foreground">Ruang ini hanya tersedia pada hari Sabtu.</p>
+          )}
         </div>
       ) : (
         <div className="space-y-2">
-          <Label htmlFor="booking_date">Tanggal</Label>
+          <Label htmlFor="booking_date">Tanggal<RequiredMark /></Label>
           <Controller
             control={control}
             name="booking_date"
@@ -200,6 +208,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
                 onChange={field.onChange}
                 onBlur={field.onBlur}
                 aria-label="Tanggal"
+                isDateDisabled={(date) => date.getDay() === 0}
               />
             )}
           />

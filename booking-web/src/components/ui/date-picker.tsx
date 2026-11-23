@@ -20,6 +20,7 @@ interface DatePickerProps {
   onBlur?: () => void;
   placeholder?: string;
   disabled?: boolean;
+  isDateDisabled?: (date: Date) => boolean;
   className?: string;
   'aria-label'?: string;
   'aria-invalid'?: boolean;
@@ -40,6 +41,7 @@ export function DatePicker({
   onBlur,
   placeholder = 'Pilih tanggal',
   disabled,
+  isDateDisabled,
   className,
   'aria-label': ariaLabel,
   'aria-invalid': ariaInvalid,
@@ -54,6 +56,7 @@ export function DatePicker({
 
   if (minDate) matchers.push({ before: minDate });
   if (maxDate) matchers.push({ after: maxDate });
+  if (isDateDisabled) matchers.push(isDateDisabled);
 
   const display = selected ? formatDateId(selected) : placeholder;
 

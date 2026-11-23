@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { API_BASE, loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
-import { pickDate } from './helpers/date-picker';
+import { openDatePickerAt, pickDate } from './helpers/date-picker';
 import { createDraftReservation } from './helpers/reservation';
 
 test.describe('reservasi multi-slot', () => {
@@ -161,5 +161,22 @@ test.describe('reservasi multi-slot', () => {
     expect(
       bookings.filter((booking) => booking.booking_date === dates.k && booking.status !== 'CANCELLED'),
     ).toHaveLength(1);
+  });
+
+  test('ruang khusus Sabtu hanya mengaktifkan tanggal Sabtu', async ({ page, request }) => {
+    const dates = bookingDates(test.info().retry);
+    await loginAs(page, request, 'peminjam');
+    await page.goto('./peminjam/pinjam/baru');
+
+    await page.getByLabel('Ruang').click();
+    await page.getByPlaceholder('Cari kode, nama, atau gedung...').fill('A101');
+    await page.getByRole('option', { name: /A101/ }).click();
+
+    const weekday = await openDatePickerAt(page, 'Tanggal', dates.a);
+    await expect(weekday).toHaveAttribute('data-disabled', 'true');
+    await page.keyboard.press('Escape');
+
+    const saturday = await openDatePickerAt(page, 'Tanggal', dates.e);
+    await expect(saturday).not.toHaveAttribute('data-disabled', 'true');
   });
 });

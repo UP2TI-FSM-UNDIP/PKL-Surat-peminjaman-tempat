@@ -1,15 +1,15 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
- * Pilih tanggal lewat DatePicker shadcn. `data-day` disediakan react-day-picker
- * pada sel tanggal, jadi helper ini tidak bergantung pada teks lokal.
+ * Buka DatePicker dan navigasikan kalender ke bulan `isoDate`.
+ * Mengembalikan sel tanggal tanpa mengklik tanggal tersebut.
  */
-export async function pickDate(
+export async function openDatePickerAt(
   page: Page,
   label: string,
   isoDate: string,
   index = 0,
-) {
+): Promise<Locator> {
   await page.getByLabel(label).nth(index).click();
   await expect(page.locator('[data-day]').first()).toBeVisible();
 
@@ -32,6 +32,20 @@ export async function pickDate(
   }
 
   await expect(day).toBeVisible();
+  return day;
+}
+
+/**
+ * Pilih tanggal lewat DatePicker shadcn. `data-day` disediakan react-day-picker
+ * pada sel tanggal, jadi helper ini tidak bergantung pada teks lokal.
+ */
+export async function pickDate(
+  page: Page,
+  label: string,
+  isoDate: string,
+  index = 0,
+) {
+  const day = await openDatePickerAt(page, label, isoDate, index);
   await day.locator('button').click();
   await expect(day).toHaveCount(0);
 }
