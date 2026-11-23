@@ -13,6 +13,7 @@ test.describe('reservasi multi-slot', () => {
     const dates = bookingDates(test.info().retry);
     await page.goto('./peminjam/pinjam/baru');
     await page.getByRole('button', { name: '1 ruang, banyak tanggal' }).click();
+    await expect(page.getByText('Keterangan', { exact: true })).toHaveCount(0);
     const rowDate = page.locator('#slot-0-booking-date');
     await expect(rowDate).toBeDisabled();
     await expect(

@@ -71,9 +71,8 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
 
   return (
     <div className="space-y-3">
-      <div className="hidden gap-2 text-xs font-medium text-muted-foreground md:grid md:grid-cols-[1fr_1fr_128px_128px_44px]">
+      <div className="hidden gap-2 text-xs font-medium text-muted-foreground md:grid md:grid-cols-[1fr_128px_128px_44px]">
         <span>{mode === 'one_room_many_dates' ? 'Tanggal' : 'Ruang'}</span>
-        <span>Keterangan</span>
         <span>Mulai</span>
         <span>Selesai</span>
         <span />
@@ -87,9 +86,6 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
           ? roomId
           : row?.room_id;
         const dayRule = rulesByDate[rowDate ?? ''];
-        const dayTypeLabel = dayRule
-          ? dayRule.day_type === 'saturday' ? 'Sabtu' : 'Hari kerja'
-          : 'Belum dipilih';
         const roomRule = dayRule?.rooms.find((room) => room.id === rowRoomId);
         const openTime = dayRule?.open_time ?? undefined;
         const maxEnd = roomRule?.max_end_time;
@@ -106,7 +102,7 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
 
         return (
           <div key={field.id} className="space-y-1 rounded-lg border p-3">
-            <div className="grid gap-2 md:grid-cols-[1fr_1fr_128px_128px_44px] md:items-center">
+            <div className="grid gap-2 md:grid-cols-[1fr_128px_128px_44px] md:items-center">
               {mode === 'one_room_many_dates' ? (
                 <Controller
                   control={control}
@@ -140,11 +136,6 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
                   )}
                 />
               )}
-              <span className="text-sm text-muted-foreground">
-                {mode === 'one_room_many_dates'
-                  ? rooms.find((room) => room.id === roomId)?.code ?? 'Belum dipilih'
-                  : dayTypeLabel}
-              </span>
               <Controller
                 control={control}
                 name={`slots.${index}.start_time`}
