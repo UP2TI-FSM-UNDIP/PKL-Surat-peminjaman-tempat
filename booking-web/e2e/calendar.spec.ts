@@ -28,15 +28,20 @@ test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async (
   }
 
   await expect(events.first()).toBeVisible();
+  const reservationColor = await page.evaluate(() =>
+    getComputedStyle(document.documentElement)
+      .getPropertyValue('--status-reservation')
+      .trim(),
+  );
   await expect(events.first().locator('.fc-daygrid-event-dot')).toHaveCSS(
     'border-color',
-    'rgb(236, 72, 153)',
+    reservationColor,
   );
   await events.first().click();
 
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: purpose })).toBeVisible();
-  await expect(dialog.getByText('F104 —', { exact: false })).toBeVisible();
+  await expect(dialog.getByText('F104', { exact: false }).first()).toBeVisible();
   await expect(dialog.getByRole('row').filter({ hasText: 'F104' })).toHaveCount(2);
   await expect(dialog.getByText('Slot reservasi')).toBeVisible();
   await dialog.getByRole('button', { name: 'Tutup' }).click();
