@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
+import { pickDate } from './helpers/date-picker';
 
 test('rantai SPV → TU → Wadek2 menyetujui pengajuan', async ({ page, request }) => {
   const dates = bookingDates(test.info().retry);
@@ -14,7 +15,7 @@ test('rantai SPV → TU → Wadek2 menyetujui pengajuan', async ({ page, request
   await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
   await page.getByLabel('Nomor HP').fill('081234567890');
   // Satu slot default sudah cukup; isi tanggal langsung.
-  await page.getByLabel('Tanggal').nth(0).fill(dates.e);
+  await pickDate(page, 'Tanggal', dates.e);
   await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
 
   await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+\/proposal$/);

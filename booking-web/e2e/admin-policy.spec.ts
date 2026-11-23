@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
+import { pickDate } from './helpers/date-picker';
 
 test('admin mengubah tier dan melihat simulasi', async ({ page, request }) => {
   await loginAs(page, request, 'admin');
@@ -9,8 +10,8 @@ test('admin mengubah tier dan melihat simulasi', async ({ page, request }) => {
   await page.getByLabel('Minimal hari tier 1').fill('7');
   await page.getByLabel('Offset tier 1').fill('6');
 
-  await page.getByLabel('Tanggal pengajuan').fill('2026-12-01');
-  await page.getByLabel('Tanggal peminjaman (H)').fill('2026-12-08');
+  await pickDate(page, 'Tanggal pengajuan', '2026-12-01');
+  await pickDate(page, 'Tanggal peminjaman (H)', '2026-12-08');
 
   await expect(page.getByText(/minimal H-7/)).toBeVisible();
   await expect(page.getByText(/2 Desember 2026/)).toBeVisible();

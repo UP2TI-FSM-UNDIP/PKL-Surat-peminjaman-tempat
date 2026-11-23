@@ -39,6 +39,11 @@ test('peminjam melihat daftar pengajuan dan wizard reservasi', async ({
   await expect(
     page.getByRole('heading', { name: 'Reservasi Ruang' }),
   ).toBeVisible();
+  const modeGroup = page.getByRole('group', { name: 'Mode reservasi' });
+  await expect(modeGroup).toBeVisible();
+  await expect(
+    modeGroup.getByRole('button', { name: '1 ruang, banyak tanggal' }),
+  ).toHaveAttribute('aria-pressed', 'true');
   await expect(
     page.getByRole('button', { name: '1 ruang, banyak tanggal' }),
   ).toBeVisible();
