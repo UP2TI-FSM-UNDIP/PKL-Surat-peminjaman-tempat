@@ -23,6 +23,10 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 20081,
       host: true,
+      watch: {
+        usePolling: true,
+        interval: 300,
+      },
       allowedHosts: ['apps-fsm.undip.ac.id', 'localhost', '10.137.58.124', '10.137.58.142'],
     },
     optimizeDeps: {
