@@ -75,7 +75,7 @@ function RouteComponent() {
             <div className='flex items-center justify-center min-h-[400px]'>
                 <div className='text-center'>
                     <p className='text-red-600 mb-4 font-semibold'>Gagal memuat data peminjaman</p>
-                    <button onClick={() => refetch()} className="px-4 py-2 bg-primary text-primary-foreground rounded">Coba Lagi</button>
+                    <button onClick={() => refetch()} className="px-4 py-2 bg-primary text-primary-foreground rounded-lg">Coba Lagi</button>
                 </div>
             </div>
         );
@@ -103,7 +103,7 @@ function RouteComponent() {
                             placeholder='Cari peminjaman...'
                             value={search}
                             onChange={(e) => handleSearchChange(e.target.value)}
-                            className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring rounded-xl shadow-sm w-full bg-white'
+                            className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring shadow-sm w-full bg-white'
                         />
                     </div>
                 </div>
@@ -121,7 +121,7 @@ function RouteComponent() {
 
             {/* Booking lewat waktu */}
             {overdueBookings.length > 0 && (
-                <div className='mb-4 sm:mb-6 rounded-lg border border-amber-200 bg-amber-50 p-3 sm:p-4'>
+                <div className='mb-4 sm:mb-6 rounded-xl border border-amber-200 bg-amber-50 p-3 sm:p-4'>
                     <p className='text-sm font-semibold text-amber-900'>Booking lewat waktu</p>
                     <p className='text-xs text-amber-800 mb-3'>
                         Booking berikut sudah melewati tanggal pelaksanaan dan masih berstatus Approved.
@@ -156,7 +156,7 @@ function RouteComponent() {
             )}
 
             {/* Table Section */}
-            <div className='bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden relative'>
+            <div className='bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden relative'>
                 {/* Loading Overlay */}
                 {isLoading && (
                     <div className='absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center'>
@@ -179,7 +179,7 @@ function RouteComponent() {
             </div>
 
             {/* Footer Info */}
-            <div className='mt-4 flex items-center justify-between bg-white p-3 sm:p-4 rounded-lg border border-gray-200 shadow-sm'>
+            <div className='mt-4 flex items-center justify-between bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm'>
                 <div className='text-xs sm:text-sm text-gray-600 font-medium'>
                     Menampilkan{' '}
                     <span className='font-bold text-primary'>{filteredBookings.length}</span>{' '}

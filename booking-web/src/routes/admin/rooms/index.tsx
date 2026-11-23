@@ -128,12 +128,12 @@ function RouteComponent() {
               placeholder='Cari ruangan...'
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring rounded-xl shadow-sm w-full bg-white'
+              className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring shadow-sm w-full bg-white'
             />
           </div>
           <Button
             onClick={handleCreate}
-            className='whitespace-nowrap h-11 px-5 text-sm font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-sm flex items-center gap-2'
+            className='whitespace-nowrap h-11 px-5 text-sm font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm flex items-center gap-2'
           >
             <Plus className='h-5 w-5' />
             <span>Tambah Ruang</span>
@@ -159,7 +159,7 @@ function RouteComponent() {
               value={capacityRange}
               onValueChange={setCapacityRange}
             >
-              <SelectTrigger className='h-[38px]! text-xs sm:text-sm rounded-lg border-gray-200 shadow-sm bg-white'>
+              <SelectTrigger className='h-[38px]! text-xs sm:text-sm border-gray-200 shadow-sm bg-white'>
                 <div className='flex items-center gap-2'>
                   <Users className='h-3.5 w-3.5 text-gray-400' />
                   <SelectValue placeholder='Kapasitas' />
@@ -182,7 +182,7 @@ function RouteComponent() {
                 setWeekdayFilter(value as 'all' | 'yes' | 'no')
               }
             >
-              <SelectTrigger className='h-[38px]! text-xs sm:text-sm rounded-lg border-gray-200 shadow-sm bg-white'>
+              <SelectTrigger className='h-[38px]! text-xs sm:text-sm border-gray-200 shadow-sm bg-white'>
                 <SelectValue placeholder='Flag weekday' />
               </SelectTrigger>
               <SelectContent>
@@ -196,7 +196,7 @@ function RouteComponent() {
       </div>
 
       {/* Table Section */}
-      <div className='bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden relative'>
+      <div className='bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden relative'>
         {/* Subtle Loading Overlay for Updates */}
         {isFetching && !isInitialLoading && (
           <div className='absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center text-center'>

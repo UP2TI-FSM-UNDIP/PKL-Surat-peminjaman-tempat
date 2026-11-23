@@ -322,7 +322,7 @@ function RouteComponent() {
       </div>
 
       {error && (
-        <div className='bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4'>
+        <div className='bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4'>
           {error}
         </div>
       )}
@@ -336,7 +336,7 @@ function RouteComponent() {
             placeholder='Cari workflow...'
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring rounded-xl shadow-sm w-full bg-white'
+            className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring shadow-sm w-full bg-white'
           />
         </div>
       </div>

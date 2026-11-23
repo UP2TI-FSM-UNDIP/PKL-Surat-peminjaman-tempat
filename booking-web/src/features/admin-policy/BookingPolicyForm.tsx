@@ -142,7 +142,7 @@ export function BookingPolicyForm() {
         )}
       </div>
       {recalc && (
-        <div className="space-y-2 rounded-md border p-3">
+        <div className="space-y-2 rounded-lg border p-3">
           <p className="text-sm text-muted-foreground">{recalc.count} dokumen DRAFT/REVISION akan diperbarui.</p>
           <ul className="max-h-48 space-y-1 overflow-auto text-sm">
             {recalc.affected.map((item) => (

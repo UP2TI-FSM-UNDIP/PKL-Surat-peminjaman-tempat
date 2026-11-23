@@ -308,12 +308,12 @@ function RouteComponent() {
               placeholder='Cari user...'
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring rounded-xl shadow-sm w-full bg-white'
+              className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring shadow-sm w-full bg-white'
             />
           </div>
           <Button
             onClick={handleCreate}
-            className='whitespace-nowrap h-11 px-6 text-sm font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-sm flex items-center gap-2'
+            className='whitespace-nowrap h-11 px-6 text-sm font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm flex items-center gap-2'
           >
             <Plus className='h-5 w-5' />
             <span>Tambah Pengguna</span>
@@ -350,7 +350,7 @@ function RouteComponent() {
       </div>
 
       {/* Table Section */}
-      <div className='bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden relative'>
+      <div className='bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden relative'>
         {/* Subtle Loading Overlay for Updates */}
         {isFetching && !isInitialLoading && (
           <div className='absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center'>
@@ -465,7 +465,7 @@ function RouteComponent() {
       </div>
 
       {/* Pagination Controls */}
-      <div className='mt-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-3 sm:p-4 rounded-lg border border-gray-200 shadow-sm'>
+      <div className='mt-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm'>
         <div className='flex flex-col sm:flex-row items-center gap-3 sm:gap-6'>
           <div className='text-xs sm:text-sm text-gray-600 font-medium'>
             Menampilkan{' '}

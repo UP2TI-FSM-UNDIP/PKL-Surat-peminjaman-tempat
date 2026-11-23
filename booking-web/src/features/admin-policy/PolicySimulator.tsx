@@ -46,7 +46,7 @@ export function PolicySimulator({ draft }: { draft: PolicyDraft }) {
       ) : !result.valid ? (
         <p className="text-sm text-destructive">{result.reason}</p>
       ) : (
-        <div className="space-y-1 rounded-md border bg-gray-50 p-3 text-sm">
+        <div className="space-y-1 rounded-lg border bg-gray-50 p-3 text-sm">
           <p>Diajukan H-{result.daysBefore} sebelum tanggal peminjaman.</p>
           <p>
             Tier yang berlaku: minimal H-{result.tier.min_days_before}
