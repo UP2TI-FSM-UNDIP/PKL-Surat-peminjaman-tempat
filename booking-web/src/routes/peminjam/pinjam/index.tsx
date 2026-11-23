@@ -3,7 +3,13 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { SegmentedControl } from '@/components/ui/segmented-control';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { documentService } from '@/services/document.service';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 
@@ -16,8 +22,14 @@ export const Route = createFileRoute('/peminjam/pinjam/')({
 });
 
 const filters = [
-  ['', 'Semua'], ['DRAFT', 'Draft'], ['REVISION', 'Revisi'], ['IN_PROGRESS', 'Diajukan'], ['APPROVED', 'Disetujui'],
-  ['REJECTED', 'Ditolak'], ['EXPIRED', 'Kedaluwarsa'], ['CANCELLED', 'Dibatalkan'],
+  { value: 'ALL', label: 'Semua status' },
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'REVISION', label: 'Revisi' },
+  { value: 'IN_PROGRESS', label: 'Diajukan' },
+  { value: 'APPROVED', label: 'Disetujui' },
+  { value: 'REJECTED', label: 'Ditolak' },
+  { value: 'EXPIRED', label: 'Kedaluwarsa' },
+  { value: 'CANCELLED', label: 'Dibatalkan' },
 ] as const;
 
 function SubmissionListPage() {
@@ -37,18 +49,24 @@ function SubmissionListPage() {
         <h1 className="text-2xl font-semibold">Daftar Pengajuan</h1>
         <Link to="/peminjam/pinjam/baru"><Button>Buat Reservasi</Button></Link>
       </div>
-      <SegmentedControl
-        ariaLabel='Filter status pengajuan'
+      <Select
         value={status || 'ALL'}
-        onChange={(value) => {
+        onValueChange={(value) => {
           setStatus(value === 'ALL' ? '' : value);
           setPage(1);
         }}
-        options={[
-          { value: 'ALL', label: 'Semua' },
-          ...filters.slice(1).map(([value, label]) => ({ value, label })),
-        ]}
-      />
+      >
+        <SelectTrigger className="w-44" aria-label="Filter status pengajuan">
+          <SelectValue placeholder="Semua status" />
+        </SelectTrigger>
+        <SelectContent position="popper" align="start">
+          {filters.map((filter) => (
+            <SelectItem key={filter.value} value={filter.value}>
+              {filter.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <Table>
         <TableHeader><TableRow><TableHead>Kegiatan</TableHead><TableHead>Slot</TableHead><TableHead>Deadline</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>

@@ -16,8 +16,15 @@ test('peminjam melihat daftar pengajuan dan wizard reservasi', async ({
     page.getByRole('heading', { name: 'Daftar Pengajuan' }),
   ).toBeVisible();
 
+  const statusFilter = page.getByRole('combobox', {
+    name: 'Filter status pengajuan',
+  });
+  await expect(statusFilter).toBeVisible();
+  await expect(statusFilter).toHaveText('Semua status');
+
+  await statusFilter.click();
   for (const label of [
-    'Semua',
+    'Semua status',
     'Draft',
     'Revisi',
     'Diajukan',
@@ -27,9 +34,12 @@ test('peminjam melihat daftar pengajuan dan wizard reservasi', async ({
     'Dibatalkan',
   ]) {
     await expect(
-      page.getByRole('button', { name: label, exact: true }),
+      page.getByRole('option', { name: label, exact: true }),
     ).toBeVisible();
   }
+
+  await page.getByRole('option', { name: 'Draft', exact: true }).click();
+  await expect(statusFilter).toHaveText('Draft');
 
   const createButton = page.getByRole('button', { name: 'Buat Reservasi' });
   await expect(createButton).toBeVisible();
