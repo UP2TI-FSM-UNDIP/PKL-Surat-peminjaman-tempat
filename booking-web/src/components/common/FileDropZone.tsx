@@ -160,7 +160,7 @@ export function FileDropZone({
       </div>
 
       {file && (
-        <div className='mt-2 flex animate-in items-center gap-2 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 fade-in zoom-in-95 duration-200 ease-spring'>
+        <div className='mt-2 flex animate-in items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 fade-in zoom-in-95 duration-200 ease-spring'>
           <FileText className='h-4 w-4 shrink-0' />
           <span className='min-w-0 flex-1 truncate'>{file.name}</span>
           <span className='shrink-0 text-xs text-green-600'>
@@ -176,7 +176,7 @@ export function FileDropZone({
                 setValidationError(null);
                 if (inputRef.current) inputRef.current.value = '';
               }}
-              className='rounded p-1 text-green-700 transition-colors hover:bg-green-100'
+              className='rounded-md p-1 text-green-700 transition-colors hover:bg-green-100'
             >
               <X className='h-4 w-4' />
             </button>

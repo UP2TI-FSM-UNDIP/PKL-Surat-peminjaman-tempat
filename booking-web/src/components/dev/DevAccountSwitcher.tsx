@@ -50,7 +50,7 @@ export function DevAccountSwitcher({ session, currentUserId }: DevAccountSwitche
         type='button'
         onClick={() => setOpen(true)}
         title='Ganti akun (dev)'
-        className='inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition-all hover:bg-white/20 active:scale-95 sm:px-4 sm:py-2 sm:text-sm'
+        className='inline-flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition-all hover:bg-white/20 active:scale-95 sm:px-4 sm:py-2 sm:text-sm'
       >
         <UserCog className='h-4 w-4' />
         <span className='hidden sm:inline'>Ganti akun</span>

@@ -161,7 +161,7 @@ export function TopBar({
 
             <button
               onClick={handleLogout}
-              className='inline-flex items-center gap-2 bg-white text-primary hover:bg-gray-100 border border-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl shadow-sm transition-all duration-200 text-xs sm:text-sm font-bold active:scale-95'
+              className='inline-flex items-center gap-2 bg-white text-primary hover:bg-gray-100 border border-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-sm transition-all duration-200 text-xs sm:text-sm font-bold active:scale-95'
             >
               Logout
             </button>
@@ -173,7 +173,7 @@ export function TopBar({
                 type='button'
                 onClick={handleDevLogin}
                 title='Masuk sebagai Admin (dev)'
-                className='inline-flex items-center gap-2 rounded-xl border border-white/50 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-white/10 active:scale-95 sm:text-sm'
+                className='inline-flex items-center gap-2 rounded-lg border border-white/50 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-white/10 active:scale-95 sm:text-sm'
               >
                 <UserCog className='h-4 w-4' />
                 <span className='hidden sm:inline'>Masuk sebagai Admin</span>

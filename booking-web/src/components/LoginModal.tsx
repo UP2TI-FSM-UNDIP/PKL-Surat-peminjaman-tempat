@@ -84,7 +84,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-5xl w-[90vw] p-0 overflow-hidden border-none shadow-2xl rounded-xl sm:rounded-2xl">
+            <DialogContent className="max-w-5xl w-[90vw] p-0 overflow-hidden border-none shadow-2xl">
                 <div className="flex flex-col md:flex-row h-full min-h-[500px]">
                     {/* Left Pane: Branding & Illustration */}
                     <div className="flex-1 bg-secondary p-8 md:p-10 hidden md:flex flex-col items-center justify-center text-center space-y-8 animate-in slide-in-from-left duration-700">
@@ -138,7 +138,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                                             onChange={handleChange}
                                             required
                                             disabled={isLoading}
-                                            className="border-gray-200 focus-visible:ring-primary h-12 rounded-lg"
+                                            className="border-gray-200 focus-visible:ring-primary h-12"
                                         />
                                     </div>
 
@@ -155,7 +155,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                                             onChange={handleChange}
                                             required
                                             disabled={isLoading}
-                                            className="border-gray-200 focus-visible:ring-primary h-12 rounded-lg"
+                                            className="border-gray-200 focus-visible:ring-primary h-12"
                                         />
                                     </div>
                                 </div>
@@ -168,7 +168,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
                                 <Button
                                     type="submit"
-                                    className="w-full h-13 font-black text-base bg-gradient-to-r from-primary to-secondary hover:from-secondary hover:to-primary text-white shadow-lg shadow-primary/30 transition-all duration-300 active:scale-[0.98] rounded-xl tracking-widest uppercase relative overflow-hidden group"
+                                    className="w-full h-13 font-black text-base bg-gradient-to-r from-primary to-secondary hover:from-secondary hover:to-primary text-white shadow-lg shadow-primary/30 transition-all duration-300 active:scale-[0.98] tracking-widest uppercase relative overflow-hidden group"
                                     disabled={isLoading}
                                 >
                                     <span className="relative z-10 flex items-center justify-center gap-2">
@@ -206,7 +206,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                                 <button
                                     type="button"
                                     onClick={handleSSOLogin}
-                                    className="w-full h-11 flex items-center justify-center gap-2.5 border border-gray-200 rounded-xl text-sm font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 active:scale-[0.98]"
+                                    className="w-full h-11 flex items-center justify-center gap-2.5 border border-gray-200 rounded-lg text-sm font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 active:scale-[0.98]"
                                 >
                                     {/* UNDIP Icon */}
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="currentColor">
