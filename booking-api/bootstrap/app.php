@@ -25,6 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'role.assigned' => \App\Http\Middleware\EnsureRoleAssigned::class,
         ]);
 
+        $middleware->web(append: [
+            \App\Http\Middleware\HandleInertiaRequests::class,
+        ]);
+
         $middleware->api(prepend: [
             \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
         ]);
