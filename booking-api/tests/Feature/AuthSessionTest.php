@@ -66,6 +66,9 @@ class AuthSessionTest extends TestCase
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])
             ->assertRedirect('/peminjam');
 
+        $this->app['auth']->forgetGuards();
+        $this->assertAuthenticatedAs($user, 'web');
+
         $this->post('/logout')->assertRedirect('/');
 
         $this->app['auth']->forgetGuards();

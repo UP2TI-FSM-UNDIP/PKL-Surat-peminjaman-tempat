@@ -20,6 +20,9 @@ class RouteCacheTest extends TestCase
 
     public function test_login_web_dan_api_tersedia_dengan_nama_berbeda(): void
     {
+        $this->assertTrue(Route::has('login.web'));
+        $this->assertTrue(Route::has('logout.web'));
+
         $payload = ['email' => 'tidak-ada@example.test', 'password' => 'password'];
 
         $this->postJson('/login', $payload)->assertStatus(403);

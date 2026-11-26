@@ -33,6 +33,7 @@ class SessionLoginTest extends TestCase
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])
             ->assertRedirect('/peminjam');
 
+        $this->app['auth']->forgetGuards();
         $this->assertAuthenticatedAs($user);
     }
 
@@ -54,6 +55,12 @@ class SessionLoginTest extends TestCase
             ->assertStatus(422)
             ->assertJsonPath('errors.email.0', trans('auth.failed'));
 
+        // Akun yang tidak ada harus menghasilkan pesan identik, supaya
+        // keberadaan akun non-admin tidak bisa ditebak dari respons.
+        $this->postJson('/login', ['email' => 'tidak-ada@example.test', 'password' => 'password'])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.email.0', trans('auth.failed'));
+
         $this->app['auth']->forgetGuards();
         $this->assertGuest();
 
@@ -68,6 +75,7 @@ class SessionLoginTest extends TestCase
         $this->post('/login', ['email' => $admin->email, 'password' => 'password'])
             ->assertRedirect('/admin');
 
+        $this->app['auth']->forgetGuards();
         $this->assertAuthenticatedAs($admin);
     }
 

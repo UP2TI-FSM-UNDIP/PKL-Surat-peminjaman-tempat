@@ -108,7 +108,7 @@ class DevAuthTest extends TestCase
         // Pin ke 'web' dan buang cache guard agar yang diuji benar-benar
         // session hasil dev login, bukan user in-memory.
         $this->app['auth']->forgetGuards();
-        $this->assertAuthenticated('web');
+        $this->assertAuthenticatedAs(User::where('email', 'admin@fsm.undip.ac.id')->firstOrFail(), 'web');
     }
 
     public function test_login_bisa_memilih_user_lain(): void
@@ -125,7 +125,7 @@ class DevAuthTest extends TestCase
             ->assertJsonPath('role.slug', 'wadek2');
 
         $this->app['auth']->forgetGuards();
-        $this->assertAuthenticated('web');
+        $this->assertAuthenticatedAs($wadek, 'web');
     }
 
     public function test_user_id_tidak_dikenal_ditolak(): void
