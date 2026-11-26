@@ -54,4 +54,23 @@ class AuthSessionTest extends TestCase
             ->assertOk()
             ->assertJsonPath('email', $user->email);
     }
+
+    public function test_session_logout_tidak_menyentuh_token_lain(): void
+    {
+        config(['auth.local_login' => 'all']);
+        $user = $this->userWithRole('peminjam');
+        $user->createToken('lama');
+
+        // Session nyata dari login web, bukan actingAs(), agar assertGuest
+        // di bawah benar-benar menguji invalidasi session.
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect('/peminjam');
+
+        $this->post('/logout')->assertRedirect('/');
+
+        $this->app['auth']->forgetGuards();
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('personal_access_tokens', 1);
+    }
 }

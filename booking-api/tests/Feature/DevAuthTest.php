@@ -103,6 +103,12 @@ class DevAuthTest extends TestCase
             ->getJson('/api/user')
             ->assertOk()
             ->assertJsonPath('role.slug', 'admin');
+
+        // Guard default sudah berpindah ke sanctum karena request di atas.
+        // Pin ke 'web' dan buang cache guard agar yang diuji benar-benar
+        // session hasil dev login, bukan user in-memory.
+        $this->app['auth']->forgetGuards();
+        $this->assertAuthenticated('web');
     }
 
     public function test_login_bisa_memilih_user_lain(): void
@@ -117,6 +123,9 @@ class DevAuthTest extends TestCase
             ->getJson('/api/user')
             ->assertOk()
             ->assertJsonPath('role.slug', 'wadek2');
+
+        $this->app['auth']->forgetGuards();
+        $this->assertAuthenticated('web');
     }
 
     public function test_user_id_tidak_dikenal_ditolak(): void
@@ -138,6 +147,13 @@ class DevAuthTest extends TestCase
         $firstToken = $this->postJson('/api/dev/login')->json('token');
 
         $this->postJson('/api/dev/login')->assertOk();
+
+        // Login kedua kini juga memasang session web. Bersihkan session dulu
+        // supaya request berikutnya benar-benar diuji lewat bearer token lama,
+        // bukan lolos karena cookie session.
+        $this->app['auth']->guard('web')->logout();
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
 
         $this->withHeader('Authorization', 'Bearer '.$firstToken)
             ->getJson('/api/user')

@@ -29,7 +29,7 @@ Route::middleware('auth:sanctum')->patch('/user/profile', [App\Http\Controllers\
 // Middleware mengembalikan 404 bila AUTH_DEV_LOGIN mati, APP_ENV bukan
 // local/development, atau request bukan dari loopback.
 Route::prefix('dev')
-    ->middleware(EnsureDevLoginEnabled::class)
+    ->middleware(['web', EnsureDevLoginEnabled::class])
     ->group(function () {
         Route::get('/session', [DevAuthController::class, 'session']);
         Route::post('/login', [DevAuthController::class, 'login'])

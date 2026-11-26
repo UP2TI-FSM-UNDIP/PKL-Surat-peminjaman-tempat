@@ -32,6 +32,10 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\HandleInertiaRequests::class,
         ]);
 
+        // Dev login di /api/dev/* memakai session, jadi POST-nya tidak bisa
+        // membawa CSRF token dari SPA lama. Dibatasi hanya ke prefix tersebut.
+        $middleware->validateCsrfTokens(except: ['api/dev/*']);
+
         $middleware->api(prepend: [
             \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
         ]);

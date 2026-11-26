@@ -78,6 +78,11 @@ class DevAuthController extends Controller
             'user_agent' => $request->userAgent(),
         ]);
 
+        // Pasang juga session web supaya klien Inertia/dev bisa memakai cookie,
+        // sementara token di respons tetap dipertahankan untuk SPA lama.
+        \Auth::login($user);
+        $request->session()->regenerate();
+
         return response()->json([
             'message' => 'Dev login successful',
             'token' => $token,

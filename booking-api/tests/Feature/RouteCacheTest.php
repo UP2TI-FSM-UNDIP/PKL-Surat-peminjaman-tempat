@@ -18,12 +18,11 @@ class RouteCacheTest extends TestCase
         $this->assertCount(0, $duplicates, 'Nama route duplikat: '.$duplicates->implode(', '));
     }
 
-    public function test_login_hanya_tersedia_di_api(): void
+    public function test_login_web_dan_api_tersedia_dengan_nama_berbeda(): void
     {
-        $this->postJson('/login')->assertNotFound();
-        $this->postJson('/api/login', [
-            'email' => 'tidak-ada@example.test',
-            'password' => 'password',
-        ])->assertStatus(403);
+        $payload = ['email' => 'tidak-ada@example.test', 'password' => 'password'];
+
+        $this->postJson('/login', $payload)->assertStatus(403);
+        $this->postJson('/api/login', $payload)->assertStatus(403);
     }
 }
