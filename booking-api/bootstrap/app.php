@@ -23,7 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
             'admin' => \App\Http\Middleware\EnsureIsAdmin::class,
             'role.assigned' => \App\Http\Middleware\EnsureRoleAssigned::class,
+            'role' => \App\Http\Middleware\EnsureHasRole::class,
         ]);
+
+        $middleware->redirectGuestsTo(fn () => '/');
 
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,

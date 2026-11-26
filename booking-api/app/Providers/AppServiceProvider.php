@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Auth\Notifications\ResetPassword;
+use App\Support\RoleHome;
+use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -31,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
+
+        RedirectIfAuthenticated::redirectUsing(
+            fn (Request $request) => RoleHome::path($request->user()?->role?->slug)
+        );
 
         if (app()->environment(['staging', 'production'])) {
             URL::forceScheme('https');

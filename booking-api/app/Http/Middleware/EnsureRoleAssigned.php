@@ -18,11 +18,15 @@ class EnsureRoleAssigned
         // Daftar unit dibutuhkan form Lengkapi Profil
         $isUnitList = $request->isMethod('GET') && $request->is('api/units');
 
-        if (!$isUnitList && $request->user()?->isPendingRole()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Akun Anda menunggu penetapan role oleh admin.',
-            ], 403);
+        if (! $isUnitList && $request->user()?->isPendingRole()) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akun Anda menunggu penetapan role oleh admin.',
+                ], 403);
+            }
+
+            abort(403, 'Akun Anda menunggu penetapan role oleh admin.');
         }
 
         return $next($request);
