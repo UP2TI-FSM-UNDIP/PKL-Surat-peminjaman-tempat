@@ -1,6 +1,7 @@
 import { PropsWithChildren, useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import { ProfileCompletionModal } from '@/components/Auth/ProfileCompletionModal';
 import { SideBar, type MenuSection } from './SideBar';
 import { TopBar } from './TopBar';
 
@@ -17,6 +18,7 @@ export default function RoleLayout({ children }: PropsWithChildren) {
         <TopBar />
         <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-6">{children}</div>
       </main>
+      <ProfileCompletionModal />
     </SidebarProvider>
   );
 }
