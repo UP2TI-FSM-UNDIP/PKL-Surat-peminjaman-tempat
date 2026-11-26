@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Role;
+use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\UnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,11 +39,13 @@ class SsoSessionTest extends TestCase
         $this->assertStringStartsWith('/redirect?code=', $callback);
 
         $this->get('/auth/sso'.$callback)->assertRedirect('/peminjam');
+        $this->app['auth']->forgetGuards();
         $this->assertAuthenticated();
 
         // Kode sekali pakai: pemakaian kedua ditolak, tetapi session yang sudah
         // ada TIDAK dihancurkan (logout paksa pada kode invalid = logout-CSRF).
         $this->get('/auth/sso'.$callback)->assertRedirect('/');
+        $this->app['auth']->forgetGuards();
         $this->assertAuthenticated();
         $this->assertFalse(Cache::has('sso:exchange:'.explode('code=', $callback)[1]));
     }
@@ -77,7 +79,7 @@ class SsoSessionTest extends TestCase
             ->getJson('/auth/sso')->json('callback_url');
         $code = explode('code=', $callback)[1];
 
-        $user = \App\Models\User::where('email', 'mhs@student.undip.ac.id')->firstOrFail();
+        $user = User::where('email', 'mhs@student.undip.ac.id')->firstOrFail();
         $this->actingAs($user)->get($callback)->assertRedirect('/peminjam');
 
         $this->assertFalse(Cache::has('sso:exchange:'.$code));
