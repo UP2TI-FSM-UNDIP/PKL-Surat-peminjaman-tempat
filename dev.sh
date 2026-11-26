@@ -1,29 +1,28 @@
 #!/usr/bin/env bash
 #
-# Menjalankan Laravel API (booking-api) dan Vite dev server (booking-web)
-# sekaligus. Ctrl-C menghentikan keduanya.
+# Menjalankan aplikasi Laravel (Inertia + Vite) di booking-api. Ctrl-C
+# menghentikan keduanya.
 #
 # Pemakaian:
 #   ./dev.sh
 #   npm run dev
 #
 # Variabel opsional:
-#   API_HOST=127.0.0.1 API_PORT=8000 WEB_PORT=20081 ./dev.sh
+#   API_HOST=127.0.0.1 API_PORT=8000 WEB_PORT=5173 ./dev.sh
 
 set -Eeuo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 API_DIR="$ROOT_DIR/booking-api"
-WEB_DIR="$ROOT_DIR/booking-web"
+WEB_DIR="$ROOT_DIR/booking-api"
 
 API_HOST="${API_HOST:-127.0.0.1}"
 API_PORT="${API_PORT:-8000}"
-WEB_PORT="${WEB_PORT:-20081}"
+WEB_PORT="${WEB_PORT:-5173}"
 
 API_LOG="$API_DIR/storage/logs/laravel.log"
 ROUTER="$API_DIR/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"
 VITE_BIN="$WEB_DIR/node_modules/.bin/vite"
-WEB_BASE_PATH="/peminjaman-ruang/"
 
 API_PID=""
 WEB_PID=""
@@ -90,11 +89,10 @@ for port in "$API_PORT" "$WEB_PORT"; do
   fi
 done
 
-[[ -d "$WEB_DIR/node_modules" ]] || die "Dependensi web belum terpasang. Jalankan: (cd booking-web && npm install)"
-[[ -x "$VITE_BIN" ]] || die "Vite tidak ditemukan di $VITE_BIN. Jalankan: (cd booking-web && npm install)"
+[[ -d "$WEB_DIR/node_modules" ]] || die "Dependensi web belum terpasang. Jalankan: (cd booking-api && npm install)"
+[[ -x "$VITE_BIN" ]] || die "Vite tidak ditemukan di $VITE_BIN. Jalankan: (cd booking-api && npm install)"
 
 [[ -f "$API_DIR/.env" ]] || warn "booking-api/.env belum ada. Salin dari .env.example lalu isi kredensial."
-[[ -f "$WEB_DIR/.env" ]] || warn "booking-web/.env belum ada. Salin dari .env.example lalu isi VITE_API_URL."
 
 # Peringatan saja: API tetap menyala, tetapi login/query akan gagal tanpa database.
 DB_HOST="$(env_get "$API_DIR/.env" DB_HOST)"
@@ -103,13 +101,6 @@ DB_HOST="${DB_HOST:-127.0.0.1}"
 DB_PORT="${DB_PORT:-3306}"
 if ! tcp_open "$DB_HOST" "$DB_PORT"; then
   warn "Database $DB_HOST:$DB_PORT tidak merespons. Nyalakan MySQL/MariaDB untuk database yang dipakai booking-api/.env, lalu ulangi."
-fi
-
-WEB_API_URL="$(env_get "$WEB_DIR/.env" VITE_API_URL)"
-WEB_API_PORT="$(printf '%s' "$WEB_API_URL" | sed -n 's|^[a-zA-Z][a-zA-Z0-9+.-]*://[^:/]*:\([0-9]\{1,\}\).*|\1|p')"
-if [[ -n "$WEB_API_PORT" && "$WEB_API_PORT" != "$API_PORT" ]]; then
-  warn "VITE_API_URL menunjuk ke port $WEB_API_PORT, sedangkan API berjalan di $API_PORT."
-  warn "Perbaiki VITE_API_URL di booking-web/.env atau jalankan dengan API_PORT=$WEB_API_PORT."
 fi
 
 # --- Jalankan API ------------------------------------------------------------
@@ -151,7 +142,7 @@ fi
 
 # --- Jalankan web ------------------------------------------------------------
 
-log "Menyalakan web di http://localhost:$WEB_PORT$WEB_BASE_PATH ..."
+log "Menyalakan Vite di http://localhost:$WEB_PORT ..."
 (
   cd "$WEB_DIR"
   exec "$VITE_BIN" --port "$WEB_PORT" --strictPort
@@ -159,7 +150,7 @@ log "Menyalakan web di http://localhost:$WEB_PORT$WEB_BASE_PATH ..."
 WEB_PID=$!
 
 log "API : http://$API_HOST:$API_PORT"
-log "Web : http://localhost:$WEB_PORT$WEB_BASE_PATH"
+log "Web : http://localhost:$API_PORT (Laravel + Vite hot)"
 log "Tekan Ctrl-C untuk menghentikan keduanya."
 
 set +e

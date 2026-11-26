@@ -23,4 +23,22 @@ class UrlRootTest extends TestCase
             url('/api/room-bookings/1/qrcode')
         );
     }
+
+    public function test_asset_url_config_dan_asset_origin_dipakai(): void
+    {
+        $this->assertArrayHasKey('asset_url', config('app'));
+        // Laravel 12 menggabungkan config bawaan framework, jadi kunci di atas
+        // bisa ada tanpa dideklarasikan aplikasi. Pastikan config aplikasi sendiri
+        // memuat kunci itu agar nilai env tidak bergantung pada default framework.
+        $this->assertArrayHasKey('asset_url', require config_path('app.php'));
+
+        URL::useAssetOrigin('https://cdn.example.test/peminjaman-ruang');
+
+        $this->assertSame(
+            'https://cdn.example.test/peminjaman-ruang/illustration.png',
+            asset('illustration.png')
+        );
+
+        URL::useAssetOrigin(null);
+    }
 }
