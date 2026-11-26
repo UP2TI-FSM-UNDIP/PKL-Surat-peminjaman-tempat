@@ -13,6 +13,10 @@ Route::prefix('auth/sso')->group(function () {
     Route::get('/redirect', [App\Http\Controllers\Auth\SsoAuthController::class, 'redirect']);
 });
 
+// Flow B: SSO memakai URL aplikasi langsung tanpa prefix auth/sso.
+Route::get('/redirect', [App\Http\Controllers\Auth\SsoAuthController::class, 'redirect'])
+    ->name('sso.exchange');
+
 Route::get('/menunggu-role', function (\Illuminate\Http\Request $request) {
     $slug = $request->user()?->role?->slug;
 

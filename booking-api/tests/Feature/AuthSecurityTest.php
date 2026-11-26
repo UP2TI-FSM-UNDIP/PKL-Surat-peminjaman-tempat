@@ -181,10 +181,10 @@ class AuthSecurityTest extends TestCase
         $this->assertSame('admin', $user->fresh()->role?->slug);
     }
 
-    public function test_redirect_sso_tetap_ke_callback_frontend(): void
+    public function test_redirect_sso_tanpa_code_kembali_ke_landing(): void
     {
-        $this->get('/auth/sso/redirect?token=abc')
-            ->assertRedirect()
-            ->assertRedirectContains('/sso/callback?token=abc');
+        $this->get('/auth/sso/redirect')
+            ->assertRedirect('/')
+            ->assertSessionHas('error');
     }
 }
