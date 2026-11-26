@@ -10,8 +10,8 @@ type PageProps = {
 type TopBarProps = { onLoginClick?: () => void };
 
 export function TopBar({ onLoginClick }: TopBarProps) {
-  const { auth, app } = usePage<PageProps>().props;
-  const user = auth.user;
+  const { auth, app } = usePage<Partial<PageProps>>().props;
+  const user = auth?.user ?? null;
 
   let hasSidebar = false;
   try {
@@ -21,10 +21,10 @@ export function TopBar({ onLoginClick }: TopBarProps) {
     hasSidebar = false;
   }
 
-  const logout = () => router.post(`${app.basePath}/logout`);
+  const logout = () => router.post(`${app?.basePath ?? ''}/logout`);
 
   const devLogin = async () => {
-    const response = await fetch(`${app.basePath}/api/dev/login`, {
+    const response = await fetch(`${app?.basePath ?? ''}/api/dev/login`, {
       method: 'POST',
       headers: { Accept: 'application/json' },
       credentials: 'same-origin',
@@ -39,8 +39,8 @@ export function TopBar({ onLoginClick }: TopBarProps) {
     <header className="flex h-16 w-full items-center justify-between border-b border-gray-100 bg-primary px-4 py-4 sm:h-20 sm:px-6 sm:py-6">
       <div className="flex items-center gap-3">
         {hasSidebar && <SidebarTrigger className="text-white md:hidden" />}
-        <Link href={`${app.basePath}/`} aria-label="Beranda" className="-m-1 inline-flex shrink-0 items-center rounded-lg p-1">
-          <img src={`${app.assetBase}logo-fsm.png`} alt="FSM Logo" className="h-8 w-auto sm:h-12" />
+        <Link href={`${app?.basePath ?? ''}/`} aria-label="Beranda" className="-m-1 inline-flex shrink-0 items-center rounded-lg p-1">
+          <img src={`${app?.assetBase ?? ''}logo-fsm.png`} alt="FSM Logo" className="h-8 w-auto sm:h-12" />
         </Link>
       </div>
       {user ? (
@@ -58,7 +58,7 @@ export function TopBar({ onLoginClick }: TopBarProps) {
         </div>
       ) : (
         <div className="flex items-center gap-2">
-          {app.devLogin && (
+          {app?.devLogin && (
             <button
               type="button"
               onClick={devLogin}

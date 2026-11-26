@@ -17,15 +17,15 @@ type PageProps = {
 };
 
 export function ProfileCompletionModal() {
-  const { auth, app } = usePage<PageProps>().props;
-  const user = auth.user;
+  const { auth, app } = usePage<Partial<PageProps>>().props;
+  const user = auth?.user ?? null;
 
   const { data, setData, patch, processing, errors } = useForm({
     name: user?.name ?? '',
     nim_nip: user?.nim_nip ?? '',
   });
 
-  if (!user || user.is_profile_completed) {
+  if (!user || user.is_profile_completed || !app) {
     return null;
   }
 
