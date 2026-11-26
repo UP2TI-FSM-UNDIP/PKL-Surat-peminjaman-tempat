@@ -18,6 +18,7 @@ type PageProps = {
     app: {
         basePath: string;
         assetBase: string;
+        localLogin: boolean;
     };
 };
 
@@ -27,6 +28,9 @@ const LOCAL_LOGIN_ENABLED = import.meta.env.VITE_LOCAL_LOGIN === 'true';
 
 export function LoginModal({ isOpen, onClose }: LoginModalProps) {
     const { app } = usePage<PageProps>().props;
+    // Form lokal hanya tampil jika build-time dan server sama-sama mengaktifkannya;
+    // selisih konfigurasi akan membuat backend membalas 403 non-Inertia.
+    const localLoginEnabled = LOCAL_LOGIN_ENABLED && app.localLogin;
     const [ssoError, setSsoError] = useState<string | null>(null);
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
@@ -60,7 +64,12 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
     };
 
     return (
-        <Dialog open={isOpen} onOpenChange={onClose}>
+        <Dialog open={isOpen} onOpenChange={(open) => {
+            setSsoError(null);
+            if (!open) {
+                onClose();
+            }
+        }}>
             <DialogContent className="max-w-5xl w-[90vw] p-0 overflow-hidden border-none shadow-2xl">
                 <div className="flex flex-col md:flex-row h-full min-h-[500px]">
                     {/* Left Pane: Branding & Illustration */}
@@ -99,8 +108,13 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                                 </DialogDescription>
                             </div>
 
-                            {LOCAL_LOGIN_ENABLED && (
+                            {localLoginEnabled && (
                             <form onSubmit={handleSubmit} className="space-y-6">
+                                {errors.email && (
+                                    <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg text-xs font-bold">
+                                        {errors.email}
+                                    </div>
+                                )}
                                 <div className="space-y-4">
                                     <div className="space-y-2">
                                         <label htmlFor="email" className="text-sm font-bold text-foreground tracking-wide uppercase">
@@ -172,7 +186,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                             )}
 
                             <div className="pt-4 flex flex-col gap-3">
-                                {LOCAL_LOGIN_ENABLED && (
+                                {localLoginEnabled && (
                                 <div className="relative flex items-center py-1">
                                     <div className="flex-grow border-t border-gray-100" />
                                     <span className="px-3 text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.15em]">atau</span>

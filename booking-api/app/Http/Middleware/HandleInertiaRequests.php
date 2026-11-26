@@ -44,6 +44,7 @@ class HandleInertiaRequests extends Middleware
                 'assetBase' => asset(''),
                 'basePath' => rtrim(parse_url(url('/'), PHP_URL_PATH) ?: '', '/'),
                 'devLogin' => (bool) config('auth.dev_login') && app()->environment(['local', 'development']),
+                'localLogin' => config('auth.local_login', 'off') !== 'off',
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
