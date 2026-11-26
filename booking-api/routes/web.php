@@ -12,3 +12,13 @@ Route::prefix('auth/sso')->group(function () {
     Route::get('/', [App\Http\Controllers\Auth\SsoAuthController::class, 'authenticate']);
     Route::get('/redirect', [App\Http\Controllers\Auth\SsoAuthController::class, 'redirect']);
 });
+
+Route::get('/menunggu-role', function (\Illuminate\Http\Request $request) {
+    $slug = $request->user()?->role?->slug;
+
+    if ($slug) {
+        return redirect(\App\Support\RoleHome::path($slug));
+    }
+
+    return \Inertia\Inertia::render('menunggu-role');
+})->middleware('auth')->name('menunggu-role');

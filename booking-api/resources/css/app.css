@@ -1,2 +1,559 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+
+/* --- Motion Utilities --- */
+@utility ease-spring {
+  --tw-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-timing-function: var(--tw-ease);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes check-pop {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+    rotate: -12deg;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.12;
+    rotate: 3deg;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@keyframes marker-sweep {
+  from {
+    transform: scaleX(0);
+    opacity: 0.3;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+/* --- Landing Page Motion --- */
+.marker-highlight {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+
+.marker-highlight::after {
+  content: '';
+  position: absolute;
+  inset: 0.38em -0.08em 0.02em;
+  z-index: -1;
+  border-radius: 0.15em;
+  background: oklch(0.926 0.024 228 / 0.9);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: marker-sweep 650ms cubic-bezier(0.22, 1, 0.36, 1) 300ms forwards;
+}
+
+.roll-link {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.roll-link__label {
+  grid-area: 1 / 1;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.roll-link__label:last-child {
+  transform: translateY(110%);
+}
+
+@media (hover: hover) {
+  .roll-link:hover .roll-link__label:first-child {
+    transform: translateY(-110%);
+  }
+
+  .roll-link:hover .roll-link__label:last-child {
+    transform: translateY(0);
+  }
+}
+
+/* Docx Preview Styles */
+.docx-wrapper {
+  padding: 30px;
+  background: white;
+  min-height: 100%;
+}
+
+.docx-wrapper section.docx {
+  background: white;
+  margin-bottom: 30px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  padding: 20mm;
+}
+
+.docx-wrapper table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.docx-wrapper table td,
+.docx-wrapper table th {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+.docx-wrapper img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- 1. Konfigurasi Varian Dark Mode --- */
+@custom-variant dark (&:is(.dark *));
+
+/* --- 2. Konfigurasi Tema --- */
+@theme inline {
+  /* Radius — skala semantik, jangan menimpa radius primitive di level halaman:
+     xl (12px) = permukaan: kartu, panel tabel, dialog
+     lg  (8px) = kontrol & blok inline: input, select, button, notice
+     md  (6px) = elemen padat: baris log, chip kode
+     sm  (4px) = item menu di dalam panel mengambang
+     full      = pill: badge status, avatar, segmented control */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  /* Base Colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Chart Colors */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Sidebar Colors */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* --- 3. Definisi Variabel Warna (palet public/illustration.png) --- */
+@layer base {
+  :root {
+    /* Global Settings */
+    --radius: 0.5rem;
+    /* Sedikit lebih kotak agar terlihat formal (akademik) */
+
+    /* --- LIGHT MODE (palet public/illustration.png) --- */
+    /* Nilai kanonik memakai OKLCH; hex di komentar hanya referensi visual. */
+
+    /* Background: putih kebiruan dari latar ilustrasi (#FAFCFD) */
+    --background: oklch(0.99 0.002 220);
+    /* Foreground: navy ilustrasi (#002939), kontras 14.9:1 di atas bg */
+    --foreground: oklch(0.263 0.052 230);
+
+    /* Card: Putih */
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.263 0.052 230);
+
+    /* Popover: Putih */
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.263 0.052 230);
+
+    /* PRIMARY: biru palet pada step 600 (#0066B1).
+       Satu warna solid untuk semua permukaan berlabel putih (5.9:1). */
+    --primary: oklch(0.5 0.145 248);
+    --primary-foreground: oklch(0.98 0 0);
+
+    /* SECONDARY: teal ilustrasi (#014A5C) */
+    --secondary: oklch(0.379 0.069 221);
+    --secondary-foreground: oklch(0.98 0.006 220);
+
+    /* Muted: tint biru sangat muda (#EAF4F8) */
+    --muted: oklch(0.96 0.012 228);
+    --muted-foreground: oklch(0.49 0.03 228);
+
+    /* Accent: pale blue ilustrasi (#D7EAF3) */
+    --accent: oklch(0.926 0.024 228);
+    --accent-foreground: oklch(0.379 0.069 221);
+
+    /* --- Warna semantik (status & feedback, di luar palet ilustrasi) --- */
+    /* Permukaan semantik memakai step gelap agar teks putih lolos AA. */
+    /* Success: hijau status aktif (#047857). Putih 5.5:1. */
+    --success: oklch(0.508 0.105 165.6);
+    --success-foreground: oklch(0.98 0 0);
+    /* Warning: amber status kedaluwarsa (#B45309). Putih 5.0:1. */
+    --warning: oklch(0.555 0.146 49);
+    --warning-foreground: oklch(0.98 0 0);
+    /* Error: merah status ditolak (#DC2626). Putih 4.8:1. */
+    --error: oklch(0.577 0.215 27.3);
+    --error-foreground: oklch(0.98 0 0);
+    /* Info: biru status selesai/informasi (#2563EB). Putih 5.2:1. */
+    --info: oklch(0.546 0.215 262.9);
+    --info-foreground: oklch(0.98 0 0);
+
+    /* Destructive: merah aksi berbahaya (beda peran dari --error) */
+    --destructive: oklch(0.577 0.245 27.3);
+    --destructive-foreground: oklch(0.98 0 0);
+
+    /* --- Warna status kalender: satu sumber kebenaran di CSS --- */
+    --status-active: var(--success);
+    /* Reservasi: fuchsia #C026D3. Putih 4.7:1, tetap jauh dari biru & merah. */
+    --status-reservation: oklch(0.591 0.257 322.9);
+    /* Dibatalkan: slate #4B5563. Putih 7.6:1. */
+    --status-cancelled: oklch(0.446 0.026 256.8);
+    --status-expired: var(--warning);
+    --status-rejected: var(--error);
+    --status-completed: var(--info);
+
+    /* Border & Input: turunan pale blue (#D2E1E8) */
+    --border: oklch(0.9 0.018 228);
+    --input: oklch(0.9 0.018 228);
+
+    /* Ring: primary opaque agar indikator fokus >= 3:1 (3.43:1 di putih) */
+    --ring: oklch(0.5 0.145 248);
+
+    /* Chart Colors: biru, teal, navy, steel, merah (merah untuk peringatan) */
+    --chart-1: oklch(0.634 0.169 248);
+    --chart-2: oklch(0.379 0.069 221);
+    --chart-3: oklch(0.263 0.052 230);
+    --chart-4: oklch(0.6 0.05 228);
+    --chart-5: oklch(0.577 0.245 27.3);
+
+    /* SIDEBAR (Light Mode): panel navy seperti elemen gelap ilustrasi */
+    /* Permukaan sidebar terang; semua nilai diturunkan dari token inti. */
+    --sidebar: var(--muted);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--secondary);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+  }
+
+  /* --- DARK MODE VALUES --- */
+  .dark {
+    /* Background: navy sangat gelap dari keluarga ilustrasi (#07161D) */
+    --background: oklch(0.19 0.025 228);
+    --foreground: oklch(0.96 0.01 225);
+
+    /* Card: Sedikit lebih terang dari background */
+    --card: oklch(0.23 0.03 228);
+    --card-foreground: oklch(0.96 0.01 225);
+
+    --popover: oklch(0.23 0.03 228);
+    --popover-foreground: oklch(0.96 0.01 225);
+
+    /* Primary: biru medium agar teks putih tetap lolos di bg gelap */
+    --primary: oklch(0.546 0.215 262.9);
+    --primary-foreground: oklch(0.98 0 0);
+
+    /* Secondary: teal ilustrasi versi gelap */
+    --secondary: oklch(0.3 0.05 221);
+    --secondary-foreground: oklch(0.96 0.01 225);
+
+    --muted: oklch(0.28 0.03 228);
+    --muted-foreground: oklch(0.72 0.02 228);
+
+    --accent: oklch(0.33 0.05 226);
+    --accent-foreground: oklch(0.96 0.01 225);
+
+    --destructive: oklch(0.45 0.15 27);
+    --destructive-foreground: oklch(0.98 0 0);
+
+    --border: oklch(0.33 0.03 228);
+    --input: oklch(0.33 0.03 228);
+    --ring: oklch(0.546 0.215 262.9);
+
+    /* SIDEBAR (Dark Mode) */
+    /* Tetap gelap, menyatu dengan background dark mode */
+    --sidebar: oklch(0.16 0.02 228);
+    --sidebar-foreground: oklch(0.96 0.01 225);
+    --sidebar-primary: oklch(0.546 0.215 262.9);
+    --sidebar-primary-foreground: oklch(0.98 0 0);
+    --sidebar-accent: oklch(0.24 0.035 228);
+    --sidebar-accent-foreground: oklch(0.96 0.01 225);
+    --sidebar-border: oklch(0.27 0.025 228);
+    --sidebar-ring: oklch(0.546 0.215 262.9);
+  }
+
+  /* Global Reset Styles */
+  * {
+    @apply border-border outline-ring;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Elemen interaktif selalu memakai pointer; yang disabled tetap dikecualikan. */
+  :is(
+    button,
+    select,
+    a[href],
+    summary,
+    [role='button'],
+    [role='link'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='tab'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='switch']
+  ):not(:disabled):not([aria-disabled='true']):not([data-disabled]) {
+    cursor: pointer;
+  }
+
+  /* FullCalendar: event dan sel tanggal memang membuka detail/pilihan. */
+  .fc-event,
+  .fc-daygrid-day,
+  .fc-timegrid-slot {
+    cursor: pointer;
+  }
+
+  .fc-not-allowed,
+  .fc-not-allowed .fc-event,
+  .fc-day-disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* --- FullCalendar Base Styles --- */
+.fc {
+  /* Tombol FC memakai primary solid; hover/active adalah shade turunannya. */
+  --fc-button-bg-color: var(--primary);
+  --fc-button-border-color: var(--primary);
+  --fc-button-text-color: var(--primary-foreground);
+  --fc-button-hover-bg-color: color-mix(in oklab, var(--primary) 88%, black);
+  --fc-button-hover-border-color: color-mix(in oklab, var(--primary) 88%, black);
+  --fc-button-active-bg-color: color-mix(in oklab, var(--primary) 78%, black);
+  --fc-button-active-border-color: color-mix(in oklab, var(--primary) 78%, black);
+  --fc-today-bg-color: oklch(0.926 0.024 228 / 0.7);
+  /* Status memakai permukaan gelap (600/700), jadi teks event putih. */
+  --fc-event-text-color: #ffffff;
+}
+
+/* View switcher kalender: pill dengan indikator geser seperti SegmentedControl. */
+.fc-responsive .fc .fc-toolbar-chunk:last-child > .fc-button-group {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--muted);
+  box-shadow: none;
+}
+
+.fc-responsive
+  .fc
+  .fc-toolbar-chunk:last-child
+  > .fc-button-group::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  width: calc((100% - 1rem) / 3);
+  border-radius: 9999px;
+  background: var(--primary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  pointer-events: none;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.fc-responsive .fc .fc-toolbar-chunk:last-child > .fc-button-group > .fc-button {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  box-shadow: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  text-align: center;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.fc-responsive
+  .fc
+  .fc-toolbar-chunk:last-child
+  > .fc-button-group
+  > .fc-button:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.fc-responsive
+  .fc
+  .fc-toolbar-chunk:last-child
+  > .fc-button-group
+  > .fc-button.fc-button-active,
+.fc-responsive
+  .fc
+  .fc-toolbar-chunk:last-child
+  > .fc-button-group
+  > .fc-button.fc-button-active:hover {
+  background: transparent;
+  color: var(--primary-foreground);
+}
+
+.fc-responsive
+  .fc
+  .fc-toolbar-chunk:last-child
+  > .fc-button-group:has(> .fc-button:nth-child(2).fc-button-active)::before {
+  transform: translateX(calc(100% + 0.25rem));
+}
+
+.fc-responsive
+  .fc
+  .fc-toolbar-chunk:last-child
+  > .fc-button-group:has(> .fc-button:nth-child(3).fc-button-active)::before {
+  transform: translateX(calc(200% + 0.5rem));
+}
+
+@supports not selector(:has(*)) {
+  .fc-responsive
+    .fc
+    .fc-toolbar-chunk:last-child
+    > .fc-button-group::before {
+    display: none;
+  }
+
+  .fc-responsive
+    .fc
+    .fc-toolbar-chunk:last-child
+    > .fc-button-group
+    > .fc-button.fc-button-active {
+    background: var(--primary);
+  }
+}
+
+/* --- FullCalendar: responsive tweaks for mobile --- */
+/* Scoped to the wrapper class `fc-responsive` added to BookingCalendar */
+@media (max-width: 640px) {
+  .fc-responsive .fc .fc-toolbar {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0;
+  }
+
+  .fc-responsive .fc .fc-toolbar-chunk:nth-child(2) {
+    order: -1;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+
+  .fc-responsive .fc .fc-toolbar-title {
+    font-size: 1rem;
+    line-height: 1.25rem;
+    text-align: center;
+  }
+
+  .fc-responsive .fc .fc-button {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .fc-responsive .fc .fc-button-group {
+    gap: 0.25rem;
+  }
+
+  .fc-responsive .fc .fc-daygrid-day-top,
+  .fc-responsive .fc .fc-col-header-cell {
+    font-size: 0.75rem;
+  }
+}
+
+/* --- Reduced Motion --- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -16,11 +16,34 @@ class HandleInertiaRequests extends Middleware
 
     public function share(Request $request): array
     {
+        $user = $request->user()?->loadMissing(['role', 'unit']);
+        $roleSlug = $user?->role?->slug;
+
         return array_merge(parent::share($request), [
             'auth' => [
-                'user' => fn () => $request->user()?->only(
-                    'id', 'name', 'email', 'nim_nip', 'is_profile_completed'
-                ),
+                'user' => $user ? [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'nim_nip' => $user->nim_nip,
+                    'role' => $user->role ? [
+                        'id' => $user->role->id,
+                        'name' => $user->role->name,
+                        'slug' => $user->role->slug,
+                    ] : null,
+                    'unit' => $user->unit ? [
+                        'id' => $user->unit->id,
+                        'name' => $user->unit->name,
+                        'code' => $user->unit->code,
+                    ] : null,
+                    'is_profile_completed' => (bool) $user->is_profile_completed,
+                ] : null,
+            ],
+            'navigation' => $roleSlug ? config("navigation.roles.{$roleSlug}", []) : [],
+            'app' => [
+                'assetBase' => asset(''),
+                'basePath' => rtrim(parse_url(url('/'), PHP_URL_PATH) ?: '', '/'),
+                'devLogin' => (bool) config('auth.dev_login') && app()->environment(['local', 'development']),
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
