@@ -39,13 +39,15 @@ type SideBarProps = {
   footerLink?: SidebarFooterLink;
 };
 
-/** Samakan path yang diakhiri slash, mis. `/admin/` dan `/admin`. */
-const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
+/** Bandingkan path aplikasi tanpa query/hash dan tanpa prefix deploy. */
+const normalizePath = (path: string) => path.replace(/[?#].*$/, '').replace(/\/+$/, '') || '/';
 
 export function SideBar({ menuSections, footerLink }: SideBarProps) {
   const { url, props } = usePage<{ app: { basePath: string } }>();
   const basePath = props.app.basePath;
-  const currentPath = normalizePath(url);
+  const currentPath = normalizePath(
+    basePath && url.startsWith(basePath) ? url.slice(basePath.length) : url,
+  );
   const { setOpenMobile } = useSidebar();
   const reduceMotion = useReducedMotion();
   const highlightTransition = reduceMotion
