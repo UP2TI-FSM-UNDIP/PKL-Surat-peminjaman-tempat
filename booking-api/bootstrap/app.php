@@ -5,6 +5,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -50,32 +52,47 @@ return Application::configure(basePath: dirname(__DIR__))
             return $request->expectsJson();
         });
 
-        // 403/404/419/500 untuk request web dirender sebagai halaman Inertia.
+        // 403/404/419 untuk request web dirender sebagai halaman Inertia.
+        // 500 hanya dirender saat debug mati; saat debug hidup halaman trace
+        // framework harus tetap tampil.
         // JSON API dan request expectsJson() dibiarkan apa adanya.
-        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, Throwable $e, Request $request) {
+        $exceptions->respond(function (SymfonyResponse $response, Throwable $e, Request $request) {
             $status = $response->getStatusCode();
 
             if ($request->is('api/*') || $request->expectsJson()) {
                 return $response;
             }
 
-            if (in_array($status, [403, 404, 419, 500], true)) {
-                // Route yang tidak terdaftar ditolak router sebelum middleware
-                // web berjalan, jadi shared props belum ada. Isi lagi di sini.
-                // Share web yang sudah ada (mis. 403 dari route web) tetap dipakai.
-                \Inertia\Inertia::share('app', [
+            // 500 di mode debug dibiarkan memakai halaman trace framework.
+            $renderPage = in_array($status, [403, 404, 419], true)
+                || ($status === 500 && ! config('app.debug'));
+
+            if (! $renderPage) {
+                return $response;
+            }
+
+            try {
+                // Route tanpa tujuan ditolak router sebelum middleware web berjalan,
+                // jadi shared props belum ada. `app` di sini MENGGANTI objek app utuh
+                // (ResponseFactory::share memakai Arr::set); devLogin/localLogin
+                // dipaksa false karena halaman error tidak merender tombol dev.
+                Inertia::share('app', [
                     'assetBase' => asset(''),
                     'basePath' => rtrim(parse_url(url('/'), PHP_URL_PATH) ?: '', '/'),
                     'devLogin' => false,
                     'localLogin' => false,
                 ]);
-                \Inertia\Inertia::share('auth', \Inertia\Inertia::getShared('auth'));
+                // Bentuk auth dibuat eksplisit: null saja akan bergantung pada
+                // perilaku Arr::set yang tidak terdokumentasi.
+                Inertia::share('auth', Inertia::getShared('auth') ?? ['user' => null]);
 
-                return \Inertia\Inertia::render('error', ['status' => $status])
+                return Inertia::render('error', ['status' => $status])
                     ->toResponse($request)
-                    ->setStatusCode($status);
+                    ->setStatusCode($status)
+                    ->header('Vary', 'X-Inertia');
+            } catch (Throwable) {
+                // Render gagal (mis. manifest Vite hilang): pakai respons framework.
+                return $response;
             }
-
-            return $response;
         });
     })->create();
