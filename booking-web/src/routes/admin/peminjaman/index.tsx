@@ -60,7 +60,7 @@ function RouteComponent() {
             APPROVED: { bg: 'bg-green-100', text: 'text-green-800', label: 'Approved' },
             REJECTED: { bg: 'bg-red-100', text: 'text-red-800', label: 'Rejected' },
             CANCELLED: { bg: 'bg-gray-100', text: 'text-gray-800', label: 'Cancelled' },
-            COMPLETED: { bg: 'bg-accent', text: 'text-secondary', label: 'Completed' },
+            COMPLETED: { bg: 'bg-blue-100', text: 'text-blue-800', label: 'Completed' },
         };
         const config = statusConfig[statusStr] || statusConfig.PENDING;
         return (
@@ -75,7 +75,7 @@ function RouteComponent() {
             <div className='flex items-center justify-center min-h-[400px]'>
                 <div className='text-center'>
                     <p className='text-red-600 mb-4 font-semibold'>Gagal memuat data peminjaman</p>
-                    <button onClick={() => refetch()} className="px-4 py-2 bg-primary text-primary-foreground rounded-lg">Coba Lagi</button>
+                    <button onClick={() => refetch()} className="px-4 py-2 bg-blue-600 text-white rounded">Coba Lagi</button>
                 </div>
             </div>
         );
@@ -85,10 +85,10 @@ function RouteComponent() {
         <div className='container mx-auto px-2 sm:px-4 py-2 sm:py-4 max-w-7xl'>
             {/* Header */}
             <div className='mb-4 sm:mb-6'>
-                <h1 className='text-xl sm:text-2xl font-bold text-gray-900 mb-1 sm:mb-2'>
+                <h1 className='text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]'>
                     Daftar Peminjaman Ruangan
                 </h1>
-                <p className='text-sm sm:text-base text-gray-600'>
+                <p className='mt-0.5 text-[13px] text-muted-foreground'>
                     Kelola data peminjaman ruangan
                 </p>
             </div>
@@ -103,7 +103,7 @@ function RouteComponent() {
                             placeholder='Cari peminjaman...'
                             value={search}
                             onChange={(e) => handleSearchChange(e.target.value)}
-                            className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring shadow-sm w-full bg-white'
+                            className='pl-10 text-sm h-11 border-gray-200 focus:ring-blue-500 rounded-xl shadow-sm w-full bg-white'
                         />
                     </div>
                 </div>
@@ -121,7 +121,7 @@ function RouteComponent() {
 
             {/* Booking lewat waktu */}
             {overdueBookings.length > 0 && (
-                <div className='mb-4 sm:mb-6 rounded-xl border border-amber-200 bg-amber-50 p-3 sm:p-4'>
+                <div className='mb-4 sm:mb-6 rounded-lg border border-amber-200 bg-amber-50 p-3 sm:p-4'>
                     <p className='text-sm font-semibold text-amber-900'>Booking lewat waktu</p>
                     <p className='text-xs text-amber-800 mb-3'>
                         Booking berikut sudah melewati tanggal pelaksanaan dan masih berstatus Approved.
@@ -156,12 +156,12 @@ function RouteComponent() {
             )}
 
             {/* Table Section */}
-            <div className='bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden relative'>
+            <div className='bg-white rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)] overflow-hidden relative'>
                 {/* Loading Overlay */}
                 {isLoading && (
                     <div className='absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center'>
                         <div className='bg-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-gray-100'>
-                            <div className='animate-spin rounded-full h-4 w-4 border-b-2 border-primary'></div>
+                            <div className='animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600'></div>
                             <span className='text-xs font-medium text-gray-600'>Memperbarui data...</span>
                         </div>
                     </div>
@@ -179,11 +179,11 @@ function RouteComponent() {
             </div>
 
             {/* Footer Info */}
-            <div className='mt-4 flex items-center justify-between bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm'>
+            <div className='mt-4 flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)]'>
                 <div className='text-xs sm:text-sm text-gray-600 font-medium'>
                     Menampilkan{' '}
-                    <span className='font-bold text-primary'>{filteredBookings.length}</span>{' '}
-                    dari <span className='font-bold text-primary'>{bookings.length}</span> entri
+                    <span className='font-bold text-blue-600'>{filteredBookings.length}</span>{' '}
+                    dari <span className='font-bold text-blue-600'>{bookings.length}</span> entri
                 </div>
             </div>
 

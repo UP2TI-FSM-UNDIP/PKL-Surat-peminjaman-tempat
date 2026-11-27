@@ -268,7 +268,7 @@ function RouteComponent() {
     return (
       <div className='flex items-center justify-center min-h-[400px]'>
         <div className='text-center'>
-          <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto'></div>
+          <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto'></div>
           <p className='mt-4 text-gray-600 font-medium'>Memuat data pengguna...</p>
         </div>
       </div>
@@ -290,10 +290,10 @@ function RouteComponent() {
     <div className='container mx-auto px-2 sm:px-4 py-2 sm:py-4 max-w-7xl'>
       {/* Header */}
       <div className='mb-4 sm:mb-6'>
-        <h1 className='text-xl sm:text-2xl font-bold text-gray-900 mb-1 sm:mb-2'>
+        <h1 className='text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]'>
           Manajemen Pengguna
         </h1>
-        <p className='text-sm sm:text-base text-gray-600'>
+        <p className='mt-0.5 text-[13px] text-muted-foreground'>
           Kelola pengguna sistem peminjaman ruang
         </p>
       </div>
@@ -308,12 +308,12 @@ function RouteComponent() {
               placeholder='Cari user...'
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring shadow-sm w-full bg-white'
+              className='pl-10 text-sm h-11 border-gray-200 focus:ring-blue-500 rounded-xl shadow-sm w-full bg-white'
             />
           </div>
           <Button
             onClick={handleCreate}
-            className='whitespace-nowrap h-11 px-6 text-sm font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm flex items-center gap-2'
+            className='whitespace-nowrap h-11 px-6 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm flex items-center gap-2'
           >
             <Plus className='h-5 w-5' />
             <span>Tambah Pengguna</span>
@@ -350,12 +350,12 @@ function RouteComponent() {
       </div>
 
       {/* Table Section */}
-      <div className='bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden relative'>
+      <div className='bg-white rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)] overflow-hidden relative'>
         {/* Subtle Loading Overlay for Updates */}
         {isFetching && !isInitialLoading && (
           <div className='absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center'>
             <div className='bg-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-gray-100'>
-              <div className='animate-spin rounded-full h-4 w-4 border-b-2 border-primary'></div>
+              <div className='animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600'></div>
               <span className='text-xs font-medium text-gray-600'>Memperbarui data...</span>
             </div>
           </div>
@@ -414,7 +414,7 @@ function RouteComponent() {
                       {user.email}
                     </TableCell>
                     <TableCell className='text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
-                      <span className='inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium bg-accent text-primary'>
+                      <span className='inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium bg-blue-100 text-blue-700'>
                         {user.role?.name || '-'}
                       </span>
                     </TableCell>
@@ -465,18 +465,18 @@ function RouteComponent() {
       </div>
 
       {/* Pagination Controls */}
-      <div className='mt-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm'>
+      <div className='mt-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white px-4 py-3 rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)]'>
         <div className='flex flex-col sm:flex-row items-center gap-3 sm:gap-6'>
           <div className='text-xs sm:text-sm text-gray-600 font-medium'>
             Menampilkan{' '}
-            <span className='font-bold text-primary'>
+            <span className='font-bold text-blue-600'>
               {users.length > 0 ? (currentPage - 1) * 10 + 1 : 0}
             </span>{' '}
             -{' '}
-            <span className='font-bold text-primary'>
+            <span className='font-bold text-blue-600'>
               {Math.min(currentPage * 10, totalItems)}
             </span>{' '}
-            dari <span className='font-bold text-primary'>{totalItems}</span> entri
+            dari <span className='font-bold text-blue-600'>{totalItems}</span> entri
           </div>
         </div>
         <div className='flex items-center gap-1 sm:gap-2'>
@@ -511,7 +511,7 @@ function RouteComponent() {
                     size='sm'
                     onClick={() => setCurrentPage(page)}
                     className={`h-8 w-8 text-xs font-medium ${currentPage === page
-                      ? 'bg-primary hover:bg-primary/90'
+                      ? 'bg-blue-600 hover:bg-blue-700'
                       : 'border-gray-200 hover:bg-gray-50'
                       }`}
                   >

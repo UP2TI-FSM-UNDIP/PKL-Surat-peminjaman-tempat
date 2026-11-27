@@ -33,8 +33,8 @@ test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async (
       .getPropertyValue('--status-reservation')
       .trim(),
   );
-  await expect(events.first().locator('.fc-daygrid-event-dot')).toHaveCSS(
-    'border-color',
+  await expect(events.first().locator('.fsm-event-dot')).toHaveCSS(
+    'background-color',
     reservationColor,
   );
   await events.first().click();
@@ -43,7 +43,7 @@ test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async (
   await expect(dialog.getByRole('heading', { name: purpose })).toBeVisible();
   await expect(dialog.getByText('F104', { exact: false }).first()).toBeVisible();
   await expect(dialog.getByRole('row').filter({ hasText: 'F104' })).toHaveCount(2);
-  await expect(dialog.getByText('Slot reservasi')).toBeVisible();
+  await expect(dialog.getByText('Rangkuman slot')).toBeVisible();
   await dialog.getByRole('button', { name: 'Tutup' }).click();
 
   const filter = page.locator('button[aria-pressed]').filter({ hasText: 'Reservasi' });
@@ -56,5 +56,5 @@ test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async (
     .locator(`.fc-daygrid-day[data-date="${dates.g}"] .fc-daygrid-day-number`)
     .click();
   await expect(page.getByRole('heading', { name: 'Pilih Jenis Pengajuan' })).toBeVisible();
-  await expect(page.getByRole('dialog').getByText('Tanggal:', { exact: false })).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('Reservasi', { exact: true })).toBeVisible();
 });
