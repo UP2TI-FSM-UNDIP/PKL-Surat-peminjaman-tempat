@@ -96,7 +96,7 @@ export function PaginationBar({
               key={page}
               onClick={() => onPageChange(page)}
               className={`min-w-[32px] h-8 rounded-md text-sm font-medium ${page === currentPage
-                ? 'bg-primary text-primary-foreground'
+                ? 'bg-blue-600 text-white'
                 : 'border border-gray-300 text-gray-700 hover:bg-gray-100'
                 }`}
             >
@@ -164,7 +164,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className='bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden'>
+    <div className='bg-white rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)] overflow-hidden'>
       <div className='overflow-x-auto'>
         <Table className='w-full'>
           <TableHeader>

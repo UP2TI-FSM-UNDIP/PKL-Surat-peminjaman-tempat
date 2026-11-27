@@ -260,12 +260,12 @@ function RouteComponent() {
 
   const getCategoryBadge = (category: string) => {
     const styles = {
-      FAKULTAS: 'bg-accent text-primary',
+      FAKULTAS: 'bg-blue-100 text-blue-700',
       DEPARTEMEN: 'bg-green-100 text-green-700',
       HMD: 'bg-purple-100 text-purple-700',
       BEM: 'bg-orange-100 text-orange-700',
       SENAT: 'bg-amber-100 text-amber-700',
-      UKM: 'bg-secondary/10 text-secondary',
+      UKM: 'bg-teal-100 text-teal-700',
     };
     return (
       <span
@@ -280,7 +280,7 @@ function RouteComponent() {
     return (
       <div className='flex items-center justify-center min-h-[400px]'>
         <div className='text-center'>
-          <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto'></div>
+          <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto'></div>
           <p className='mt-4 text-gray-600 font-medium'>Memuat data unit...</p>
         </div>
       </div>
@@ -302,10 +302,10 @@ function RouteComponent() {
     <div className='container mx-auto px-2 sm:px-4 py-2 sm:py-4'>
       {/* Header */}
       <div className='mb-4 sm:mb-6'>
-        <h1 className='text-xl sm:text-2xl font-bold text-gray-900 mb-1 sm:mb-2'>
+        <h1 className='text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]'>
           Manajemen Unit
         </h1>
-        <p className='text-sm sm:text-base text-gray-600'>
+        <p className='mt-0.5 text-[13px] text-muted-foreground'>
           Kelola unit organisasi dalam sistem
         </p>
       </div>
@@ -320,12 +320,12 @@ function RouteComponent() {
               placeholder='Cari unit...'
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className='pl-10 text-sm h-11 border-gray-200 focus:ring-ring shadow-sm w-full bg-white'
+              className='pl-10 text-sm h-11 border-gray-200 focus:ring-blue-500 rounded-xl shadow-sm w-full bg-white'
             />
           </div>
           <Button
             onClick={handleCreate}
-            className='whitespace-nowrap h-11 px-6 text-sm font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm flex items-center gap-2'
+            className='whitespace-nowrap h-11 px-6 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm flex items-center gap-2'
           >
             <Plus className='h-5 w-5' />
             <span>Tambah Unit</span>
@@ -352,12 +352,12 @@ function RouteComponent() {
       </div>
 
       {/* Table Section */}
-      <div className='bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden relative'>
+      <div className='bg-white rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)] overflow-hidden relative'>
         {/* Subtle Loading Overlay for Updates */}
         {isFetching && !isInitialLoading && (
           <div className='absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center text-center'>
             <div className='bg-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-gray-100'>
-              <div className='animate-spin rounded-full h-4 w-4 border-b-2 border-primary'></div>
+              <div className='animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600'></div>
               <span className='text-xs font-medium text-gray-600'>Memperbarui data...</span>
             </div>
           </div>
@@ -396,7 +396,7 @@ function RouteComponent() {
                     <TableCell className='text-xs sm:text-sm font-medium text-gray-900 py-2 sm:py-3'>
                       <div>{unit.name}</div>
                       <div className='md:hidden text-[10px] text-gray-500 mt-0.5'>
-                        <code className='bg-gray-100 px-1 py-0.5 rounded-md text-[10px]'>
+                        <code className='bg-gray-100 px-1 py-0.5 rounded text-[10px]'>
                           {unit.code}
                         </code>
                       </div>
@@ -405,7 +405,7 @@ function RouteComponent() {
                       </div>
                     </TableCell>
                     <TableCell className='hidden md:table-cell text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
-                      <code className='bg-gray-100 px-2 py-1 rounded-md text-xs'>
+                      <code className='bg-gray-100 px-2 py-1 rounded text-xs'>
                         {unit.code}
                       </code>
                     </TableCell>
@@ -737,7 +737,7 @@ function RouteComponent() {
               <div>
                 <p className='text-sm font-medium text-gray-500'>Kode Unit</p>
                 <p className='text-sm text-gray-900'>
-                  <code className='bg-gray-100 px-2 py-1 rounded-md'>
+                  <code className='bg-gray-100 px-2 py-1 rounded'>
                     {selectedUnit.code}
                   </code>
                 </p>
@@ -815,7 +815,7 @@ function RouteComponent() {
                     {unitUsers.map((user) => (
                       <li
                         key={user.id}
-                        className='text-sm text-gray-900 flex justify-between items-center p-2 bg-gray-50 rounded-md'
+                        className='text-sm text-gray-900 flex justify-between items-center p-2 bg-gray-50 rounded'
                       >
                         <span>{user.name}</span>
                         <span className='text-xs text-gray-500'>

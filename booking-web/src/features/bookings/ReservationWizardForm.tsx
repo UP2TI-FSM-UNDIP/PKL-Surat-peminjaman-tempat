@@ -22,11 +22,16 @@ import { SlotEditor } from './SlotEditor';
 import { BukaSekatField } from './BukaSekatField';
 import { DayRuleAlert } from './DayRuleAlert';
 import { RoomCombobox } from './RoomCombobox';
+import { Callout } from '@/components/ui/callout';
 import type { ReservationWizardValues } from './reservationForm.types';
+
+const sectionClass = 'space-y-5 rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-6';
 
 interface Props {
   intent: 'reservation' | 'submit';
   submitLabel?: string;
+  /** Tanggal awal (YYYY-MM-DD), misalnya dari klik kalender. */
+  initialDate?: string;
   onSuccess: (document: Document<ReservationContent>) => void;
 }
 
@@ -52,8 +57,14 @@ function RequiredMark() {
   return <span aria-hidden="true" className="ml-0.5 text-destructive">*</span>;
 }
 
-export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi', onSuccess }: Props) {
-  const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<ReservationWizardValues>({ defaultValues: defaults });
+export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi', initialDate, onSuccess }: Props) {
+  const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<ReservationWizardValues>({
+    defaultValues: initialDate
+      ? { ...defaults, booking_date: initialDate, slots: [{ ...defaults.slots[0], booking_date: initialDate }] }
+      : defaults,
+  });
+  // Ajukan Pinjam (intent submit) adalah alur langsung; hanya alur ini yang boleh H-0.
+  const direct = intent === 'submit';
   const mode = useWatch({ control, name: 'mode' });
   const roomId = useWatch({ control, name: 'room_id' });
   const bookingDate = useWatch({ control, name: 'booking_date' });
@@ -150,6 +161,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
       rulesByDate,
       limits: activeRule?.limits,
       expectedParticipants: values.expected_participants ? Number(values.expected_participants) : null,
+      direct,
     });
     setFormErrors(validation.formErrors);
     setRowErrors(validation.rowErrors);
@@ -171,14 +183,18 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
   });
 
   return (
-    <form className="space-y-6" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
-      <SegmentedControl
-        fullWidth
-        ariaLabel='Mode reservasi'
-        value={mode}
-        onChange={switchMode}
-        options={MODE_OPTIONS}
-      />
+    <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+      <section className={sectionClass}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-[17px] font-semibold tracking-tight">Ruang &amp; waktu</h2>
+        <SegmentedControl
+          fullWidth
+          ariaLabel='Mode reservasi'
+          value={mode}
+          onChange={switchMode}
+          options={MODE_OPTIONS}
+        />
+      </div>
 
       {mode === 'one_room_many_dates' ? (
         <div className="space-y-2">
@@ -228,8 +244,14 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
       />
 
       <BukaSekatField control={control} roomsById={roomsById} />
+      {slots[0]?.booking_date && (mode === 'one_room_many_dates' ? (roomId ?? 0) > 0 : (slots[0]?.room_id ?? 0) > 0) && (
+        <DayRuleAlert slot={slots[0]} dayRule={rulesByDate[slots[0].booking_date]} expectedParticipants={expectedParticipants ? Number(expectedParticipants) : null} direct={direct} />
+      )}
+      </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <section className={sectionClass}>
+      <h2 className="text-[17px] font-semibold tracking-tight">Data kegiatan</h2>
+      <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="purpose">Tujuan / nama kegiatan<RequiredMark /></Label>
           <Input id="purpose" aria-required="true" placeholder="Nama kegiatan / tujuan" {...register('purpose', { required: 'Wajib diisi' })} />
@@ -255,21 +277,24 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
           <Input id="expected_participants" type="number" min={1} {...register('expected_participants')} />
         </div>
       </div>
+      </section>
 
-      {slots[0]?.booking_date && (
-        <DayRuleAlert slot={slots[0]} dayRule={rulesByDate[slots[0].booking_date]} expectedParticipants={expectedParticipants ? Number(expectedParticipants) : null} />
+      {formErrors.length > 0 && (
+        <Callout tone="danger">
+          {formErrors.length === 1 ? formErrors[0] : (
+            <ul className="list-disc space-y-0.5 pl-4">{formErrors.map((error) => <li key={error}>{error}</li>)}</ul>
+          )}
+        </Callout>
       )}
-
-      {formErrors.map((error) => <p key={error} className="text-sm text-destructive">{error}</p>)}
       {conflicts.length > 0 && (
-        <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-          Beberapa slot bentrok. Periksa baris yang ditandai.
-        </div>
+        <Callout tone="danger">Beberapa slot bentrok. Periksa baris yang ditandai.</Callout>
       )}
 
-      <Button type="submit" disabled={mutation.isPending || rulesLoading || roomsQuery.isLoading}>
-        {mutation.isPending ? 'Menyimpan…' : submitLabel}
-      </Button>
+      <div className="flex justify-end">
+        <Button type="submit" size="lg" disabled={mutation.isPending || rulesLoading || roomsQuery.isLoading}>
+          {mutation.isPending ? 'Menyimpan…' : submitLabel}
+        </Button>
+      </div>
     </form>
   );
 }
