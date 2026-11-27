@@ -8,6 +8,7 @@ use Database\Seeders\UnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SsoSessionTest extends TestCase
@@ -69,6 +70,17 @@ class SsoSessionTest extends TestCase
             ->assertRedirect('/')
             ->assertSessionHas('error');
         $this->assertGuest();
+    }
+
+    public function test_kegagalan_sso_menaruh_flash_error_di_landing(): void
+    {
+        $this->get('/redirect?code=tidak-ada')
+            ->assertRedirect('/')
+            ->assertSessionHas('error');
+
+        $this->get('/')->assertOk()->assertInertia(
+            fn (Assert $page) => $page->component('landing')->where('flash.error', 'Kode login SSO tidak valid atau sudah dipakai.')
+        );
     }
 
     public function test_exchange_tidak_memakai_guest_middleware(): void

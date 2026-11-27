@@ -3,7 +3,9 @@
 ## 1. Topologi
 
 - Produksi lama: `/home/pinjam/booking-mainrepo`, port 20081/20082.
-- Staging baru: `/home/pinjam/peminjaman-ruang-staging/current`, port 20083/20084.
+- Staging baru: `/home/pinjam/peminjaman-ruang-staging/current`, port 20084. Satu proses
+  Laravel melayani halaman web, API, dan aset hasil build. Frontend Inertia dibangun ke
+  `booking-api/public/build`; Vite hanya dipakai saat pengembangan, bukan di server.
 - Gateway: `apps-fsm.undip.ac.id` (10.169.0.58) → VM 10.137.58.142.
 - Database: PostgreSQL 16; staging memakai `peminjaman_ruang_staging`.
 
@@ -20,7 +22,8 @@
 |---|---|---|
 | `APP_ENV` | `staging` | `production` |
 | `APP_DEBUG` | `false` | `false` |
-| `APP_URL` | `https://apps-fsm.undip.ac.id/peminjaman-ruang-api-staging` | `https://apps-fsm.undip.ac.id/peminjaman-ruang-api` |
+| `APP_URL` | `https://apps-fsm.undip.ac.id/peminjaman-ruang-staging` | `https://apps-fsm.undip.ac.id/peminjaman-ruang` |
+| `ASSET_URL` | `https://apps-fsm.undip.ac.id/peminjaman-ruang-staging` | `https://apps-fsm.undip.ac.id/peminjaman-ruang` |
 | `FRONTEND_URL` | `https://apps-fsm.undip.ac.id` | `https://apps-fsm.undip.ac.id` |
 | `FRONTEND_APP_URL` | `https://apps-fsm.undip.ac.id/peminjaman-ruang-staging` | `https://apps-fsm.undip.ac.id/peminjaman-ruang` |
 | `DB_CONNECTION` | `pgsql` | `pgsql` |
@@ -28,7 +31,7 @@
 | `FILESYSTEM_DISK` | `local` | `s3`/`local` sesuai keputusan |
 | `PRIVATE_FILESYSTEM_DRIVER` | `local` | `s3`/`local` sesuai keputusan |
 | `SESSION_COOKIE` | `peminjaman_ruang_staging_session` | `peminjaman_ruang_session` |
-| `SESSION_PATH` | `/peminjaman-ruang-api-staging` | `/peminjaman-ruang-api` |
+| `SESSION_PATH` | `/peminjaman-ruang-staging` | `/peminjaman-ruang` |
 | `AUTH_LOCAL_LOGIN` | `off` | `off` |
 | `AUTH_DEV_LOGIN` | `false` | `false` |
 | `LOG_LEVEL` | `warning` | `warning` |
@@ -52,13 +55,15 @@ Gunakan `booking-api/.env.staging.example` sebagai titik awal staging. Jangan me
 ```apache
 ProxyPreserveHost On
 RequestHeader set X-Forwarded-Proto "https"
-ProxyPass        /peminjaman-ruang-staging/     http://10.137.58.142:20083/peminjaman-ruang-staging/
-ProxyPassReverse /peminjaman-ruang-staging/     http://10.137.58.142:20083/peminjaman-ruang-staging/
-ProxyPass        /peminjaman-ruang-api-staging/ http://10.137.58.142:20084/
-ProxyPassReverse /peminjaman-ruang-api-staging/ http://10.137.58.142:20084/
+ProxyPass        /peminjaman-ruang-staging/     http://10.137.58.142:20084/
+ProxyPassReverse /peminjaman-ruang-staging/     http://10.137.58.142:20084/
 RedirectMatch 301 ^/peminjaman-ruang-staging$     /peminjaman-ruang-staging/
-RedirectMatch 301 ^/peminjaman-ruang-api-staging$ /peminjaman-ruang-api-staging/
 ```
+
+Satu prefix cukup: halaman, API, dan aset build semuanya dilayani proses Laravel di
+port 20084. Prefix dibuang sebelum diteruskan karena route Laravel berada di root;
+`APP_URL`/`ASSET_URL` yang memuat prefix membuat URL absolut dan aset tetap benar.
+Prefix `-api` dari topologi SPA lama tidak dipakai lagi.
 
 ## 6. Storage
 
@@ -82,12 +87,17 @@ ke dalam release, bukan ke `shared/storage`.
 ## 7. SSO
 
 - Daftarkan client staging dengan callback
-  `https://apps-fsm.undip.ac.id/peminjaman-ruang-api-staging/auth/sso`.
+  `https://apps-fsm.undip.ac.id/peminjaman-ruang-staging/auth/sso`.
 - Isi `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, dan `SSO_REDIRECT_URI` di `shared/.env`.
-- Pastikan redirect mengarah ke `FRONTEND_APP_URL` staging, bukan `localhost`.
+- `SSO_REDIRECT_URI` harus memakai URL aplikasi staging (`FRONTEND_APP_URL`), bukan `localhost`.
 - Untuk uji staging, client production boleh dipakai dengan `SSO_REDIRECT_URI` staging.
 - Jika portal SSO menolak redirect staging, ajukan client staging; jangan mengubah client production.
-- Frontend memakai `client_id` + `redirect_uri`; backend menerima token di `/auth/sso` dan mengembalikan `/redirect`.
+- Alur login memakai kode sekali pakai, bukan token di URL: browser diarahkan ke portal SSO
+  dengan `client_id` + `redirect_uri`; SSO Engine memanggil `GET /auth/sso` dengan header
+  `Authorization` dan backend membalas `{"callback_url":"/redirect?code=…"}` (kode berlaku
+  2 menit); `GET /redirect?code=…` menukar kode menjadi session lalu mengarahkan ke home
+  sesuai role. Kode yang hilang, kedaluwarsa, atau sudah dipakai diarahkan ke landing
+  dengan flash error, dan session yang sudah ada tidak dihapus.
 
 ## 8. Deploy pertama
 
@@ -99,15 +109,14 @@ ke dalam release, bukan ke `shared/storage`.
 6. `php artisan app:verify-environment`.
 7. `php artisan migrate --force`.
 8. `php artisan db:seed --class=ProductionSeeder --force`.
-9. `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
-10. Upload `dist/` hasil build Node 24 dan jalankan `npm ci` di release
-    (dev dependency diperlukan karena frontend staging memakai `vite preview`).
+9. `npm ci && npm run build`      # di booking-api, menghasilkan public/build
+10. `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
 11. Arahkan `current` ke release.
 12. Jalankan proses dari satu definisi
     `shared/ecosystem.staging.config.cjs` (lihat §4):
 
     ```bash
-    pm2 delete backend-staging frontend-staging scheduler-staging 2>/dev/null || true
+    pm2 delete backend-staging scheduler-staging 2>/dev/null || true
     pm2 start /home/pinjam/peminjaman-ruang-staging/shared/ecosystem.staging.config.cjs
     pm2 save
     systemctl is-enabled pm2-pinjam
@@ -115,20 +124,28 @@ ke dalam release, bukan ke `shared/storage`.
 
     `pm2 startup` tidak perlu diulang bila `pm2-pinjam.service` sudah enabled.
 
-    Ecosystem menetapkan `cwd`, `VITE_BASE_PATH`, dan port 20083/20084. Jangan memakai
-    `vite preview` tanpa `cwd` dan `VITE_BASE_PATH`.
+    Ecosystem hanya menjalankan Laravel (`artisan serve` di port 20084) dan
+    `schedule:work`. Tidak ada proses `frontend-staging`: aset sudah statis di
+    `public/build` dan dilayani Laravel sendiri.
 
 13. Tambahkan `ProxyPass` gateway.
 14. Jalankan smoke test.
 
+`npm run build` membaca `ASSET_URL` dari `booking-api/.env` (symlink `shared/.env`) untuk
+menurunkan base aset, jadi build harus dijalankan setelah symlink `.env` ada. `npm ci`
+memasang devDependency (Vite dan `tsc`) yang hanya dibutuhkan saat build. Base yang benar
+terlihat dari manifest: URL aset berawalan
+`https://apps-fsm.undip.ac.id/peminjaman-ruang-staging/build/`.
+
 ## 9. Deploy update
 
-- Buat release baru, install dependency, migrate, cache, arahkan symlink `current`, lalu
-  jalankan ulang proses dari ecosystem (bukan `pm2 restart <file.cjs>`; PM2 6 menganggap
-  argumen itu nama proses):
+- Buat release baru, install dependency (`composer install` dan `npm ci && npm run build`
+  di `booking-api`), migrate, cache, arahkan symlink `current`, lalu jalankan ulang
+  proses dari ecosystem (bukan `pm2 restart <file.cjs>`; PM2 6 menganggap argumen itu
+  nama proses):
 
   ```bash
-  pm2 delete backend-staging frontend-staging scheduler-staging 2>/dev/null || true
+  pm2 delete backend-staging scheduler-staging 2>/dev/null || true
   pm2 start /home/pinjam/peminjaman-ruang-staging/shared/ecosystem.staging.config.cjs
   pm2 save
   ```
@@ -142,7 +159,7 @@ pg_dump -Fc peminjaman_ruang_staging > staging-$(date +%F).dump
 tar -czf storage-staging-$(date +%F).tgz -C shared/storage .
 # rollback
 ln -sfn /home/pinjam/peminjaman-ruang-staging/releases/<release-sebelumnya> current
-pm2 delete backend-staging frontend-staging scheduler-staging 2>/dev/null || true
+pm2 delete backend-staging scheduler-staging 2>/dev/null || true
 pm2 start /home/pinjam/peminjaman-ruang-staging/shared/ecosystem.staging.config.cjs
 pm2 save
 pg_restore -d peminjaman_ruang_staging staging-YYYY-MM-DD.dump
@@ -162,5 +179,6 @@ Uji rollback sekali sebelum UAT.
 - `GET /api/user` tanpa token → 401.
 - Web root dan deep link → 200.
 - SSO redirect memakai host staging.
+- Aset hasil build (`/build/assets/...`, sesuai manifest) → 200 lewat gateway.
 - `qr_url` dan `receipt_url` memakai prefix
-  `https://apps-fsm.undip.ac.id/peminjaman-ruang-api-staging/`.
+  `https://apps-fsm.undip.ac.id/peminjaman-ruang-staging/`.

@@ -5,10 +5,15 @@ import { TopBar } from '@/layouts/TopBar';
 import { LoginModal } from '@/components/LoginModal';
 import { RollLink } from '@/components/common/RollLink';
 import { Button } from '@/components/ui/button/button';
+import { useFlashToast } from '@/hooks/use-flash-toast';
 
 export default function Landing() {
   const { app } = usePage<{ app: { assetBase: string; basePath: string } }>().props;
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+
+  // Halaman ini tidak memakai GuestLayout (agar modal profil tidak muncul),
+  // jadi flash error SSO harus ditampilkan langsung di sini.
+  useFlashToast();
 
   return (
     <div className='min-h-screen bg-white font-sans text-gray-900'>
