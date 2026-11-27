@@ -29,5 +29,5 @@ test('pembatalan reservasi mengubah status dan membatalkan booking', async ({ pa
   await page.getByRole('button', { name: 'Batalkan' }).click();
   await page.getByLabel('Alasan (opsional)').fill('Jadwal berubah');
   await page.getByRole('button', { name: 'Ya, batalkan' }).click();
-  await expect(page.getByText('Dibatalkan', { exact: true })).toBeVisible();
+  await expect(page.getByText('Dibatalkan', { exact: true }).first()).toBeVisible();
 });

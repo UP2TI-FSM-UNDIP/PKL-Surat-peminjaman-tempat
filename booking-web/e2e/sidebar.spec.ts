@@ -62,7 +62,7 @@ test('sidebar mobile menutup setelah menu dipilih', async ({
   assertNoPageErrors();
 });
 
-test('highlight menu aktif bergeser saat pindah menu', async ({
+test('menu aktif berpindah saat pindah menu', async ({
   page,
   request,
 }) => {
@@ -70,11 +70,10 @@ test('highlight menu aktif bergeser saat pindah menu', async ({
 
   await loginAs(page, request, 'peminjam');
 
+  // Sidebar desktop terbuka secara default.
   await page.goto('peminjam');
-  await page.getByRole('button', { name: 'Toggle Sidebar' }).click();
-  await page.waitForTimeout(400);
 
-  const highlight = page.locator('[data-sidebar-active]');
+  const highlight = page.locator('[data-sidebar="menu-button"][data-active="true"]');
   await expect(highlight).toBeVisible();
   const before = await highlight.boundingBox();
 

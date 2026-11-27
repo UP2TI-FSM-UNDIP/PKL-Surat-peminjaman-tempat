@@ -31,7 +31,8 @@ test('kalender pointer dan tombol disabled tetap not-allowed', async ({
 
   await page.goto('admin/');
 
-  const day = page.locator('.fc-daygrid-day').first();
+  // Hari lampau tidak bisa dibooking dan memakai cursor not-allowed.
+  const day = page.locator('.fc-daygrid-day:not(.fsm-day-past)').first();
   await expect(day).toBeVisible();
   await expect(day).toHaveCSS('cursor', 'pointer');
 

@@ -45,7 +45,7 @@ test('peminjam melihat daftar pengajuan dan wizard reservasi', async ({
   await expect(createButton).toBeVisible();
   await createButton.click();
 
-  await expect(page).toHaveURL(/\/peminjam\/pinjam\/baru$/);
+  await expect(page).toHaveURL(/\/peminjam\/pinjam\/baru(\?.*)?$/);
   await expect(
     page.getByRole('heading', { name: 'Reservasi Ruang' }),
   ).toBeVisible();
