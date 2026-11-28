@@ -44,3 +44,28 @@ export async function loginAs(page: Page, role: DevRole): Promise<LoginResponse>
 
   return (await login.json()) as LoginResponse;
 }
+
+/**
+ * Login sebagai akun seed tanpa role. ID dicari lewat API user (token admin),
+ * lalu masuk lewat dev login. `POST /login` tidak dipakai karena throttle
+ * tamu berbagi kunci per IP dengan dev login sehingga cepat kena 429.
+ */
+export async function loginWithoutRole(page: Page): Promise<void> {
+  const admin = await loginAs(page, 'admin');
+  const users = await page.request.get('api/users', {
+    params: { search: 'norole@example.test' },
+    headers: { Authorization: `Bearer ${admin.token}`, Accept: 'application/json' },
+  });
+  expect(users.ok()).toBeTruthy();
+  const body = await users.json();
+  const list = (body.data?.data ?? body.data) as Array<{ id: number; email: string }>;
+  const user = list.find((item) => item.email === 'norole@example.test');
+  if (!user) throw new Error('Akun seed tanpa role tidak ditemukan');
+
+  await page.context().clearCookies();
+  const login = await page.request.post('api/dev/login', {
+    data: { user_id: user.id },
+    headers: { Accept: 'application/json' },
+  });
+  expect(login.ok()).toBeTruthy();
+}
