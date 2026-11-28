@@ -63,6 +63,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 return $response;
             }
 
+            // Route file dipakai <img>/<iframe>; status polos sudah cukup.
+            if ($request->is('documents/*/file/*', 'room-bookings/*')) {
+                return $response;
+            }
+
             // 500 di mode debug dibiarkan memakai halaman trace framework.
             $renderPage = in_array($status, [403, 404, 419], true)
                 || ($status === 500 && ! config('app.debug'));

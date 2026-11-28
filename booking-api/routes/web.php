@@ -52,3 +52,15 @@ Route::middleware(['auth', 'role.assigned', 'role:spv-sumberdaya'])->get('/spv-s
 Route::middleware(['auth', 'role.assigned', 'role:admin,wadek2,manajer-tata-usaha,spv-sumberdaya'])
     ->get('/admin/rooms', fn () => Inertia::render('role-home'))
     ->name('admin.rooms.home');
+
+// File ber-session (proposal, QR, receipt) untuk halaman Inertia.
+Route::middleware(['auth', 'role.assigned'])->group(function () {
+    Route::get('/documents/{id}/file/{type}', [App\Http\Controllers\Web\FileController::class, 'documentFile'])
+        ->name('documents.file');
+    Route::get('/room-bookings/{id}/qrcode', [App\Http\Controllers\Web\FileController::class, 'qrcode'])
+        ->whereNumber('id')
+        ->name('room-bookings.qrcode');
+    Route::get('/room-bookings/{id}/receipt', [App\Http\Controllers\Web\FileController::class, 'receipt'])
+        ->whereNumber('id')
+        ->name('room-bookings.receipt');
+});

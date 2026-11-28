@@ -230,9 +230,51 @@ class RoomBookingService
             ] : null,
 
             'created_at' => $booking->created_at->translatedFormat('d F Y H:i'),
-            'qr_url' => url("/api/room-bookings/{$booking->id}/qrcode"),
-            'receipt_url' => url("/api/room-bookings/{$booking->id}/receipt"),
+            'qr_url' => route('room-bookings.qrcode', $booking->id),
+            'receipt_url' => route('room-bookings.receipt', $booking->id),
+        ];
+    }
+
+    /**
+     * QR bukti peminjaman berisi URL halaman verifikasi. PNG bila ext-imagick
+     * tersedia, selain itu SVG.
+     *
+     * @return array{content: string, headers: array<string, string>}
+     */
+    public function qrCode(RoomBooking $booking): array
+    {
+        $verificationUrl = $booking->verificationUrl();
+
+        try {
+            $content = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('png')
+                ->size(300)
+                ->margin(2)
+                ->errorCorrection('M')
+                ->generate($verificationUrl);
+            $contentType = 'image/png';
+            $filename = 'bukti-peminjaman-' . $booking->id . '.png';
+        } catch (\Throwable $e) {
+            if (! str_contains($e->getMessage(), 'imagick')) {
+                throw $e;
+            }
+
+            $content = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+                ->size(300)
+                ->margin(2)
+                ->errorCorrection('M')
+                ->generate($verificationUrl);
+            $contentType = 'image/svg+xml';
+            $filename = 'bukti-peminjaman-' . $booking->id . '.svg';
+        }
+
+        return [
+            'content' => (string) $content,
+            'headers' => [
+                'Content-Type' => $contentType,
+                'Content-Disposition' => 'inline; filename="' . $filename . '"',
+                'Cache-Control' => 'private, max-age=3600',
+                'X-Verification-Url' => $verificationUrl,
+            ],
         ];
     }
 }
-
