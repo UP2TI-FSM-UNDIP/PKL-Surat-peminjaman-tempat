@@ -71,6 +71,20 @@ Route::middleware(['auth', 'role.assigned', 'role:admin'])
             Route::put('/units/{id}', 'update')->whereNumber('id')->name('units.update');
             Route::delete('/units/{id}', 'destroy')->whereNumber('id')->name('units.destroy');
         });
+
+        Route::controller(App\Http\Controllers\Web\Admin\WorkflowController::class)->group(function () {
+            Route::get('/workflows', 'index')->name('workflows.index');
+            Route::put('/workflows/{id}', 'update')->whereNumber('id')->name('workflows.update');
+            Route::post('/workflows/{id}/steps', 'addStep')->whereNumber('id')->name('workflows.steps.store');
+            Route::put('/workflows/{id}/steps/{stepId}', 'updateStep')->whereNumber(['id', 'stepId'])->name('workflows.steps.update');
+            Route::delete('/workflows/{id}/steps/{stepId}', 'deleteStep')->whereNumber(['id', 'stepId'])->name('workflows.steps.destroy');
+        });
+
+        Route::controller(App\Http\Controllers\Web\Admin\BookingPolicyController::class)->group(function () {
+            Route::get('/kebijakan-peminjaman', 'index')->name('kebijakan.index');
+            Route::put('/kebijakan-peminjaman', 'update')->name('kebijakan.update');
+            Route::post('/kebijakan-peminjaman/recalculate', 'recalculate')->name('kebijakan.recalculate');
+        });
     });
 // Halaman peminjam: semua role yang boleh meminjam (ReservationController::BORROWER_ROLES).
 Route::middleware(['auth', 'role.assigned', 'role:'.implode(',', App\Http\Controllers\ReservationController::BORROWER_ROLES)])
