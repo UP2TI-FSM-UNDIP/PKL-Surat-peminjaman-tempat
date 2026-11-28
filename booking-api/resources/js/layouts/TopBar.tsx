@@ -1,17 +1,23 @@
 import { Link, router, usePage } from '@inertiajs/react';
+import { UserCog } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar/sidebar';
 import { useSidebar } from '@/components/ui/sidebar/sidebarContext';
+import { Button } from '@/components/ui/button/button';
 
 type PageProps = {
   auth: { user: { id: number; name: string; role: { name: string } | null } | null };
   app: { assetBase: string; basePath: string; devLogin: boolean };
 };
 
-type TopBarProps = { onLoginClick?: () => void };
+type TopBarProps = {
+  onLoginClick?: () => void;
+  actionLabel?: string;
+};
 
-export function TopBar({ onLoginClick }: TopBarProps) {
+export function TopBar({ onLoginClick, actionLabel = 'Login' }: TopBarProps) {
   const { auth, app } = usePage<Partial<PageProps>>().props;
   const user = auth?.user ?? null;
+  const basePath = app?.basePath ?? '';
 
   let hasSidebar = false;
   try {
@@ -21,10 +27,10 @@ export function TopBar({ onLoginClick }: TopBarProps) {
     hasSidebar = false;
   }
 
-  const logout = () => router.post(`${app?.basePath ?? ''}/logout`);
+  const logout = () => router.post(`${basePath}/logout`);
 
   const devLogin = async () => {
-    const response = await fetch(`${app?.basePath ?? ''}/api/dev/login`, {
+    const response = await fetch(`${basePath}/api/dev/login`, {
       method: 'POST',
       headers: { Accept: 'application/json' },
       credentials: 'same-origin',
@@ -36,47 +42,60 @@ export function TopBar({ onLoginClick }: TopBarProps) {
   };
 
   return (
-    <header className="flex h-16 w-full items-center justify-between border-b border-gray-100 bg-primary px-4 py-4 sm:h-20 sm:px-6 sm:py-6">
-      <div className="flex items-center gap-3">
-        {hasSidebar && <SidebarTrigger className="text-white md:hidden" />}
-        <Link href={`${app?.basePath ?? ''}/`} aria-label="Beranda" className="-m-1 inline-flex shrink-0 items-center rounded-lg p-1">
-          <img src={`${app?.assetBase ?? ''}logo-fsm.png`} alt="FSM Logo" className="h-8 w-auto sm:h-12" />
+    <header className='sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-black/[0.06] bg-white/80 px-4 backdrop-blur-xl backdrop-saturate-150 sm:h-16 sm:px-6'>
+      <div className='flex items-center gap-3'>
+        {hasSidebar && <SidebarTrigger className='md:hidden text-foreground' />}
+        <Link
+          href={`${basePath}/`}
+          aria-label='Beranda'
+          className='-m-1 inline-flex shrink-0 items-center rounded-lg p-1 transition-transform duration-200 hover:scale-[1.03] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+        >
+          <img
+            src={`${app?.assetBase ?? ''}logo-fsm.png`}
+            alt='FSM Logo'
+            className='h-7 w-auto brightness-0 opacity-85 sm:h-9'
+          />
         </Link>
       </div>
-      {user ? (
-        <div className="flex items-center gap-2 sm:gap-4">
-          <div className="hidden text-right text-white sm:block">
-            <p className="text-sm font-semibold">{user.name}</p>
-            <p className="text-xs text-white/80">{user.role?.name ?? 'User'}</p>
-          </div>
-          <button
-            onClick={logout}
-            className="inline-flex items-center gap-2 rounded-lg border border-white bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-sm transition-all hover:bg-gray-100 sm:px-4 sm:py-2 sm:text-sm"
-          >
-            Logout
-          </button>
-        </div>
-      ) : (
-        <div className="flex items-center gap-2">
-          {app?.devLogin && (
+      <div className='flex items-center gap-2 sm:gap-4'>
+        {user ? (
+          <>
+            <div className='hidden text-right leading-tight sm:block'>
+              <p className='text-[13px] font-semibold text-foreground'>{user.name}</p>
+              <p className='text-xs text-muted-foreground'>{user.role?.name ?? 'User'}</p>
+            </div>
             <button
-              type="button"
-              onClick={devLogin}
-              className="rounded-lg border border-white/50 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-white/10 sm:text-sm"
+              onClick={logout}
+              className='inline-flex h-8 items-center gap-2 rounded-full bg-secondary px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-[#e3e3e8] active:scale-[0.98]'
             >
-              Masuk sebagai Admin
+              Logout
             </button>
-          )}
-          {onLoginClick && (
-            <button
+          </>
+        ) : onLoginClick ? (
+          <>
+            {app?.devLogin && (
+              <button
+                type='button'
+                onClick={devLogin}
+                title='Masuk sebagai Admin (dev)'
+                className='inline-flex h-8 items-center gap-2 rounded-full bg-secondary px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-[#e3e3e8] active:scale-[0.98]'
+              >
+                <UserCog className='h-4 w-4' />
+                <span className='hidden sm:inline'>Masuk sebagai Admin</span>
+              </button>
+            )}
+            <Button
               onClick={onLoginClick}
-              className="rounded-lg border border-white bg-white px-6 py-2 text-sm font-bold text-primary shadow-sm transition-all hover:bg-gray-100"
+              className='flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-[#0077ed] active:scale-[0.98]'
             >
-              Login
-            </button>
-          )}
-        </div>
-      )}
+              <span>{actionLabel}</span>
+              <svg xmlns='http://www.w3.org/2000/svg' className='h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 duration-200' fill='none' viewBox='0 0 24 24' stroke='currentColor' strokeWidth={2.5}>
+                <path strokeLinecap='round' strokeLinejoin='round' d='M13 7l5 5m0 0l-5 5m5-5H6' />
+              </svg>
+            </Button>
+          </>
+        ) : null}
+      </div>
     </header>
   );
 }

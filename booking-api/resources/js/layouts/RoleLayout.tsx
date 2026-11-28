@@ -18,7 +18,7 @@ export default function RoleLayout({ children }: PropsWithChildren) {
       <SideBar menuSections={navigation} />
       <main className="flex w-full min-w-0 flex-1 flex-col">
         <TopBar />
-        <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-6">{children}</div>
+        <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-8 sm:py-6 md:pl-24 xl:pl-28">{children}</div>
       </main>
       <ProfileCompletionModal />
     </SidebarProvider>

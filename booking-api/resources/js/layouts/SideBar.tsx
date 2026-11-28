@@ -8,14 +8,13 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarTrigger,
 } from '@/components/ui/sidebar/sidebar';
-import { Link, usePage } from '@inertiajs/react';
-import { Home } from 'lucide-react';
-import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import { cn } from '@/lib/utils';
-import { ICONS } from '@/lib/icons';
 import { useSidebar } from '@/components/ui/sidebar/sidebarContext';
+import { ChevronsLeft, Home } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { ICONS } from '@/lib/icons';
+import { cn } from '@/lib/utils';
+import { useEffect, useRef } from 'react';
 
 export type MenuItem = {
   title: string;
@@ -39,7 +38,7 @@ type SideBarProps = {
   footerLink?: SidebarFooterLink;
 };
 
-/** Bandingkan path aplikasi tanpa query/hash dan tanpa prefix deploy. */
+/** Bandingkan path aplikasi tanpa query/hash, trailing slash, dan prefix deploy. */
 const normalizePath = (path: string) => path.replace(/[?#].*$/, '').replace(/\/+$/, '') || '/';
 
 export function SideBar({ menuSections, footerLink }: SideBarProps) {
@@ -48,91 +47,108 @@ export function SideBar({ menuSections, footerLink }: SideBarProps) {
   const currentPath = normalizePath(
     basePath && url.startsWith(basePath) ? url.slice(basePath.length) : url,
   );
-  const { setOpenMobile } = useSidebar();
-  const reduceMotion = useReducedMotion();
-  const highlightTransition = reduceMotion
-    ? { duration: 0 }
-    : { type: 'spring' as const, stiffness: 380, damping: 32 };
-  const FooterIcon = footerLink ? (ICONS[footerLink.icon] ?? Home) : Home;
+  const { state, toggleSidebar, setOpen, setOpenMobile, isMobile } = useSidebar();
+  const FooterIcon = footerLink ? (ICONS[footerLink.icon] ?? Home) : null;
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // setOpen berganti identitas setiap state berubah; simpan di ref agar efek
+  // di bawah hanya berjalan saat path berubah.
+  const setOpenRef = useRef(setOpen);
+  useEffect(() => {
+    setOpenRef.current = setOpen;
+  }, [setOpen]);
+
+  // Desktop: sidebar terbuka saat kursor diarahkan dan menutup saat kursor
+  // keluar. Jeda singkat mencegah kedip ketika kursor hanya melintas.
+  const hoverTo = (open: boolean) => {
+    if (isMobile) return;
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => setOpenRef.current(open), open ? 80 : 180);
+  };
+
+  useEffect(() => () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+  }, []);
+
+  // Tutup lagi setelah pindah halaman.
+  useEffect(() => {
+    setOpenRef.current(false);
+  }, [currentPath]);
 
   return (
-    <Sidebar collapsible='icon'>
-      <SidebarHeader className='pt-6'>
-        <SidebarTrigger className='text-foreground group-data-[collapsible=icon]:ml-0' />
+    <Sidebar
+      collapsible='icon'
+      variant='floating'
+      onMouseEnter={() => hoverTo(true)}
+      onMouseLeave={() => hoverTo(false)}
+    >
+      <SidebarHeader className='px-2 pt-2 pb-0'>
+        <button
+          type='button'
+          onClick={toggleSidebar}
+          aria-label={state === 'expanded' ? 'Ciutkan menu' : 'Buka menu'}
+          className='flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+        >
+          <ChevronsLeft className={cn('size-[18px] transition-transform duration-500 ease-[cubic-bezier(0.32,1.25,0.55,1)]', state === 'collapsed' && 'rotate-180')} />
+        </button>
       </SidebarHeader>
 
       <SidebarContent>
-        <LayoutGroup id='sidebar-menu'>
-          {menuSections.map((section, index) => (
-            <SidebarGroup
-              key={section.label}
-              className={
-                index < menuSections.length - 1
-                  ? 'border-b border-border pb-4'
-                  : ''
-              }
-            >
-              <SidebarGroupLabel className='text-muted-foreground uppercase text-xs'>
-                {section.label}
-              </SidebarGroupLabel>
-              <SidebarMenu>
-                {section.items.map((item) => {
-                  const isActive = currentPath === normalizePath(item.url);
-                  const Icon = ICONS[item.icon] ?? Home;
-                  return (
-                    <SidebarMenuItem key={item.title}>
-                      {isActive && (
-                        <motion.span
-                          layoutId='sidebar-active-indicator'
-                          data-sidebar-active='true'
-                          aria-hidden='true'
-                          initial={false}
-                          className='pointer-events-none absolute inset-0 z-0 rounded-md bg-primary'
-                          transition={highlightTransition}
-                        />
+        {menuSections.map((section, index) => (
+          <SidebarGroup
+            key={section.label}
+            className={index < menuSections.length - 1 ? 'pb-2' : ''}
+          >
+            <SidebarGroupLabel className='px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/80'>
+              {section.label}
+            </SidebarGroupLabel>
+            <SidebarMenu>
+              {section.items.map((item) => {
+                const isActive = currentPath === normalizePath(item.url);
+                const Icon = ICONS[item.icon] ?? Home;
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive}
+                      className={cn(
+                        'group/sidebar-item',
+                        'h-10 rounded-full px-3 transition-all duration-300 group-data-[collapsible=icon]:rounded-full',
+                        isActive
+                          ? 'bg-accent! text-accent-foreground! hover:bg-accent!'
+                          : 'hover:bg-muted!',
                       )}
-                      <SidebarMenuButton
-                        asChild
-                        isActive={isActive}
-                        className={cn(
-                          'relative z-10 group/sidebar-item',
-                          isActive
-                            ? 'text-primary-foreground! data-[active=true]:bg-transparent! hover:bg-transparent!'
-                            : 'hover:bg-accent! hover:text-secondary!',
-                        )}
-                      >
-                        <Link href={`${basePath}${item.url}`} onClick={() => setOpenMobile(false)}>
-                          <Icon
-                            className={cn(
-                              'transition-colors',
-                              isActive
-                                ? 'text-primary-foreground'
-                                : 'text-muted-foreground group-hover/sidebar-item:text-secondary',
-                            )}
-                          />
-                          <span
-                            className={cn(
-                              'transition-[opacity,transform,color] duration-200',
-                              'group-data-[collapsible=icon]:-translate-x-1 group-data-[collapsible=icon]:opacity-0',
-                              isActive
-                                ? 'text-primary-foreground! font-semibold!'
-                                : 'text-foreground transition-colors group-hover/sidebar-item:text-secondary',
-                            )}
-                          >
-                            {item.title}
-                          </span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroup>
-          ))}
-        </LayoutGroup>
+                    >
+                      <Link href={`${basePath}${item.url}`} onClick={() => setOpenMobile(false)}>
+                        <Icon
+                          className={
+                            isActive
+                              ? 'text-primary'
+                              : 'text-muted-foreground transition-colors group-hover/sidebar-item:text-foreground'
+                          }
+                        />
+                        <span
+                          className={cn(
+                            'transition-[opacity,transform,color] duration-300 delay-100',
+                            'group-data-[collapsible=icon]:-translate-x-2 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:delay-0',
+                            'text-[13px]',
+                            isActive
+                              ? 'text-accent-foreground! font-semibold!'
+                              : 'text-foreground',
+                          )}
+                        >
+                          {item.title}
+                        </span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
 
-      {footerLink && (
+      {footerLink && FooterIcon && (
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>

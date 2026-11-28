@@ -36,7 +36,7 @@ export function ProfileCompletionModal() {
 
   return (
     <Dialog open>
-      <DialogContent className="sm:max-w-[425px]" hideClose>
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Lengkapi Profil Anda</DialogTitle>
           <DialogDescription>Isi nama lengkap dan NIM/NIP. Unit ditetapkan oleh admin.</DialogDescription>
