@@ -69,3 +69,12 @@ Route::middleware(['auth', 'role.assigned'])->group(function () {
 Route::get('/verifikasi/{bookingId}', [App\Http\Controllers\Web\VerificationController::class, 'show'])
     ->middleware('throttle:30,1')
     ->name('verifikasi');
+
+// JSON internal ber-session untuk wizard reservasi (aturan per tanggal dan
+// cek bentrok per slot). Data halaman lainnya lewat props Inertia.
+Route::middleware(['auth', 'role.assigned'])->group(function () {
+    Route::get('/booking-rules', [App\Http\Controllers\BookingRuleController::class, 'show'])
+        ->name('booking-rules.show');
+    Route::post('/rooms/check-availability-batch', [App\Http\Controllers\ReservationController::class, 'checkAvailability'])
+        ->name('rooms.availability-batch');
+});
