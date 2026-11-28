@@ -51,6 +51,17 @@ Route::middleware(['auth', 'role.assigned', 'role:'.implode(',', App\Http\Contro
     ->group(function () {
         Route::get('/', App\Http\Controllers\Web\Peminjam\DashboardController::class)->name('peminjam.home');
         Route::get('/pinjam', [App\Http\Controllers\Web\Peminjam\SubmissionController::class, 'index'])->name('peminjam.pinjam.index');
+
+        Route::controller(App\Http\Controllers\Web\Peminjam\ReservationPageController::class)->group(function () {
+            Route::get('/pinjam/baru', 'create')->name('peminjam.pinjam.create');
+            Route::post('/pinjam', 'store')->name('peminjam.pinjam.store');
+            Route::get('/pinjam/{id}', 'show')->name('peminjam.pinjam.show');
+            Route::get('/pinjam/{id}/proposal', 'proposal')->name('peminjam.pinjam.proposal');
+            Route::put('/pinjam/{id}/proposal', 'updateProposal')->name('peminjam.pinjam.proposal.update');
+            Route::get('/pinjam/{id}/ringkasan', 'summary')->name('peminjam.pinjam.ringkasan');
+            Route::post('/pinjam/{id}/submit', 'submit')->name('peminjam.pinjam.submit');
+            Route::post('/pinjam/{id}/cancel', 'cancel')->name('peminjam.pinjam.cancel');
+        });
     });
 Route::middleware(['auth', 'role.assigned', 'role:wadek2'])->get('/wadek2', fn () => Inertia::render('role-home'))->name('wadek2.home');
 Route::middleware(['auth', 'role.assigned', 'role:manajer-tata-usaha'])->get('/manajer-tata-usaha', fn () => Inertia::render('role-home'))->name('manajer-tata-usaha.home');
