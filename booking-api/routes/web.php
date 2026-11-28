@@ -57,6 +57,20 @@ Route::middleware(['auth', 'role.assigned', 'role:admin'])
             Route::post('/peminjaman', 'store')->name('peminjaman.store');
             Route::post('/peminjaman/{id}/complete', 'complete')->whereNumber('id')->name('peminjaman.complete');
         });
+
+        Route::controller(App\Http\Controllers\Web\Admin\UserController::class)->group(function () {
+            Route::get('/users', 'index')->name('users.index');
+            Route::post('/users', 'store')->name('users.store');
+            Route::put('/users/{id}', 'update')->whereNumber('id')->name('users.update');
+            Route::delete('/users/{id}', 'destroy')->whereNumber('id')->name('users.destroy');
+        });
+
+        Route::controller(App\Http\Controllers\Web\Admin\UnitController::class)->group(function () {
+            Route::get('/units', 'index')->name('units.index');
+            Route::post('/units', 'store')->name('units.store');
+            Route::put('/units/{id}', 'update')->whereNumber('id')->name('units.update');
+            Route::delete('/units/{id}', 'destroy')->whereNumber('id')->name('units.destroy');
+        });
     });
 // Halaman peminjam: semua role yang boleh meminjam (ReservationController::BORROWER_ROLES).
 Route::middleware(['auth', 'role.assigned', 'role:'.implode(',', App\Http\Controllers\ReservationController::BORROWER_ROLES)])
