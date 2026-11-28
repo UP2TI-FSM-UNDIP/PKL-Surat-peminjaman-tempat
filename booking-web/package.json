@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "test:e2e:inertia": "playwright test -c playwright.inertia.config.ts"
   },
   "dependencies": {
     "@fullcalendar/core": "^6.1.20",
