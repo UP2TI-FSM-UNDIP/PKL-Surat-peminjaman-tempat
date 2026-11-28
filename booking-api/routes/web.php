@@ -91,9 +91,19 @@ foreach (App\Http\Controllers\Web\ApprovalController::ROLES as $approvalRole) {
             Route::post('/{documentId}/revise', 'revise')->name('revise');
         });
 }
-Route::middleware(['auth', 'role.assigned', 'role:admin,wadek2,manajer-tata-usaha,spv-sumberdaya'])
-    ->get('/admin/rooms', fn () => Inertia::render('role-home'))
-    ->name('admin.rooms.home');
+// Manajemen ruang: admin + tiga role pengelola, sengaja di luar grup role:admin.
+Route::middleware(['auth', 'role.assigned', 'role:'.implode(',', App\Http\Controllers\Web\Admin\RoomController::ROLES)])
+    ->prefix('admin/rooms')
+    ->name('admin.rooms.')
+    ->controller(App\Http\Controllers\Web\Admin\RoomController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('home');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        Route::post('/{id}/images', 'uploadImage')->whereNumber('id')->name('images.store');
+        Route::delete('/{id}/images', 'deleteImage')->whereNumber('id')->name('images.destroy');
+    });
 
 // File ber-session (proposal, QR, receipt) untuk halaman Inertia.
 Route::middleware(['auth', 'role.assigned'])->group(function () {
