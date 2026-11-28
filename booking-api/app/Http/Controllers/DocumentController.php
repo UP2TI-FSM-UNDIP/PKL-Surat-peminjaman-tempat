@@ -99,7 +99,7 @@ class DocumentController extends Controller
         $user = $request->user();
 
         // Authorization: Hanya current holder
-        if ($document->current_holder_id !== $user->id) {
+        if ($user->cannot('process', $document)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki akses untuk approve dokumen ini',
@@ -142,7 +142,7 @@ class DocumentController extends Controller
         $user = $request->user();
 
         // Authorization: Hanya current holder
-        if ($document->current_holder_id !== $user->id) {
+        if ($user->cannot('process', $document)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki akses untuk menolak dokumen ini',
@@ -185,7 +185,7 @@ class DocumentController extends Controller
         $user = $request->user();
 
         // Authorization: Hanya current holder
-        if ($document->current_holder_id !== $user->id) {
+        if ($user->cannot('process', $document)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki akses untuk mengembalikan dokumen ini',
@@ -224,7 +224,7 @@ class DocumentController extends Controller
         $document = Document::findByKeyOrFail($id);
         $user = $request->user();
 
-        if (!$this->documentService->checkDocumentAccess($document, $user)) {
+        if ($user->cannot('view', $document)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki akses untuk melihat dokumen ini',

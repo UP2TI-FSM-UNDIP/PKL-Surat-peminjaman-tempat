@@ -34,7 +34,7 @@ class RoomBookingController extends Controller
             'approvedBy',
         ])->findOrFail($id);
 
-        if (!$this->canViewBooking($booking, $request->user())) {
+        if ($request->user()->cannot('view', $booking)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki akses untuk melihat booking ini',
@@ -98,7 +98,7 @@ class RoomBookingController extends Controller
         $booking = RoomBooking::findOrFail($id);
         $user = $request->user();
 
-        if (!$this->canViewBooking($booking, $user)) {
+        if ($user->cannot('view', $booking)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki akses untuk melihat bukti peminjaman ini',
@@ -117,7 +117,7 @@ class RoomBookingController extends Controller
     {
         $booking = RoomBooking::findOrFail($id);
 
-        if (!$this->canViewBooking($booking, $request->user())) {
+        if ($request->user()->cannot('view', $booking)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki akses ke bukti peminjaman ini',
@@ -200,17 +200,5 @@ class RoomBookingController extends Controller
                 'approved_at' => $booking->approved_at?->toIso8601String(),
             ],
         ]);
-    }
-
-    /**
-     * Siapa yang boleh melihat detail / bukti / QR booking: peminjam, admin,
-     * pengelola sumberdaya, approver booking, atau pihak yang punya akses ke dokumennya.
-     */
-    private function canViewBooking(RoomBooking $booking, $user): bool
-    {
-        return $booking->booked_by === $user->id
-            || in_array($user->role?->slug, ['admin', 'spv-sumberdaya'], true)
-            || $booking->approved_by === $user->id
-            || ($booking->document && app(\App\Services\DocumentService::class)->checkDocumentAccess($booking->document, $user));
     }
 }
