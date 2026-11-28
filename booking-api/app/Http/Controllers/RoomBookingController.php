@@ -143,9 +143,9 @@ class RoomBookingController extends Controller
      */
     public function verify(Request $request, $id)
     {
-        $booking = RoomBooking::with(['room', 'bookedBy.unit', 'approvedBy', 'document'])->find($id);
+        $booking = $this->bookingService->verifiedBooking($id, $request->query('token'));
 
-        if (!$booking || !$booking->isValidVerificationToken($request->query('token'))) {
+        if ($booking === null) {
             return response()->json([
                 'success' => false,
                 'message' => 'Bukti peminjaman tidak valid atau tidak ditemukan',
@@ -154,23 +154,7 @@ class RoomBookingController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => [
-                'id' => $booking->id,
-                'status' => $booking->status,
-                'room' => $booking->room ? [
-                    'name' => $booking->room->name,
-                    'code' => $booking->room->code,
-                ] : null,
-                'booking_date' => $booking->booking_date->toDateString(),
-                'day' => $booking->booking_date->translatedFormat('l'),
-                'start_time' => substr($booking->start_time, 0, 5),
-                'end_time' => substr($booking->end_time, 0, 5),
-                'purpose' => $booking->purpose,
-                'event_name' => $booking->document?->content['event_name'] ?? null,
-                'unit' => $booking->bookedBy?->unit?->name,
-                'approved_by' => $booking->approvedBy?->name,
-                'approved_at' => $booking->approved_at?->toIso8601String(),
-            ],
+            'data' => $booking,
         ]);
     }
 }

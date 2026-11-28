@@ -277,4 +277,35 @@ class RoomBookingService
             ],
         ];
     }
+
+    /**
+     * Data publik bukti peminjaman untuk halaman verifikasi QR. Null bila
+     * booking tidak ada atau token HMAC salah. Tanpa data pribadi.
+     */
+    public function verifiedBooking(int|string $id, mixed $token): ?array
+    {
+        $booking = RoomBooking::with(['room', 'bookedBy.unit', 'approvedBy', 'document'])->find($id);
+
+        if (! $booking || ! $booking->isValidVerificationToken(is_string($token) ? $token : null)) {
+            return null;
+        }
+
+        return [
+            'id' => $booking->id,
+            'status' => $booking->status,
+            'room' => $booking->room ? [
+                'name' => $booking->room->name,
+                'code' => $booking->room->code,
+            ] : null,
+            'booking_date' => $booking->booking_date->toDateString(),
+            'day' => $booking->booking_date->translatedFormat('l'),
+            'start_time' => substr($booking->start_time, 0, 5),
+            'end_time' => substr($booking->end_time, 0, 5),
+            'purpose' => $booking->purpose,
+            'event_name' => $booking->document?->content['event_name'] ?? null,
+            'unit' => $booking->bookedBy?->unit?->name,
+            'approved_by' => $booking->approvedBy?->name,
+            'approved_at' => $booking->approved_at?->toIso8601String(),
+        ];
+    }
 }

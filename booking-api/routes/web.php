@@ -64,3 +64,8 @@ Route::middleware(['auth', 'role.assigned'])->group(function () {
         ->whereNumber('id')
         ->name('room-bookings.receipt');
 });
+
+// Verifikasi publik bukti peminjaman (isi QR code).
+Route::get('/verifikasi/{bookingId}', [App\Http\Controllers\Web\VerificationController::class, 'show'])
+    ->middleware('throttle:30,1')
+    ->name('verifikasi');
