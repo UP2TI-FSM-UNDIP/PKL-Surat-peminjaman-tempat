@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { DatesSetArg, EventClickArg, EventContentArg, EventInput } from '@fullcalendar/core';
 import type { DateClickArg } from '@fullcalendar/interaction';
@@ -40,11 +41,20 @@ const STATUS_HINT: Partial<Record<CalendarDisplayStatus, string>> = {
   reservation: 'Proposal belum lengkap',
 };
 
+/** Warna latar solid (bukan transparan) agar event yang berdampingan tidak saling tembus. */
+function tint(hex: string, amount: number): string {
+  const value = hex.replace('#', '');
+  if (value.length !== 6) return hex;
+  const mix = (i: number) => Math.round(255 - (255 - parseInt(value.slice(i, i + 2), 16)) * amount).toString(16).padStart(2, '0');
+  return `#${mix(0)}${mix(2)}${mix(4)}`;
+}
+
 export default function BookingCalendar() {
   const [range, setRange] = useState<VisibleRange>(() => ({
     from: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
     to: format(endOfMonth(new Date()), 'yyyy-MM-dd'),
   }));
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [visibleStatuses, setVisibleStatuses] =
     useState<CalendarDisplayStatus[]>(DEFAULT_VISIBLE_STATUSES);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
@@ -54,6 +64,7 @@ export default function BookingCalendar() {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [dayListDate, setDayListDate] = useState<string | null>(null);
   const [isDayListOpen, setIsDayListOpen] = useState(false);
+  const [dayListMode, setDayListMode] = useState<'active' | 'all'>('active');
 
   const calendarRef = useRef<FullCalendar>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -96,7 +107,7 @@ export default function BookingCalendar() {
       start: `${event.booking_date}T${event.start_time}:00`,
       end: `${event.booking_date}T${event.end_time}:00`,
       // Warna lembut: latar tipis + garis kiri berwarna; teks tetap gelap.
-      backgroundColor: `${color}1f`,
+      backgroundColor: tint(color, 0.14),
       borderColor: color,
       textColor: '#1d1d1f',
       classNames: ['fsm-event'],
@@ -135,7 +146,7 @@ export default function BookingCalendar() {
     return (
       <div className='fsm-event-block' title={`${time}–${event?.end_time.slice(0, 5) ?? ''} · ${title} · ${room}`}>
         <span className='fsm-event-title'>{title}</span>
-        <span className='fsm-event-meta'>{time} · {room}</span>
+        <span className='fsm-event-meta'>{time}–{event?.end_time.slice(0, 5) ?? ''} · {room}</span>
       </div>
     );
   };
@@ -190,34 +201,45 @@ export default function BookingCalendar() {
   return (
     <>
       <div className='bg-white rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)] p-4 sm:p-6 fc-responsive'>
-        <div className='mb-5 flex flex-wrap items-center gap-x-3 gap-y-2'>
-          <span className='text-[13px] font-medium text-muted-foreground'>Tampilkan</span>
-          <div className='flex flex-wrap gap-1.5'>
-            {CALENDAR_STATUS_ORDER.map((status) => {
-              const meta = CALENDAR_STATUS_META[status];
-              const isActive = visibleStatuses.includes(status);
+        <div className='mb-4 sm:mb-5'>
+          <button
+            type='button'
+            onClick={() => setFiltersOpen((open) => !open)}
+            aria-expanded={filtersOpen}
+            className='inline-flex h-7 items-center gap-1 rounded-full bg-secondary px-2.5 text-[11px] font-medium text-foreground sm:hidden'
+          >
+            Filter · {visibleStatuses.length}/{CALENDAR_STATUS_ORDER.length}
+            <ChevronDown className={`size-3 transition-transform ${filtersOpen ? 'rotate-180' : ''}`} />
+          </button>
+          <div className={`${filtersOpen ? 'mt-2 flex' : 'hidden'} flex-wrap items-center gap-x-3 gap-y-2 sm:mt-0 sm:flex`}>
+            <span className='hidden text-[13px] font-medium text-muted-foreground sm:inline'>Tampilkan</span>
+            <div className='flex flex-wrap gap-1 sm:gap-1.5'>
+              {CALENDAR_STATUS_ORDER.map((status) => {
+                const meta = CALENDAR_STATUS_META[status];
+                const isActive = visibleStatuses.includes(status);
 
-              return (
-                <button
-                  key={status}
-                  type='button'
-                  aria-pressed={isActive}
-                  title={STATUS_HINT[status]}
-                  onClick={() => toggleStatus(status)}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors ${
-                    isActive
-                      ? 'bg-secondary text-foreground hover:bg-[#e3e3e8]'
-                      : 'bg-transparent text-muted-foreground/70 line-through decoration-1 hover:bg-muted'
-                  }`}
-                >
-                  <span
-                    className='h-2 w-2 rounded-full'
-                    style={{ backgroundColor: meta.color, opacity: isActive ? 1 : 0.35 }}
-                  />
-                  {meta.label}
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={status}
+                    type='button'
+                    aria-pressed={isActive}
+                    title={STATUS_HINT[status]}
+                    onClick={() => toggleStatus(status)}
+                    className={`inline-flex h-6 items-center gap-1 rounded-full px-2 text-[11px] font-medium transition-colors sm:h-7 sm:gap-1.5 sm:px-3 sm:text-xs ${
+                      isActive
+                        ? 'bg-secondary text-foreground hover:bg-[#e3e3e8]'
+                        : 'bg-transparent text-muted-foreground/70 line-through decoration-1 hover:bg-muted'
+                    }`}
+                  >
+                    <span
+                      className='size-1.5 rounded-full sm:size-2'
+                      style={{ backgroundColor: meta.color, opacity: isActive ? 1 : 0.35 }}
+                    />
+                    {meta.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -278,12 +300,23 @@ export default function BookingCalendar() {
               },
               timeGridDay: {
                 dayHeaderFormat: { weekday: 'long', day: 'numeric', month: 'long' },
-                eventMaxStack: 4,
+                // Event bersamaan ditata berdampingan dalam kolom sendiri, tidak saling menimpa.
+                slotEventOverlap: false,
+                eventMaxStack: 6,
+                slotMinTime: '08:00:00',
               },
             }}
             dayMaxEvents={3}
             eventMaxStack={2}
             moreLinkContent={(arg) => `+${arg.num} lainnya`}
+            moreLinkClick={(arg) => {
+              // Ganti popover bawaan (berantakan bila event banyak) dengan tabel semua peminjaman hari itu.
+              setDayListMode('all');
+              setDayListDate(format(arg.date, 'yyyy-MM-dd'));
+              setIsDayListOpen(true);
+              // Nilai truthy non-string: FullCalendar tidak membuka popover maupun pindah view.
+              return {} as unknown as string;
+            }}
             nowIndicator
             expandRows
           />
@@ -297,6 +330,7 @@ export default function BookingCalendar() {
         document={selectedDocument}
         dayActiveCount={activeOn(selectedEvent?.booking_date ?? null).length}
         onShowDay={() => {
+          setDayListMode('active');
           setDayListDate(selectedEvent?.booking_date ?? null);
           setIsModalOpen(false);
           setIsDayListOpen(true);
@@ -307,7 +341,8 @@ export default function BookingCalendar() {
         open={isDayListOpen}
         onOpenChange={setIsDayListOpen}
         date={dayListDate}
-        events={activeOn(dayListDate)}
+        mode={dayListMode}
+        events={dayListMode === 'all' ? visibleEvents.filter((e) => e.booking_date === dayListDate) : activeOn(dayListDate)}
         documents={data?.documents ?? {}}
         onSelect={(event) => {
           setIsDayListOpen(false);

@@ -1,12 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useState, useCallback } from 'react';
+import { Fragment, useEffect, useState, useCallback } from 'react';
 import { AxiosError } from 'axios';
 import { userService, type User } from '@/services/user.service';
 import { roleService, type Role } from '@/services/role.service';
 import { unitService, type Unit } from '@/services/unit.service';
 import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input';
-import { Plus, Pencil, Trash2, Search, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -15,14 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { DetailGrid, Field, FormDialog, FormSection } from '@/components/common/FormDialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,6 +34,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { UpdateUserData } from '@/services/user.service';
+
+/** Jumlah kolom tabel pengguna; dipakai juga untuk baris kosong dan baris detail yang melebar. */
+const TABLE_COLUMN_COUNT = 5;
+
+const formatTanggal = (value: string) =>
+  new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export const Route = createFileRoute('/admin/users/')({
   component: RouteComponent,
@@ -66,8 +65,10 @@ function RouteComponent() {
   // Modal states
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  // Baris pengguna yang panel detailnya terbuka (hanya satu sekaligus)
+  const [expandedUserId, setExpandedUserId] = useState<number | null>(null);
 
   // Form states
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
@@ -94,6 +95,11 @@ function RouteComponent() {
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearchQuery, selectedRoleId, selectedUnitId]);
+
+  // Tutup detail saat pindah halaman atau filter berubah, karena baris yang terbuka bisa tidak tampil lagi.
+  useEffect(() => {
+    setExpandedUserId(null);
+  }, [currentPage, debouncedSearchQuery, selectedRoleId, selectedUnitId]);
 
   // Daftar pengguna (mengikuti halaman & filter). Juga dipanggil ulang setelah
   // tambah/ubah/hapus pengguna.
@@ -172,9 +178,8 @@ function RouteComponent() {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleDetail = (user: User) => {
-    setSelectedUser(user);
-    setIsDetailModalOpen(true);
+  const toggleExpanded = (userId: number) => {
+    setExpandedUserId((current) => (current === userId ? null : userId));
   };
 
   const handleSubmitCreate = async (e: React.FormEvent) => {
@@ -264,6 +269,51 @@ function RouteComponent() {
     }
   };
 
+  const renderUserFields = (isEdit: boolean) => {
+    const prefix = isEdit ? 'edit-' : '';
+    return (
+      <>
+        <FormSection title='Akun'>
+          <Field label='Nama' htmlFor={`${prefix}name`} required wide>
+            <Input id={`${prefix}name`} value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder='Nama lengkap' required />
+          </Field>
+          <Field label='Email' htmlFor={`${prefix}email`} required>
+            <Input id={`${prefix}email`} type='email' value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder='email@example.com' required />
+          </Field>
+          <Field label='Password' htmlFor={`${prefix}password`} required={!isEdit} hint={isEdit ? 'Kosongkan bila tidak diubah.' : 'Minimal 8 karakter.'}>
+            <Input id={`${prefix}password`} type='password' autoComplete='new-password' value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} placeholder='••••••••' required={!isEdit} />
+          </Field>
+        </FormSection>
+        <FormSection title='Peran & unit'>
+          <Field label='Role' htmlFor={`${prefix}role_id`} required>
+            <Select value={formData.role_id.toString()} onValueChange={(value) => setFormData({ ...formData, role_id: Number(value) })}>
+              <SelectTrigger id={`${prefix}role_id`} className='w-full'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {roles.map((role) => (
+                  <SelectItem key={role.id} value={role.id.toString()}>{role.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field label='Unit' htmlFor={`${prefix}unit_id`} required>
+            <Select value={formData.unit_id.toString()} onValueChange={(value) => setFormData({ ...formData, unit_id: Number(value) })}>
+              <SelectTrigger id={`${prefix}unit_id`} className='w-full'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {units.map((unit) => (
+                  <SelectItem key={unit.id} value={unit.id.toString()}>{unit.name} ({unit.code})</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        </FormSection>
+      </>
+    );
+  };
+
   if (isInitialLoading) {
     return (
       <div className='flex items-center justify-center min-h-[400px]'>
@@ -290,7 +340,7 @@ function RouteComponent() {
     <div className='container mx-auto px-2 sm:px-4 py-2 sm:py-4 max-w-7xl'>
       {/* Header */}
       <div className='mb-4 sm:mb-6'>
-        <h1 className='text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]'>
+        <h1 className='text-xl font-semibold tracking-tight text-foreground sm:text-[28px]'>
           Manajemen Pengguna
         </h1>
         <p className='mt-0.5 text-[13px] text-muted-foreground'>
@@ -373,12 +423,6 @@ function RouteComponent() {
                   Email
                 </TableHead>
                 <TableHead className='text-xs sm:text-sm'>Role</TableHead>
-                <TableHead className='hidden md:table-cell text-xs sm:text-sm'>
-                  Unit
-                </TableHead>
-                <TableHead className='hidden lg:table-cell text-xs sm:text-sm'>
-                  Terdaftar
-                </TableHead>
                 <TableHead className='text-center text-xs sm:text-sm w-20 sm:w-auto'>
                   Aksi
                 </TableHead>
@@ -388,7 +432,7 @@ function RouteComponent() {
               {users.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={7}
+                    colSpan={TABLE_COLUMN_COUNT}
                     className='text-center text-gray-500 h-32'
                   >
                     {debouncedSearchQuery ||
@@ -399,65 +443,82 @@ function RouteComponent() {
                   </TableCell>
                 </TableRow>
               ) : (
-                users.map((user, index) => (
-                  <TableRow key={user.id}>
-                    <TableCell className='font-medium text-center text-xs sm:text-sm py-2 sm:py-3'>
-                      {(currentPage - 1) * 10 + index + 1}
-                    </TableCell>
-                    <TableCell className='text-xs sm:text-sm font-medium text-gray-900 py-2 sm:py-3'>
-                      <div>{user.name}</div>
-                      <div className='sm:hidden text-[10px] text-gray-500 mt-0.5'>
-                        {user.email}
-                      </div>
-                    </TableCell>
-                    <TableCell className='hidden sm:table-cell text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
-                      {user.email}
-                    </TableCell>
-                    <TableCell className='text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
-                      <span className='inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium bg-blue-100 text-blue-700'>
-                        {user.role?.name || '-'}
-                      </span>
-                    </TableCell>
-                    <TableCell className='hidden md:table-cell text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
-                      {user.unit?.name || '-'}
-                    </TableCell>
-                    <TableCell className='hidden lg:table-cell text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
-                      {new Date(user.created_at).toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
-                    </TableCell>
-                    <TableCell className='py-2 sm:py-3'>
-                      <div className='flex items-center justify-center gap-1 sm:gap-2'>
-                        <Button
-                          variant='ghost'
-                          size='sm'
-                          onClick={() => handleDetail(user)}
-                          className='h-6 w-6 sm:h-8 sm:w-8 p-0'
-                        >
-                          <Eye className='h-3 w-3 sm:h-4 sm:w-4' />
-                        </Button>
-                        <Button
-                          variant='ghost'
-                          size='sm'
-                          onClick={() => handleEdit(user)}
-                          className='h-6 w-6 sm:h-8 sm:w-8 p-0'
-                        >
-                          <Pencil className='h-3 w-3 sm:h-4 sm:w-4' />
-                        </Button>
-                        <Button
-                          variant='ghost'
-                          size='sm'
-                          onClick={() => handleDelete(user)}
-                          className='h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50'
-                        >
-                          <Trash2 className='h-3 w-3 sm:h-4 sm:w-4' />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
+                users.map((user, index) => {
+                  const isExpanded = expandedUserId === user.id;
+                  return (
+                    <Fragment key={user.id}>
+                      <TableRow className={isExpanded ? 'border-b-0 bg-muted/40 hover:bg-muted/40' : undefined}>
+                        <TableCell className='font-medium text-center text-xs sm:text-sm py-2 sm:py-3'>
+                          {(currentPage - 1) * 10 + index + 1}
+                        </TableCell>
+                        <TableCell className='text-xs sm:text-sm font-medium text-gray-900 py-2 sm:py-3'>
+                          <div>{user.name}</div>
+                          <div className='sm:hidden text-[10px] text-gray-500 mt-0.5'>
+                            {user.email}
+                          </div>
+                        </TableCell>
+                        <TableCell className='hidden sm:table-cell text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
+                          {user.email}
+                        </TableCell>
+                        <TableCell className='text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
+                          <span className='inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium bg-blue-100 text-blue-700'>
+                            {user.role?.name || '-'}
+                          </span>
+                        </TableCell>
+                        <TableCell className='py-2 sm:py-3'>
+                          <div className='flex items-center justify-center gap-1 sm:gap-2'>
+                            <Button
+                              variant='ghost'
+                              size='sm'
+                              onClick={() => toggleExpanded(user.id)}
+                              aria-expanded={isExpanded}
+                              aria-label={isExpanded ? 'Sembunyikan detail' : 'Lihat detail'}
+                              className='h-6 w-6 sm:h-8 sm:w-8 p-0'
+                            >
+                              <ChevronDown className={`h-3 w-3 sm:h-4 sm:w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                            </Button>
+                            <Button
+                              variant='ghost'
+                              size='sm'
+                              onClick={() => handleEdit(user)}
+                              className='h-6 w-6 sm:h-8 sm:w-8 p-0'
+                            >
+                              <Pencil className='h-3 w-3 sm:h-4 sm:w-4' />
+                            </Button>
+                            <Button
+                              variant='ghost'
+                              size='sm'
+                              onClick={() => handleDelete(user)}
+                              className='h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50'
+                            >
+                              <Trash2 className='h-3 w-3 sm:h-4 sm:w-4' />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                      {isExpanded && (
+                        <TableRow className='bg-muted/40 hover:bg-muted/40'>
+                          <TableCell colSpan={TABLE_COLUMN_COUNT} className='whitespace-normal py-3 sm:px-6'>
+                            <DetailGrid
+                              className='grid-cols-1 md:grid-cols-4'
+                              items={[
+                                ['Unit', user.unit ? `${user.unit.name} (${user.unit.code})` : null],
+                                [
+                                  'Status',
+                                  <span className='inline-flex rounded-full bg-[#e8f8ee] px-2 py-0.5 text-xs font-medium text-[#1f8a4c]'>
+                                    {user.status || 'Aktif'}
+                                  </span>,
+                                ],
+                                ['Terdaftar', formatTanggal(user.created_at)],
+                                ['Diperbarui', formatTanggal(user.updated_at)],
+                              ]}
+                            />
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </Fragment>
+                  );
+                })
               )}
             </TableBody>
           </Table>
@@ -537,326 +598,33 @@ function RouteComponent() {
       </div>
 
       {/* Create User Modal */}
-      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className='sm:max-w-125'>
-          <form onSubmit={handleSubmitCreate}>
-            <DialogHeader>
-              <DialogTitle>Tambah Pengguna Baru</DialogTitle>
-              <DialogDescription>
-                Masukkan informasi user yang akan ditambahkan
-              </DialogDescription>
-            </DialogHeader>
-            <div className='grid gap-4 py-4'>
-              <div className='grid gap-2'>
-                <label htmlFor='name' className='text-sm font-medium'>
-                  Nama <span className='text-red-500'>*</span>
-                </label>
-                <Input
-                  id='name'
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  placeholder='Nama lengkap user'
-                  required
-                />
-              </div>
-              <div className='grid gap-2'>
-                <label htmlFor='email' className='text-sm font-medium'>
-                  Email <span className='text-red-500'>*</span>
-                </label>
-                <Input
-                  id='email'
-                  type='email'
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  placeholder='email@example.com'
-                  required
-                />
-              </div>
-              <div className='grid gap-2'>
-                <label htmlFor='password' className='text-sm font-medium'>
-                  Password <span className='text-red-500'>*</span>
-                </label>
-                <Input
-                  id='password'
-                  type='password'
-                  value={formData.password}
-                  onChange={(e) =>
-                    setFormData({ ...formData, password: e.target.value })
-                  }
-                  placeholder='Minimal 8 karakter'
-                  required
-                />
-              </div>
-              <div className='grid gap-2'>
-                <label htmlFor='role_id' className='text-sm font-medium'>
-                  Role <span className='text-red-500'>*</span>
-                </label>
-                <Select
-                  value={formData.role_id.toString()}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, role_id: Number(value) })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {roles.map((role) => (
-                      <SelectItem key={role.id} value={role.id.toString()}>
-                        {role.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className='grid gap-2'>
-                <label htmlFor='unit_id' className='text-sm font-medium'>
-                  Unit <span className='text-red-500'>*</span>
-                </label>
-                <Select
-                  value={formData.unit_id.toString()}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, unit_id: Number(value) })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {units.map((unit) => (
-                      <SelectItem key={unit.id} value={unit.id.toString()}>
-                        {unit.name} ({unit.code})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              {formError && <p className='text-sm text-red-600'>{formError}</p>}
-            </div>
-            <DialogFooter>
-              <Button
-                type='button'
-                variant='outline'
-                onClick={() => setIsCreateModalOpen(false)}
-                disabled={isSubmitting}
-              >
-                Batal
-              </Button>
-              <Button type='submit' disabled={isSubmitting}>
-                {isSubmitting ? 'Menyimpan...' : 'Tambah'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        open={isCreateModalOpen}
+        onOpenChange={setIsCreateModalOpen}
+        title='Tambah pengguna'
+        description='Lengkapi data akun pengguna baru.'
+        size='md'
+        onSubmit={handleSubmitCreate}
+        submitLabel='Tambah'
+        isSubmitting={isSubmitting}
+        error={formError}
+      >
+        {renderUserFields(false)}
+      </FormDialog>
 
       {/* Edit User Modal */}
-      <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-        <DialogContent className='sm:max-w-125'>
-          <form onSubmit={handleSubmitEdit}>
-            <DialogHeader>
-              <DialogTitle>Edit Pengguna</DialogTitle>
-              <DialogDescription>
-                Ubah informasi user yang dipilih
-              </DialogDescription>
-            </DialogHeader>
-            <div className='grid gap-4 py-4'>
-              <div className='grid gap-2'>
-                <label htmlFor='edit-name' className='text-sm font-medium'>
-                  Nama <span className='text-red-500'>*</span>
-                </label>
-                <Input
-                  id='edit-name'
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  placeholder='Nama lengkap user'
-                  required
-                />
-              </div>
-              <div className='grid gap-2'>
-                <label htmlFor='edit-email' className='text-sm font-medium'>
-                  Email <span className='text-red-500'>*</span>
-                </label>
-                <Input
-                  id='edit-email'
-                  type='email'
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  placeholder='email@example.com'
-                  required
-                />
-              </div>
-              <div className='grid gap-2'>
-                <label htmlFor='edit-password' className='text-sm font-medium'>
-                  Password (Kosongkan jika tidak ingin mengubah)
-                </label>
-                <Input
-                  id='edit-password'
-                  type='password'
-                  value={formData.password}
-                  onChange={(e) =>
-                    setFormData({ ...formData, password: e.target.value })
-                  }
-                  placeholder='Minimal 8 karakter'
-                />
-              </div>
-              <div className='grid gap-2'>
-                <label htmlFor='edit-role_id' className='text-sm font-medium'>
-                  Role <span className='text-red-500'>*</span>
-                </label>
-                <Select
-                  value={formData.role_id.toString()}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, role_id: Number(value) })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {roles.map((role) => (
-                      <SelectItem key={role.id} value={role.id.toString()}>
-                        {role.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className='grid gap-2'>
-                <label htmlFor='edit-unit_id' className='text-sm font-medium'>
-                  Unit <span className='text-red-500'>*</span>
-                </label>
-                <Select
-                  value={formData.unit_id.toString()}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, unit_id: Number(value) })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {units.map((unit) => (
-                      <SelectItem key={unit.id} value={unit.id.toString()}>
-                        {unit.name} ({unit.code})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              {formError && <p className='text-sm text-red-600'>{formError}</p>}
-            </div>
-            <DialogFooter>
-              <Button
-                type='button'
-                variant='outline'
-                onClick={() => setIsEditModalOpen(false)}
-                disabled={isSubmitting}
-              >
-                Batal
-              </Button>
-              <Button type='submit' disabled={isSubmitting}>
-                {isSubmitting ? 'Menyimpan...' : 'Simpan'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Detail User Modal */}
-      <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
-        <DialogContent className='sm:max-w-125'>
-          <DialogHeader>
-            <DialogTitle>Detail Pengguna</DialogTitle>
-            <DialogDescription>
-              Informasi lengkap tentang user
-            </DialogDescription>
-          </DialogHeader>
-          {selectedUser && (
-            <div className='space-y-4 py-4'>
-              <div className='grid grid-cols-2 gap-4'>
-                <div>
-                  <p className='text-sm font-medium text-gray-500'>ID</p>
-                  <p className='text-sm text-gray-900'>{selectedUser.id}</p>
-                </div>
-                <div>
-                  <p className='text-sm font-medium text-gray-500'>Status</p>
-                  <span className='inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700'>
-                    {selectedUser.status || 'Active'}
-                  </span>
-                </div>
-              </div>
-              <div>
-                <p className='text-sm font-medium text-gray-500'>Nama</p>
-                <p className='text-sm text-gray-900'>{selectedUser.name}</p>
-              </div>
-              <div>
-                <p className='text-sm font-medium text-gray-500'>Email</p>
-                <p className='text-sm text-gray-900'>{selectedUser.email}</p>
-              </div>
-              <div>
-                <p className='text-sm font-medium text-gray-500'>Role</p>
-                <p className='text-sm text-gray-900'>
-                  {selectedUser.role?.name || '-'}
-                </p>
-              </div>
-              <div>
-                <p className='text-sm font-medium text-gray-500'>Unit</p>
-                <p className='text-sm text-gray-900'>
-                  {selectedUser.unit?.name || '-'} (
-                  {selectedUser.unit?.code || '-'})
-                </p>
-                {selectedUser.unit?.category && (
-                  <p className='text-xs text-gray-500 mt-1'>
-                    Kategori: {selectedUser.unit.category}
-                  </p>
-                )}
-              </div>
-              <div className='grid grid-cols-2 gap-4'>
-                <div>
-                  <p className='text-sm font-medium text-gray-500'>Terdaftar</p>
-                  <p className='text-sm text-gray-900'>
-                    {new Date(selectedUser.created_at).toLocaleDateString(
-                      'id-ID',
-                      {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      },
-                    )}
-                  </p>
-                </div>
-                <div>
-                  <p className='text-sm font-medium text-gray-500'>
-                    Diperbarui
-                  </p>
-                  <p className='text-sm text-gray-900'>
-                    {new Date(selectedUser.updated_at).toLocaleDateString(
-                      'id-ID',
-                      {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      },
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-          <DialogFooter>
-            <Button onClick={() => setIsDetailModalOpen(false)}>Tutup</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        open={isEditModalOpen}
+        onOpenChange={setIsEditModalOpen}
+        title='Edit pengguna'
+        description={selectedUser?.email}
+        size='md'
+        onSubmit={handleSubmitEdit}
+        isSubmitting={isSubmitting}
+        error={formError}
+      >
+        {renderUserFields(true)}
+      </FormDialog>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog

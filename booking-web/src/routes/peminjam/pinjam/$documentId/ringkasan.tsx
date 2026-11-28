@@ -17,7 +17,7 @@ export const Route = createFileRoute('/peminjam/pinjam/$documentId/ringkasan')({
 
 function SummaryPage() {
   const { documentId } = useParams({ from: '/peminjam/pinjam/$documentId/ringkasan' });
-  const id = Number(documentId);
+  const id = documentId;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -54,7 +54,7 @@ function SummaryPage() {
         return;
       }
       if (status === 422 && 'slots' in errors) {
-        const batch = await reservationService.checkAvailabilityBatch(documentQuery.data?.content?.slots ?? [], id);
+        const batch = await reservationService.checkAvailabilityBatch(documentQuery.data?.content?.slots ?? [], documentQuery.data?.id);
         setSlotConflicts(batch.slots.filter((slot) => !slot.available));
         setSubmitError('Slot bentrok. Batalkan reservasi lalu buat baru.');
         return;
@@ -78,7 +78,7 @@ function SummaryPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">Ringkasan dan Pengajuan</h1>
+      <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-[28px]">Ringkasan dan Pengajuan</h1>
       <ReservationSummaryCard document={document} summary={summary} />
       <Card>
         <CardHeader><CardTitle className="text-base">Kelengkapan proposal</CardTitle></CardHeader>

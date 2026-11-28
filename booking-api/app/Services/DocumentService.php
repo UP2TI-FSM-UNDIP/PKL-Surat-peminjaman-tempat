@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Document;
 use App\Models\DocumentLog;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -24,13 +25,13 @@ class DocumentService
         $search = $filters['q'] ?? null;
 
         if ($isAdmin) {
-            return $this->listDocumentsForAdmin($filters, $perPage, $search);
+            return $this->listDocumentsForAdmin($user, $filters, $perPage, $search);
         }
 
         return $this->listDocumentsForUser($user, $filters, $perPage, $search);
     }
 
-    private function listDocumentsForAdmin(array $filters, int $perPage, ?string $search): array
+    private function listDocumentsForAdmin(User $user, array $filters, int $perPage, ?string $search): array
     {
         $baseQuery = Document::with(['workflow', 'currentHolder', 'creator', 'unit', 'logs']);
 
@@ -42,8 +43,12 @@ class DocumentService
         }
 
         $myQuery = clone $baseQuery;
+        // `mine=1`: halaman "Pengajuan saya" admin hanya menampilkan dokumen buatannya sendiri.
+        if (filter_var($filters['mine'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            $myQuery->where('creator_id', $user->id);
+        }
         if (!empty($filters['status'])) {
-            $myQuery->where('status', $filters['status']);
+            $myQuery->whereIn('status', $this->statusFilter($filters['status']));
         }
         $this->applySearch($myQuery, $search);
         $myDocuments = $myQuery->latest()->paginate($perPage, ['*'], 'page_my');
@@ -71,7 +76,7 @@ class DocumentService
             ->where('creator_id', $user->id);
 
         if (!empty($filters['status'])) {
-            $myDocumentsQuery->where('status', $filters['status']);
+            $myDocumentsQuery->whereIn('status', $this->statusFilter($filters['status']));
         }
         if (!empty($filters['workflow_id'])) {
             $myDocumentsQuery->where('workflow_id', $filters['workflow_id']);
@@ -113,7 +118,7 @@ class DocumentService
             });
 
         if (!empty($filters['status'])) {
-            $processedDocumentsQuery->where('status', $filters['status']);
+            $processedDocumentsQuery->whereIn('status', $this->statusFilter($filters['status']));
         }
         if (!empty($filters['workflow_id'])) {
             $processedDocumentsQuery->where('workflow_id', $filters['workflow_id']);
@@ -147,7 +152,7 @@ class DocumentService
         });
     }
 
-    public function showDocument(int $id, User $user): Document
+    public function showDocument(int|string $id, User $user): Document
     {
         $document = Document::with([
             'workflow.steps',
@@ -157,7 +162,7 @@ class DocumentService
             'unit',
             'logs.user.role',
             'roomBookings',
-        ])->findOrFail($id);
+        ])->whereKeyOrPublicId($id)->firstOrFail();
 
         $isAdmin = $user->role?->slug === 'admin';
         $isCreator = $document->creator_id === $user->id;
@@ -202,17 +207,20 @@ class DocumentService
             throw ValidationException::withMessages(['slots' => ['Slot bentrok.']]);
         }
 
-        $firstStep = $document->workflow->steps()->where('step_order', 1)->firstOrFail();
-        $approver = $this->workflowEngine->findApprover($document, $firstStep);
+        $document->workflow->steps()->where('step_order', 1)->firstOrFail();
 
-        $document->update([
-            'status' => 'IN_PROGRESS',
-            'current_step_order' => 1,
-            'current_holder_id' => $approver->id,
-            'proposal_completed_at' => $document->proposal_completed_at ?? now(),
-        ]);
+        DB::transaction(function () use ($document, $user) {
+            $document->update([
+                'status' => 'IN_PROGRESS',
+                'current_step_order' => 1,
+                'proposal_completed_at' => $document->proposal_completed_at ?? now(),
+            ]);
 
-        DocumentLog::create(['document_id' => $document->id, 'user_id' => $user->id, 'action' => 'SUBMITTED', 'note' => 'Dokumen diajukan']);
+            DocumentLog::create(['document_id' => $document->id, 'user_id' => $user->id, 'action' => 'SUBMITTED', 'note' => 'Dokumen diajukan']);
+
+            // Tahap pertama; tahap milik pengaju sendiri dilewati otomatis.
+            $this->workflowEngine->routeToStep($document, 1, $user);
+        });
 
         return $document->fresh(['currentHolder', 'roomBookings']);
     }
@@ -265,5 +273,13 @@ class DocumentService
             'fileName' => basename($document->file_proposal),
             'etag' => md5($content),
         ];
+    }
+
+    /** Filter status boleh berisi beberapa nilai dipisah koma, mis. "DRAFT,REVISION". */
+    private function statusFilter(string|array $status): array
+    {
+        $values = is_array($status) ? $status : explode(',', $status);
+
+        return array_values(array_filter(array_map(fn ($v) => strtoupper(trim((string) $v)), $values)));
     }
 }

@@ -1,15 +1,14 @@
+import { todayIso } from '@/lib/date';
 import { useEffect } from 'react';
 import { Controller, useFieldArray, useWatch, type Control, type UseFormSetValue } from 'react-hook-form';
-import { DatePicker } from '@/components/ui/date-picker';
-import { TimePicker } from '@/components/ui/time-picker';
+import { DateInput } from '@/components/ui/date-input';
 import { Button } from '@/components/ui/button/button';
-import { Trash2 } from 'lucide-react';
-import { isBookableRoomDate } from '@/lib/slotRules';
-import { addMinutes } from '@/lib/time';
+import { RoomPicker } from './RoomPicker';
+import { TimeSelect } from './TimeSelect';
+import { Plus, Trash2 } from 'lucide-react';
 import type { Room } from '@/services/room.service';
-import type { BookingRuleDate, ReservationMode, ReservationSlot } from '@/types/reservation';
+import type { BookingRuleDate, ReservationMode } from '@/types/reservation';
 import type { ReservationWizardValues } from './reservationForm.types';
-import { RoomCombobox } from './RoomCombobox';
 
 interface Props {
   control: Control<ReservationWizardValues>;
@@ -20,43 +19,37 @@ interface Props {
   maxRows: number;
   rowErrors: Record<number, string[]>;
   availability?: Record<number, boolean>;
-  minBookingDate: string;
+  /** Aturan tanggal sedang dimuat; di mode "1 tanggal, banyak ruang", pilihan ruang menunggu ini selesai. */
+  rulesLoading: boolean;
 }
 
-const EMPTY_SLOTS: ReservationSlot[] = [];
-
-export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRows, rowErrors, availability, minBookingDate }: Props) {
+export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRows, rowErrors, availability, rulesLoading }: Props) {
   const { fields, append, remove } = useFieldArray({ control, name: 'slots' });
   const roomId = useWatch({ control, name: 'room_id' });
   const bookingDate = useWatch({ control, name: 'booking_date' });
-  const slots = useWatch({ control, name: 'slots' }) ?? EMPTY_SLOTS;
-  const selectedRoom = rooms.find((room) => room.id === roomId);
-  const isDateDisabled = selectedRoom
-    ? (date: Date) => !isBookableRoomDate(date, selectedRoom)
-    : undefined;
+  const slots = useWatch({ control, name: 'slots' }) ?? [];
+  // Ruang yang tidak dibuka hari kerja hanya bisa dipilih Sabtu–Minggu.
+  const fixedRoom = mode === 'one_room_many_dates' ? rooms.find((room) => room.id === roomId) : undefined;
+  const weekendOnly = fixedRoom?.is_bookable_weekday === false;
+  const isWeekday = (date: Date) => date.getDay() >= 1 && date.getDay() <= 5;
 
   useEffect(() => {
     for (let index = 0; index < fields.length; index += 1) {
       if (mode === 'one_room_many_dates' && roomId) {
         setValue(`slots.${index}.room_id`, roomId, { shouldDirty: true });
       }
-      if (mode === 'one_date_many_rooms' && bookingDate) {
+      // Tanggal kosong ikut disalin: jika tanggal utama dihapus, baris tidak boleh menyimpan tanggal lama.
+      if (mode === 'one_date_many_rooms') {
         setValue(`slots.${index}.booking_date`, bookingDate, { shouldDirty: true });
       }
     }
   }, [bookingDate, fields.length, mode, roomId, setValue]);
 
-  useEffect(() => {
-    if (mode !== 'one_room_many_dates' || !selectedRoom) return;
-    slots.forEach((slot, index) => {
-      if (
-        slot.booking_date
-        && !isBookableRoomDate(new Date(`${slot.booking_date}T00:00:00`), selectedRoom)
-      ) {
-        setValue(`slots.${index}.booking_date`, '', { shouldDirty: true });
-      }
-    });
-  }, [mode, selectedRoom, setValue, slots]);
+  // "1 ruang, banyak tanggal": tanggal baris dikunci sampai ruang dipilih.
+  // "1 tanggal, banyak ruang": ruang baris dikunci sampai tanggal dipilih dan aturan tanggal itu selesai dimuat,
+  // supaya daftar ruang sudah disaring oleh aturan hari tersebut.
+  const rowsLocked = mode === 'one_room_many_dates' ? !roomId : !bookingDate || rulesLoading;
+  const addLocked = rowsLocked || fields.length >= maxRows;
 
   const addRow = () => {
     append({
@@ -66,124 +59,109 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
       end_time: mode === 'one_date_many_rooms' ? '16:30' : '16:30',
     });
   };
-  const canAddRow = fields.length < maxRows
-    && (mode === 'one_room_many_dates' ? Boolean(roomId) : Boolean(bookingDate));
+
+  const ruleText = (rule: BookingRuleDate | undefined, maxEnd: string) =>
+    !rule ? null
+      : rule.same_day && rule.min_start_time ? `Hari ini · mulai ≥ ${rule.min_start_time.replace(':', '.')}`
+      : rule.day_type === 'saturday' ? 'Sabtu · 09.00–17.00'
+      : rule.day_type === 'sunday' ? 'Minggu · 09.00–17.00'
+      : rule.day_type === 'weekday' ? `Hari kerja · s.d. ${maxEnd.replace(':', '.')}`
+      : rule.message ?? null;
 
   return (
-    <div className="space-y-3">
-      <div className="hidden gap-2 text-xs font-medium text-muted-foreground md:grid md:grid-cols-[minmax(0,1fr)_136px_136px_40px]">
-
+    <div className="space-y-2">
+      <div className="hidden gap-3 px-3 text-[13px] font-medium text-foreground md:grid md:grid-cols-[28px_minmax(0,1fr)_140px_140px_36px]">
+        <span className="text-center text-muted-foreground">No</span>
         <span>{mode === 'one_room_many_dates' ? 'Tanggal' : 'Ruang'}</span>
-        <span>Mulai</span>
-        <span>Selesai</span>
+        <span>Jam mulai</span>
+        <span>Jam selesai</span>
         <span />
       </div>
       {fields.map((field, index) => {
-        const row = slots[index];
-        const rowDate = mode === 'one_room_many_dates'
-          ? row?.booking_date
-          : bookingDate;
-        const rowRoomId = mode === 'one_room_many_dates'
-          ? roomId
-          : row?.room_id;
-        const dayRule = rulesByDate[rowDate ?? ''];
-        const roomRule = dayRule?.rooms.find((room) => room.id === rowRoomId);
-        const openTime = dayRule?.open_time ?? undefined;
-        const maxEnd = roomRule?.max_end_time;
-        const startTime = row?.start_time ?? '';
-        const canEditTime = Boolean(
-          dayRule?.is_bookable && openTime && maxEnd && rowRoomId,
-        );
-        const maxStart = canEditTime && maxEnd
-          ? addMinutes(maxEnd, -1)
-          : undefined;
-        const minEnd = canEditTime && startTime
-          ? addMinutes(startTime, 1)
-          : undefined;
-
+        const rowSlot = slots[index];
+        const date = mode === 'one_room_many_dates' ? rowSlot?.booking_date : bookingDate;
+        const rowRoomId = mode === 'one_room_many_dates' ? roomId : rowSlot?.room_id;
+        const rule = rulesByDate[date ?? ''];
+        const maxEnd = rule?.rooms.find((room) => room.id === rowRoomId)?.max_end_time ?? '16:30';
+        const hint = ruleText(rule, maxEnd);
+        const conflict = availability?.[index] === false;
+        const ok = availability?.[index] === true;
         return (
-          <div key={field.id} className="space-y-2 rounded-xl bg-muted/70 p-3">
-            <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_136px_136px_40px] md:items-center">
-
-              {mode === 'one_room_many_dates' ? (
-                <Controller
-                  control={control}
-                  name={`slots.${index}.booking_date`}
-                  render={({ field: dateField }) => (
-                    <DatePicker
-                      id={`slot-${index}-booking-date`}
-                      min={minBookingDate}
-                      value={dateField.value}
-                      onChange={dateField.onChange}
-                      onBlur={dateField.onBlur}
-                      aria-label="Tanggal"
-                      disabled={!roomId}
-                      isDateDisabled={isDateDisabled}
-                      placeholder={selectedRoom && !selectedRoom.is_bookable_weekday ? 'Pilih tanggal Sabtu' : undefined}
-                    />
-                  )}
-                />
-              ) : (
-                <Controller
-                  control={control}
-                  name={`slots.${index}.room_id`}
-                  render={({ field: roomField }) => (
-                    <RoomCombobox
-                      ariaLabel="Ruang"
-                      rooms={rooms}
-                      value={roomField.value || null}
-                      onChange={roomField.onChange}
-                      disabled={!bookingDate}
-                    />
-                  )}
-                />
-              )}
+          <div key={field.id} className={`space-y-2 rounded-xl p-3 ${conflict || rowErrors[index]?.length ? 'bg-[#fdeeee]/70 ring-1 ring-destructive/20' : 'bg-muted/70'}`}>
+            <div className="grid grid-cols-[1fr_1fr_36px] gap-2 md:grid-cols-[28px_minmax(0,1fr)_140px_140px_36px] md:items-center md:gap-3">
+              <span className="hidden text-center text-[13px] font-medium text-muted-foreground tabular-nums md:block">{index + 1}</span>
+              <div className="col-span-3 md:col-span-1">
+                {mode === 'one_room_many_dates' ? (
+                  <Controller
+                    control={control}
+                    name={`slots.${index}.booking_date`}
+                    render={({ field: dateField }) => (
+                      <DateInput
+                        id={`slot-${index}-booking-date`}
+                        min={todayIso()}
+                        value={dateField.value}
+                        onChange={dateField.onChange}
+                        aria-label="Tanggal"
+                        isDateDisabled={weekendOnly ? isWeekday : undefined}
+                        disabled={rowsLocked}
+                        placeholder={rowsLocked ? 'Pilih ruang dulu' : undefined}
+                      />
+                    )}
+                  />
+                ) : (
+                  <Controller
+                    control={control}
+                    name={`slots.${index}.room_id`}
+                    render={({ field: roomField }) => (
+                      <RoomPicker
+                        rooms={rooms}
+                        value={roomField.value || null}
+                        onChange={(id) => roomField.onChange(id)}
+                        disabled={rowsLocked}
+                        placeholder={bookingDate ? undefined : 'Pilih tanggal dulu'}
+                      />
+                    )}
+                  />
+                )}
+              </div>
               <Controller
                 control={control}
                 name={`slots.${index}.start_time`}
                 render={({ field: timeField }) => (
-                  <TimePicker
-                    aria-label="Jam mulai"
-                    value={timeField.value}
-                    onChange={timeField.onChange}
-                    onBlur={timeField.onBlur}
-                    disabled={!canEditTime}
-                    minTime={canEditTime ? openTime : undefined}
-                    maxTime={canEditTime ? maxStart : undefined}
-                  />
+                  <TimeSelect label="Jam mulai" value={timeField.value} onChange={timeField.onChange} min={rule?.same_day ? rule.min_start_time ?? undefined : undefined} />
                 )}
               />
               <Controller
                 control={control}
                 name={`slots.${index}.end_time`}
                 render={({ field: timeField }) => (
-                  <TimePicker
-                    aria-label="Jam selesai"
-                    value={timeField.value}
-                    onChange={timeField.onChange}
-                    onBlur={timeField.onBlur}
-                    disabled={!canEditTime}
-                    minTime={canEditTime ? minEnd : undefined}
-                    maxTime={canEditTime ? maxEnd : undefined}
-                  />
+                  <TimeSelect label="Jam selesai" value={timeField.value} onChange={timeField.onChange} min={rowSlot?.start_time} max={maxEnd} />
                 )}
               />
-              <Button type="button" variant="ghost" size="icon" aria-label="Hapus slot" onClick={() => remove(index)}>
+              <Button type="button" variant="ghost" size="icon" aria-label="Hapus slot" onClick={() => remove(index)} disabled={fields.length === 1}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
-            {rowErrors[index]?.map((error) => (
-              <p key={error} className="text-[13px] text-destructive">{error}</p>
-            ))}
-            {availability?.[index] === false && (
-              <p className="text-[13px] text-destructive">Slot ini bentrok dengan booking lain.</p>
+            {(hint || ok) && (
+              <div className="flex flex-wrap items-center gap-2 text-[12px] md:pl-[40px]">
+                {hint && <span className="rounded-full bg-white px-2 py-0.5 text-muted-foreground ring-1 ring-black/[0.06]">{hint}</span>}
+                {ok && <span className="rounded-full bg-[#ecf8ef] px-2 py-0.5 font-medium text-[#248a3d]">Tersedia</span>}
+              </div>
             )}
+            {rowErrors[index]?.map((error) => (
+              <p key={error} className="text-[13px] text-destructive md:pl-[40px]">{error}</p>
+            ))}
+            {conflict && <p className="text-[13px] text-destructive md:pl-[40px]">Slot ini bentrok dengan booking lain.</p>}
           </div>
         );
       })}
-      <Button type="button" variant="outline" onClick={addRow} disabled={!canAddRow}>
-        {mode === 'one_room_many_dates' ? 'Tambah tanggal' : 'Tambah ruang'}
-      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <Button type="button" variant="outline" onClick={addRow} disabled={addLocked} className="gap-1.5">
+          <Plus className="size-4" />
+          {mode === 'one_room_many_dates' ? 'Tambah tanggal' : 'Tambah ruang'}
+        </Button>
+        <span className="text-xs text-muted-foreground">{fields.length} dari maks. {maxRows} {mode === 'one_room_many_dates' ? 'tanggal' : 'ruang'}</span>
+      </div>
     </div>
   );
 }

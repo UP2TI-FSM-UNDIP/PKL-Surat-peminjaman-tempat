@@ -1,13 +1,13 @@
-import { useMemo, useState } from 'react';
+import { todayIso } from '@/lib/date';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { addDays, format } from 'date-fns';
 import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input';
-import { DatePicker } from '@/components/ui/date-picker';
+import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
-import { SegmentedControl } from '@/components/ui/segmented-control';
+import { RoomPicker } from './RoomPicker';
 import { toast } from 'sonner';
 import { roomService } from '@/services/room.service';
 import { reservationService } from '@/services/reservation.service';
@@ -21,11 +21,11 @@ import type { ReservationContent } from '@/types/reservation';
 import { SlotEditor } from './SlotEditor';
 import { BukaSekatField } from './BukaSekatField';
 import { DayRuleAlert } from './DayRuleAlert';
-import { RoomCombobox } from './RoomCombobox';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Callout } from '@/components/ui/callout';
-import type { ReservationWizardValues } from './reservationForm.types';
 
 const sectionClass = 'space-y-5 rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-6';
+import type { ReservationWizardValues } from './reservationForm.types';
 
 interface Props {
   intent: 'reservation' | 'submit';
@@ -48,15 +48,6 @@ const defaults: ReservationWizardValues = {
   buka_sekat: false,
 };
 
-const MODE_OPTIONS = [
-  { value: 'one_room_many_dates', label: '1 ruang, banyak tanggal' },
-  { value: 'one_date_many_rooms', label: '1 tanggal, banyak ruang' },
-] as const;
-
-function RequiredMark() {
-  return <span aria-hidden="true" className="ml-0.5 text-destructive">*</span>;
-}
-
 export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi', initialDate, onSuccess }: Props) {
   const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<ReservationWizardValues>({
     defaultValues: initialDate
@@ -77,13 +68,8 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
 
   const roomsQuery = useQuery({ queryKey: ['rooms', 'ACTIVE'], queryFn: () => roomService.getRooms({ status: 'ACTIVE' }) });
   const rooms = useMemo(() => roomsQuery.data ?? [], [roomsQuery.data]);
-  const selectedRoom = rooms.find((room) => room.id === roomId);
-  const today = new Date();
-  const todayIso = format(today, 'yyyy-MM-dd');
-  const dates = [...slots.map((slot) => slot.booking_date), todayIso];
+  const dates = slots.map((slot) => slot.booking_date);
   const { rulesByDate, isLoading: rulesLoading } = useBookingRules(dates);
-  const minBookingDays = rulesByDate[todayIso]?.min_booking_days ?? 1;
-  const minBookingDate = format(addDays(today, minBookingDays), 'yyyy-MM-dd');
   const roomsById = useMemo<Record<number, RoomAdjacency | undefined>>(
     () => Object.fromEntries(rooms.map((room) => [room.id, { id: room.id, adjacent_group: room.adjacent_group ?? null, adjacent_position: room.adjacent_position ?? null }])),
     [rooms],
@@ -139,7 +125,6 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
   });
 
   const switchMode = (nextMode: ReservationWizardValues['mode']) => {
-    if (nextMode === mode) return;
     setValue('mode', nextMode);
     setValue('room_id', null);
     setValue('booking_date', '');
@@ -182,101 +167,105 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
     setFormErrors(['Periksa kembali isian.']);
   });
 
+  const selectedRoom = rooms.find((room) => room.id === roomId);
+  const filledSlots = slots.filter((slot) => slot.room_id > 0 && slot.booking_date);
+  const capacityHint = (() => {
+    const ids = [...new Set(filledSlots.map((slot) => slot.room_id))];
+    const caps = ids.map((id) => rooms.find((room) => room.id === id)?.capacity).filter((cap): cap is number => !!cap);
+    return caps.length ? Math.min(...caps) : null;
+  })();
+
   return (
     <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <section className={sectionClass}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[17px] font-semibold tracking-tight">Ruang &amp; waktu</h2>
-        <SegmentedControl
-          fullWidth
-          ariaLabel='Mode reservasi'
-          value={mode}
-          onChange={switchMode}
-          options={MODE_OPTIONS}
-        />
-      </div>
+        <StepHeader step={1} title="Ruang & waktu" description="Pilih ruang, tanggal, dan jam." />
 
-      {mode === 'one_room_many_dates' ? (
         <div className="space-y-2">
-          <Label htmlFor="room">Ruang<RequiredMark /></Label>
-          <RoomCombobox
-            id="room"
-            ariaLabel="Ruang"
-            rooms={selectableRooms}
-            value={roomId}
-            onChange={(roomId) => setValue('room_id', roomId)}
+          <Label>Pola peminjaman</Label>
+          <SegmentedControl
+            ariaLabel="Mode reservasi"
+            fullWidth
+            value={mode}
+            onChange={(next) => switchMode(next)}
+            options={[
+              { value: 'one_room_many_dates', label: '1 ruang, banyak tanggal' },
+              { value: 'one_date_many_rooms', label: '1 tanggal, banyak ruang' },
+            ]}
           />
-          {selectedRoom && !selectedRoom.is_bookable_weekday && (
-            <p className="text-xs text-muted-foreground">Ruang ini hanya tersedia pada hari Sabtu.</p>
-          )}
+          <p className="text-xs text-muted-foreground">
+            {mode === 'one_room_many_dates'
+              ? 'Satu ruang dipakai di beberapa tanggal, misalnya rapat rutin.'
+              : 'Beberapa ruang dipakai di satu tanggal, misalnya acara besar.'}
+          </p>
         </div>
-      ) : (
-        <div className="space-y-2">
-          <Label htmlFor="booking_date">Tanggal<RequiredMark /></Label>
-          <Controller
-            control={control}
-            name="booking_date"
-            render={({ field }) => (
-              <DatePicker
-                id="booking_date"
-                min={minBookingDate}
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                aria-label="Tanggal"
-                isDateDisabled={(date) => date.getDay() === 0}
-              />
+
+        {mode === 'one_room_many_dates' ? (
+          <div className="space-y-2">
+            <Label>Ruang</Label>
+            <RoomPicker rooms={selectableRooms} value={roomId} onChange={(id) => setValue('room_id', id)} />
+            {selectedRoom && (
+              <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-muted/60 px-3 py-2 text-[12px] text-muted-foreground">
+                <span><span className="font-medium text-foreground">{selectedRoom.code}</span> · {selectedRoom.name}</span>
+                {selectedRoom.capacity ? <span>Kapasitas {selectedRoom.capacity} orang</span> : null}
+                {selectedRoom.is_bookable_weekday === false && <span className="font-medium text-[#a05a00]">Hanya Sabtu–Minggu</span>}
+                {selectedRoom.location || selectedRoom.building ? <span>{selectedRoom.location || selectedRoom.building}</span> : null}
+                {selectedRoom.facilities?.length ? <span>Fasilitas: {selectedRoom.facilities.join(', ')}</span> : null}
+              </div>
             )}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Label htmlFor="booking_date">Tanggal</Label>
+            <Controller
+              control={control}
+              name="booking_date"
+              render={({ field }) => (
+                <DateInput id="booking_date" min={todayIso()} value={field.value} onChange={field.onChange} onBlur={field.onBlur} aria-label="Tanggal" />
+              )}
+            />
+          </div>
+        )}
+
+        <div className="space-y-2">
+          <Label className="md:hidden">{mode === 'one_room_many_dates' ? 'Tanggal & jam' : 'Ruang & jam'}</Label>
+          <SlotEditor
+            control={control}
+            setValue={setValue}
+            mode={mode}
+            rooms={selectableRooms}
+            rulesByDate={rulesByDate}
+            maxRows={maxRows}
+            rowErrors={rowErrors}
+            availability={availability}
+            rulesLoading={rulesLoading}
           />
         </div>
-      )}
 
-      <SlotEditor
-        control={control}
-        setValue={setValue}
-        mode={mode}
-        rooms={selectableRooms}
-        rulesByDate={rulesByDate}
-        maxRows={maxRows}
-        rowErrors={rowErrors}
-        availability={availability}
-        minBookingDate={minBookingDate}
-      />
-
-      <BukaSekatField control={control} roomsById={roomsById} />
-      {slots[0]?.booking_date && (mode === 'one_room_many_dates' ? (roomId ?? 0) > 0 : (slots[0]?.room_id ?? 0) > 0) && (
-        <DayRuleAlert slot={slots[0]} dayRule={rulesByDate[slots[0].booking_date]} expectedParticipants={expectedParticipants ? Number(expectedParticipants) : null} direct={direct} />
-      )}
+        <BukaSekatField control={control} roomsById={roomsById} />
+        {slots[0]?.booking_date && (mode === 'one_room_many_dates' ? (roomId ?? 0) > 0 : (slots[0]?.room_id ?? 0) > 0) && (
+          <DayRuleAlert slot={slots[0]} dayRule={rulesByDate[slots[0].booking_date]} expectedParticipants={expectedParticipants ? Number(expectedParticipants) : null} direct={direct} />
+        )}
       </section>
 
       <section className={sectionClass}>
-      <h2 className="text-[17px] font-semibold tracking-tight">Data kegiatan</h2>
-      <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="purpose">Tujuan / nama kegiatan<RequiredMark /></Label>
-          <Input id="purpose" aria-required="true" placeholder="Nama kegiatan / tujuan" {...register('purpose', { required: 'Wajib diisi' })} />
-          {errors.purpose && <p className="text-xs text-destructive">{errors.purpose.message}</p>}
+        <StepHeader step={2} title="Data kegiatan" description="Kegiatan dan penanggung jawab." />
+        <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
+          <Field id="purpose" label="Nama kegiatan" error={errors.purpose?.message} className="md:col-span-2">
+            <Input id="purpose" placeholder="Contoh: Seminar Nasional Matematika 2026" {...register('purpose', { required: 'Wajib diisi' })} />
+          </Field>
+          <Field id="ketua_pelaksana_nama" label="Nama ketua pelaksana" error={errors.ketua_pelaksana_nama?.message}>
+            <Input id="ketua_pelaksana_nama" placeholder="Nama lengkap" autoComplete="name" {...register('ketua_pelaksana_nama', { required: 'Wajib diisi' })} />
+          </Field>
+          <Field id="ketua_pelaksana_identitas" label="NIM/NIP/NIDN" hint="10, 14, atau 18 digit angka" error={errors.ketua_pelaksana_identitas?.message}>
+            <Input id="ketua_pelaksana_identitas" inputMode="numeric" placeholder="Contoh: 24060121120001" {...register('ketua_pelaksana_identitas', { required: 'Wajib diisi', pattern: { value: /^(?:\d{10}|\d{14}|\d{18})$/, message: '10, 14, atau 18 digit' } })} />
+          </Field>
+          <Field id="ketua_pelaksana_hp" label="Nomor HP" hint="12–13 digit, aktif WhatsApp" error={errors.ketua_pelaksana_hp?.message}>
+            <Input id="ketua_pelaksana_hp" inputMode="tel" autoComplete="tel" placeholder="08xxxxxxxxxx" {...register('ketua_pelaksana_hp', { required: 'Wajib diisi', pattern: { value: /^\d{12,13}$/, message: '12–13 digit' } })} />
+          </Field>
+          <Field id="expected_participants" label="Perkiraan peserta (opsional)" hint={capacityHint ? `Kapasitas ruang terkecil: ${capacityHint} orang` : 'Jumlah orang yang hadir'}>
+            <Input id="expected_participants" type="number" min={1} inputMode="numeric" placeholder="Contoh: 40" {...register('expected_participants')} />
+          </Field>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="ketua_pelaksana_nama">Nama ketua pelaksana<RequiredMark /></Label>
-          <Input id="ketua_pelaksana_nama" aria-required="true" {...register('ketua_pelaksana_nama', { required: 'Wajib diisi' })} />
-          {errors.ketua_pelaksana_nama && <p className="text-xs text-destructive">{errors.ketua_pelaksana_nama.message}</p>}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="ketua_pelaksana_identitas">NIM/NIP/NIDN<RequiredMark /></Label>
-          <Input id="ketua_pelaksana_identitas" aria-required="true" {...register('ketua_pelaksana_identitas', { required: 'Wajib diisi', pattern: { value: /^(?:\d{10}|\d{14}|\d{18})$/, message: '10, 14, atau 18 digit' } })} />
-          {errors.ketua_pelaksana_identitas && <p className="text-xs text-destructive">{errors.ketua_pelaksana_identitas.message}</p>}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="ketua_pelaksana_hp">Nomor HP<RequiredMark /></Label>
-          <Input id="ketua_pelaksana_hp" aria-required="true" {...register('ketua_pelaksana_hp', { required: 'Wajib diisi', pattern: { value: /^\d{12,13}$/, message: '12–13 digit' } })} />
-          {errors.ketua_pelaksana_hp && <p className="text-xs text-destructive">{errors.ketua_pelaksana_hp.message}</p>}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="expected_participants">Perkiraan peserta (opsional)</Label>
-          <Input id="expected_participants" type="number" min={1} {...register('expected_participants')} />
-        </div>
-      </div>
       </section>
 
       {formErrors.length > 0 && (
@@ -290,11 +279,50 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
         <Callout tone="danger">Beberapa slot bentrok. Periksa baris yang ditandai.</Callout>
       )}
 
-      <div className="flex justify-end">
-        <Button type="submit" size="lg" disabled={mutation.isPending || rulesLoading || roomsQuery.isLoading}>
+      <section className={`${sectionClass} sm:flex sm:items-center sm:justify-between sm:gap-6 sm:space-y-0`}>
+        <div className="space-y-1">
+          <p className="text-[15px] font-semibold">
+            {filledSlots.length > 0 ? `${filledSlots.length} slot dipilih` : 'Belum ada slot dipilih'}
+          </p>
+          <p className="text-[13px] text-muted-foreground">
+            {direct
+              ? 'Langkah berikutnya: lengkapi proposal dan kebutuhan alat, lalu ajukan.'
+              : 'Slot ditahan sampai batas proposal. Lengkapi proposal sebelum batas waktu agar tidak kedaluwarsa.'}
+          </p>
+        </div>
+        <Button type="submit" size="lg" className="w-full shrink-0 sm:w-auto" disabled={mutation.isPending || rulesLoading || roomsQuery.isLoading}>
           {mutation.isPending ? 'Menyimpan…' : submitLabel}
         </Button>
-      </div>
+      </section>
     </form>
+  );
+}
+
+function StepHeader({ step, title, description }: { step: number; title: string; description: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-white">{step}</span>
+      <div>
+        <h2 className="text-[15px] font-semibold tracking-tight sm:text-[17px]">{title}</h2>
+        <p className="text-xs text-muted-foreground sm:text-[13px]">{description}</p>
+      </div>
+    </div>
+  );
+}
+
+function Field({ id, label, hint, error, className, children }: {
+  id: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`space-y-2 ${className ?? ''}`}>
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+      {error ? <p className="text-xs text-destructive">{error}</p> : hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+    </div>
   );
 }

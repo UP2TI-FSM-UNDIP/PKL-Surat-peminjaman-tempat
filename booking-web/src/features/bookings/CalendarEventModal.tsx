@@ -1,3 +1,4 @@
+import { documentKey } from '@/types/document';
 import { formatTimeRange, formatDateShort } from '@/lib/date';
 import { EquipmentTable } from '@/components/common/EquipmentTable';
 import { authStorage } from '@/lib/authStorage';
@@ -15,6 +16,7 @@ import {
 import { Callout } from '@/components/ui/callout';
 import { Clock, Columns2, Hourglass, Table2, User, Users } from 'lucide-react';
 import { authService } from '@/services/auth.service';
+import { canBorrow as canBorrowRole } from '@/lib/borrowerRoles';
 import type { CalendarDocument, CalendarEvent } from '@/types/calendar';
 import { CALENDAR_STATUS_META, TERMINAL_STATUSES } from './calendarStatus';
 import { RoomLabel } from './RoomLabel';
@@ -67,7 +69,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
   const meta = CALENDAR_STATUS_META[event.display_status];
   const currentUserId = Number(authStorage.getItem('userId') ?? 0);
   const roleSlug = authService.getRoleSlug();
-  const canBorrow = roleSlug === 'peminjam' || roleSlug === 'dosen';
+  const canBorrow = canBorrowRole(roleSlug);
   const canCompleteProposal =
     event.display_status === 'reservation' &&
     !!document &&
@@ -97,7 +99,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
               <span className='size-1.5 rounded-full' style={{ backgroundColor: meta.color }} />
               {event.status_label}
             </span>
-            <DialogTitle className='pr-8 text-[22px] font-semibold leading-tight tracking-tight'>
+            <DialogTitle className='pr-8 text-lg font-semibold leading-tight tracking-tight sm:text-[22px]'>
               {document?.purpose || event.title}
             </DialogTitle>
             <DialogDescription className='text-[13px]'>
@@ -234,7 +236,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
                 onClick={() => {
                   navigate({
                     to: '/peminjam/pinjam/$documentId/proposal',
-                    params: { documentId: String(document.id) },
+                    params: { documentId: documentKey(document) },
                   });
                   onOpenChange(false);
                 }}

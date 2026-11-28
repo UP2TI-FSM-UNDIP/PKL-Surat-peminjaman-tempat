@@ -19,6 +19,7 @@ type SegmentedControlProps<T extends string> = {
   onChange: (value: T) => void;
   ariaLabel: string;
   className?: string;
+  /** Isi seluruh lebar wadah; tiap segmen sama lebar. */
   fullWidth?: boolean;
 };
 
@@ -73,22 +74,16 @@ export function SegmentedControl<T extends string>({
   }, [measure]);
 
   return (
-    <div className={cn('max-w-full overflow-x-auto scrollbar-none', fullWidth && 'w-full', className)}>
+    <div className={cn('max-w-full overflow-x-auto scrollbar-none', className)}>
       <div
         ref={trackRef}
         role='group'
         aria-label={ariaLabel}
-        className={cn(
-          'relative flex gap-0.5 rounded-full bg-secondary p-0.5',
-          fullWidth ? 'w-full min-w-max' : 'w-max',
-        )}
+        className={cn('relative flex gap-0.5 rounded-full bg-secondary p-0.5', fullWidth ? 'w-full' : 'w-max')}
       >
         <span
           aria-hidden='true'
-          className={cn(
-            'pointer-events-none absolute inset-y-0.5 left-0 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.12)] will-change-transform',
-            indicator.width > 0 && 'transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-          )}
+          className='pointer-events-none absolute inset-y-0.5 left-0 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.12)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform'
           style={{
             transform: `translateX(${indicator.left}px)`,
             width: indicator.width,
@@ -105,8 +100,8 @@ export function SegmentedControl<T extends string>({
               aria-pressed={isActive}
               onClick={() => onChange(option.value)}
               className={cn(
-                'relative z-10 rounded-full px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors',
-                fullWidth && 'flex-1 px-2.5',
+                fullWidth && 'flex-1 text-center',
+                'relative z-10 rounded-full px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-[13px]',
                 isActive
                   ? 'text-foreground'
                   : 'text-muted-foreground hover:text-foreground',

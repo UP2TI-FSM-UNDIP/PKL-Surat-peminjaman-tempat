@@ -43,7 +43,7 @@ class AdminManualBookingTest extends TestCase
         $this->assertDatabaseHas('room_bookings', ['status' => 'APPROVED']);
     }
 
-    public function test_manual_booking_ditolak_pada_hari_minggu(): void
+    public function test_manual_booking_hari_minggu_mengikuti_aturan_sabtu(): void
     {
         $admin = $this->userWithRole('admin');
         Sanctum::actingAs($admin);
@@ -61,10 +61,9 @@ class AdminManualBookingTest extends TestCase
             'ketua_pelaksana_identitas' => '197001011995031001',
             'ketua_pelaksana_hp' => '081234567890',
             'intent' => 'submit',
-        ])->assertStatus(422)
-            ->assertJsonPath('errors.slots.0', 'Minggu tidak tersedia.');
+        ])->assertCreated();
 
-        $this->assertDatabaseCount('documents', 0);
-        $this->assertDatabaseCount('room_bookings', 0);
+        $this->assertDatabaseHas('documents', ['status' => 'APPROVED', 'title' => 'Manual']);
+        $this->assertDatabaseHas('room_bookings', ['status' => 'APPROVED', 'booking_date' => $sunday->toDateString()]);
     }
 }

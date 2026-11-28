@@ -1,3 +1,4 @@
+import { documentKey } from '@/types/document';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { ReservationWizardForm } from '@/features/bookings/ReservationWizardForm';
 
@@ -22,22 +23,22 @@ function NewReservationPage() {
   const isPinjam = jenis === 'pinjam';
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
       <div className="space-y-1.5">
-        <p className="text-[13px] font-medium text-primary">{isPinjam ? 'Ajukan Pinjam' : 'Reservasi'}</p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">{isPinjam ? 'Ajukan peminjaman ruang' : 'Reservasi ruang'}</h1>
-        {isPinjam && (
-          <p className="max-w-2xl text-[15px] text-muted-foreground">
-            Untuk yang proposalnya sudah lengkap. Setelah slot dibuat, lengkapi proposal lalu ajukan saat itu juga. Peminjaman hari ini hanya bisa lewat alur ini.
-          </p>
-        )}
+        <p className="text-xs font-medium text-primary sm:text-[13px]">{isPinjam ? 'Ajukan Pinjam' : 'Reservasi'}</p>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-[28px]">{isPinjam ? 'Ajukan peminjaman ruang' : 'Reservasi ruang'}</h1>
+        <p className="max-w-2xl text-xs text-muted-foreground sm:text-[14px]">
+          {isPinjam
+            ? 'Untuk proposal yang sudah lengkap, langsung diajukan.'
+            : 'Pilih slot dulu, proposal menyusul.'}
+        </p>
       </div>
       <ReservationWizardForm
         key={`${jenis ?? 'reservasi'}-${tanggal ?? ''}`}
         intent={isPinjam ? 'submit' : 'reservation'}
         submitLabel={isPinjam ? 'Lanjut ke Proposal' : 'Simpan Reservasi'}
         initialDate={tanggal}
-        onSuccess={(document) => navigate({ to: '/peminjam/pinjam/$documentId/proposal', params: { documentId: String(document.id) } })}
+        onSuccess={(document) => navigate({ to: '/peminjam/pinjam/$documentId/proposal', params: { documentId: documentKey(document) } })}
       />
     </div>
   );

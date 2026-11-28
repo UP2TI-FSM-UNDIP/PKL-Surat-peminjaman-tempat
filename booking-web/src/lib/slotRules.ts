@@ -70,7 +70,7 @@ export function validateSlotDay(
 
   const errors: string[] = [];
   if (sameDay && dayRule.min_start_time && toMinutes(slot.start_time) < toMinutes(dayRule.min_start_time)) {
-    errors.push(`Pinjam hari ini: jam mulai paling cepat ${dayRule.min_start_time}.`);
+    errors.push(`Pinjam hari ini: jam mulai tidak boleh sebelum ${dayRule.min_start_time}.`);
   }
   const room = dayRule.rooms.find((item) => item.id === slot.room_id);
   if (!room) {

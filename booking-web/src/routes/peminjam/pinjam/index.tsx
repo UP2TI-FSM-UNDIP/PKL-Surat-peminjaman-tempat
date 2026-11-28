@@ -1,21 +1,16 @@
+import { documentKey } from '@/types/document';
 import { formatDateShort } from '@/lib/date';
+import { SlotList } from '@/components/common/SlotList';
 import { useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { documentService } from '@/services/document.service';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyRow, TableCard } from '@/components/common/TableCard';
-import { RoomCodes } from '@/components/common/RoomCodes';
 
 export const Route = createFileRoute('/peminjam/pinjam/')({
   validateSearch: (search: Record<string, unknown>): { status: string } => {
@@ -25,15 +20,13 @@ export const Route = createFileRoute('/peminjam/pinjam/')({
   component: SubmissionListPage,
 });
 
+/** Filter status disederhanakan: beberapa status digabung dalam satu kelompok. */
 const filters = [
-  { value: 'ALL', label: 'Semua status' },
-  { value: 'DRAFT', label: 'Draft' },
-  { value: 'REVISION', label: 'Revisi' },
-  { value: 'IN_PROGRESS', label: 'Diajukan' },
+  { value: 'ALL', label: 'Semua' },
+  { value: 'DRAFT,REVISION', label: 'Perlu dilengkapi' },
+  { value: 'IN_PROGRESS', label: 'Diproses' },
   { value: 'APPROVED', label: 'Disetujui' },
-  { value: 'REJECTED', label: 'Ditolak' },
-  { value: 'EXPIRED', label: 'Kedaluwarsa' },
-  { value: 'CANCELLED', label: 'Dibatalkan' },
+  { value: 'REJECTED,EXPIRED,CANCELLED', label: 'Tidak aktif' },
 ] as const;
 
 function SubmissionListPage() {
@@ -42,7 +35,7 @@ function SubmissionListPage() {
   const [page, setPage] = useState(1);
   const query = useQuery({
     queryKey: ['documents', 'my', status, page],
-    queryFn: () => documentService.getDocuments({ status: status || undefined, page_my: page }),
+    queryFn: () => documentService.getDocuments({ status: status || undefined, page_my: page, mine: 1 }),
   });
   const documents = query.data?.my_documents ?? [];
   const pagination = query.data?.my_documents_pagination;
@@ -54,43 +47,55 @@ function SubmissionListPage() {
         count={pagination?.total ?? documents.length}
         actions={<Link to="/peminjam/pinjam/baru" search={{ jenis: 'reservasi' }}><Button>Buat reservasi</Button></Link>}
       />
-      <Select
+      <SegmentedControl
+        ariaLabel='Filter status pengajuan'
         value={status || 'ALL'}
-        onValueChange={(value) => {
+        onChange={(value) => {
           setStatus(value === 'ALL' ? '' : value);
           setPage(1);
         }}
-      >
-        <SelectTrigger className="w-44" aria-label="Filter status pengajuan">
-          <SelectValue placeholder="Semua status" />
-        </SelectTrigger>
-        <SelectContent position="popper" align="start">
-          {filters.map((filter) => (
-            <SelectItem key={filter.value} value={filter.value}>
-              {filter.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <TableCard>
+        options={filters}
+      />
+      <div className="space-y-2 md:hidden">
+        {documents.map((document) => (
+          <Link
+            key={document.id}
+            to="/peminjam/pinjam/$documentId"
+            params={{ documentId: documentKey(document) }}
+            className="block rounded-2xl border border-black/[0.06] bg-white p-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] active:bg-muted/50"
+          >
+            <div className="mb-2 flex items-start justify-between gap-2">
+              <p className="min-w-0 text-[14px] font-semibold leading-snug">{document.content?.event_name || document.content?.purpose || document.title}</p>
+              <DocumentStatusBadge doc={document} />
+            </div>
+            <SlotList slots={document.content?.slots} />
+            {['DRAFT', 'REVISION'].includes(document.status) && (
+              <p className="mt-2 text-xs text-destructive">Lengkapi proposal sebelum {formatDateShort(document.reservation_deadline)}</p>
+            )}
+          </Link>
+        ))}
+        {documents.length === 0 && !query.isLoading && (
+          <p className="rounded-2xl bg-white p-6 text-center text-[13px] text-muted-foreground">Belum ada pengajuan.</p>
+        )}
+      </div>
+      <TableCard className="hidden md:block">
       <Table>
-        <TableHeader><TableRow><TableHead>Kegiatan</TableHead><TableHead>Ruang</TableHead><TableHead>Tanggal</TableHead><TableHead>Batas proposal</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
+        <TableHeader><TableRow><TableHead>Kegiatan</TableHead><TableHead>Jadwal (tanggal · jam · ruang)</TableHead><TableHead>Batas proposal</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>
           {documents.map((document) => (
             <TableRow key={document.id}>
-              <TableCell className="font-medium">{document.content?.event_name ?? document.title}</TableCell>
-              <TableCell><RoomCodes slots={document.content?.slots} /></TableCell>
-              <TableCell>{formatDateShort(document.content?.slots?.[0]?.booking_date)}{(document.content?.slots?.length ?? 0) > 1 && <span className="text-muted-foreground"> · {document.content?.slots?.length} slot</span>}</TableCell>
-              <TableCell>{formatDateShort(document.reservation_deadline)}</TableCell>
-              <TableCell><DocumentStatusBadge doc={document} /></TableCell>
-              <TableCell>
-                <Link to="/peminjam/pinjam/$documentId" params={{ documentId: String(document.id) }}>
+              <TableCell className="align-top font-medium whitespace-normal">{document.content?.event_name || document.content?.purpose || document.title}</TableCell>
+              <TableCell className="align-top"><SlotList slots={document.content?.slots} /></TableCell>
+              <TableCell className="align-top">{['DRAFT', 'REVISION'].includes(document.status) ? formatDateShort(document.reservation_deadline) : <span className="text-muted-foreground">—</span>}</TableCell>
+              <TableCell className="align-top"><DocumentStatusBadge doc={document} /></TableCell>
+              <TableCell className="align-top text-right">
+                <Link to="/peminjam/pinjam/$documentId" params={{ documentId: documentKey(document) }}>
                   <Button size="sm" variant="outline">{['DRAFT', 'REVISION'].includes(document.status) ? 'Lengkapi' : 'Lihat'}</Button>
                 </Link>
               </TableCell>
             </TableRow>
           ))}
-          {documents.length === 0 && !query.isLoading && <EmptyRow colSpan={6}>Belum ada pengajuan.</EmptyRow>}
+          {documents.length === 0 && !query.isLoading && <EmptyRow colSpan={5}>Belum ada pengajuan.</EmptyRow>}
         </TableBody>
       </Table>
       </TableCard>
