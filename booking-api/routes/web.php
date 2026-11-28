@@ -63,9 +63,21 @@ Route::middleware(['auth', 'role.assigned', 'role:'.implode(',', App\Http\Contro
             Route::post('/pinjam/{id}/cancel', 'cancel')->name('peminjam.pinjam.cancel');
         });
     });
-Route::middleware(['auth', 'role.assigned', 'role:wadek2'])->get('/wadek2', fn () => Inertia::render('role-home'))->name('wadek2.home');
-Route::middleware(['auth', 'role.assigned', 'role:manajer-tata-usaha'])->get('/manajer-tata-usaha', fn () => Inertia::render('role-home'))->name('manajer-tata-usaha.home');
-Route::middleware(['auth', 'role.assigned', 'role:spv-sumberdaya'])->get('/spv-sumberdaya', fn () => Inertia::render('role-home'))->name('spv-sumberdaya.home');
+// Halaman approval: antrean, riwayat, detail + aksi untuk tiap role approver.
+foreach (App\Http\Controllers\Web\ApprovalController::ROLES as $approvalRole) {
+    Route::middleware(['auth', 'role.assigned', 'role:'.$approvalRole])
+        ->prefix($approvalRole)
+        ->name($approvalRole.'.')
+        ->controller(App\Http\Controllers\Web\ApprovalController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('home');
+            Route::get('/riwayat', 'history')->name('riwayat');
+            Route::get('/{documentId}', 'show')->name('show');
+            Route::post('/{documentId}/approve', 'approve')->name('approve');
+            Route::post('/{documentId}/reject', 'reject')->name('reject');
+            Route::post('/{documentId}/revise', 'revise')->name('revise');
+        });
+}
 Route::middleware(['auth', 'role.assigned', 'role:admin,wadek2,manajer-tata-usaha,spv-sumberdaya'])
     ->get('/admin/rooms', fn () => Inertia::render('role-home'))
     ->name('admin.rooms.home');
