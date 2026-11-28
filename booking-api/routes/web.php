@@ -45,7 +45,7 @@ Route::middleware('auth')->group(function () {
 
 // Home sementara per role, dipindahkan ke halaman aslinya pada fase berikutnya.
 Route::middleware(['auth', 'role.assigned', 'role:admin'])->get('/admin', fn () => Inertia::render('role-home'))->name('admin.home');
-Route::middleware(['auth', 'role.assigned', 'role:peminjam,dosen'])->get('/peminjam', fn () => Inertia::render('role-home'))->name('peminjam.home');
+Route::middleware(['auth', 'role.assigned', 'role:'.implode(',', App\Http\Controllers\ReservationController::BORROWER_ROLES)])->get('/peminjam', fn () => Inertia::render('role-home'))->name('peminjam.home');
 Route::middleware(['auth', 'role.assigned', 'role:wadek2'])->get('/wadek2', fn () => Inertia::render('role-home'))->name('wadek2.home');
 Route::middleware(['auth', 'role.assigned', 'role:manajer-tata-usaha'])->get('/manajer-tata-usaha', fn () => Inertia::render('role-home'))->name('manajer-tata-usaha.home');
 Route::middleware(['auth', 'role.assigned', 'role:spv-sumberdaya'])->get('/spv-sumberdaya', fn () => Inertia::render('role-home'))->name('spv-sumberdaya.home');

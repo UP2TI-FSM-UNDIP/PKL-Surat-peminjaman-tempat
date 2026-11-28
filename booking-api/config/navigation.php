@@ -1,13 +1,27 @@
 <?php
 
-$approval = fn (string $base): array => [[
-    'label' => 'Persetujuan',
+// Selaras dengan booking-web/src/layouts/menu-config.ts versi main.
+// Penyetuju dan admin juga bisa melihat kalender dan meminjam ruang.
+$ownBooking = [
+    'label' => 'Peminjaman',
     'items' => [
-        ['title' => 'Antrean', 'url' => $base, 'icon' => 'ClipboardList'],
-        ['title' => 'Riwayat', 'url' => $base.'/riwayat', 'icon' => 'History'],
-        ['title' => 'Manajemen Ruang', 'url' => '/admin/rooms', 'icon' => 'Building2'],
+        ['title' => 'Pinjam Ruang', 'url' => '/peminjam/pinjam/baru', 'icon' => 'CalendarPlus'],
+        ['title' => 'Pengajuan Saya', 'url' => '/peminjam/pinjam', 'icon' => 'FileText'],
     ],
-]];
+];
+
+$approval = fn (string $base): array => [
+    [
+        'label' => 'Persetujuan',
+        'items' => [
+            ['title' => 'Beranda', 'url' => '/peminjam', 'icon' => 'Home'],
+            ['title' => 'Antrean', 'url' => $base, 'icon' => 'ClipboardList'],
+            ['title' => 'Riwayat', 'url' => $base.'/riwayat', 'icon' => 'History'],
+            ['title' => 'Manajemen Ruang', 'url' => '/admin/rooms', 'icon' => 'Building2'],
+        ],
+    ],
+    $ownBooking,
+];
 
 $borrower = [[
     'label' => 'Menu Utama',
@@ -34,6 +48,7 @@ return [
                 ['title' => 'Manajemen Unit', 'url' => '/admin/units', 'icon' => 'Building2'],
                 ['title' => 'Manajemen Alur', 'url' => '/admin/workflows', 'icon' => 'DoorOpen'],
             ]],
+            ['label' => 'Peminjaman Saya', 'items' => $ownBooking['items']],
         ],
         'wadek2' => $approval('/wadek2'),
         'manajer-tata-usaha' => $approval('/manajer-tata-usaha'),

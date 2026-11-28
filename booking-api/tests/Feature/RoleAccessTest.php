@@ -30,7 +30,8 @@ class RoleAccessTest extends TestCase
     public function test_role_home_memetakan_enam_role_dan_pending(): void
     {
         $this->assertSame('/admin', RoleHome::path('admin'));
-        $this->assertSame('/wadek2', RoleHome::path('wadek2'));
+        $this->assertSame('/peminjam', RoleHome::path('wadek2'));
+        $this->assertSame('/peminjam', RoleHome::path('spv-sumberdaya'));
         $this->assertSame('/peminjam', RoleHome::path('dosen'));
         $this->assertSame('/menunggu-role', RoleHome::path(null));
         $this->assertSame('/peminjam', RoleHome::path('tidak-dikenal'));
@@ -73,5 +74,12 @@ class RoleAccessTest extends TestCase
         $this->getJson('/api/rooms')
             ->assertForbidden()
             ->assertJsonPath('message', 'Akun Anda menunggu penetapan role oleh admin.');
+    }
+
+    public function test_semua_role_peminjam_boleh_membuka_beranda_peminjam(): void
+    {
+        foreach (['peminjam', 'dosen', 'admin', 'spv-sumberdaya', 'manajer-tata-usaha', 'wadek2'] as $slug) {
+            $this->actingAs($this->userWithRole($slug))->get('/peminjam')->assertOk();
+        }
     }
 }

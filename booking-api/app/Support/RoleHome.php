@@ -6,9 +6,10 @@ class RoleHome
 {
     public const PATHS = [
         'admin' => '/admin',
-        'wadek2' => '/wadek2',
-        'manajer-tata-usaha' => '/manajer-tata-usaha',
-        'spv-sumberdaya' => '/spv-sumberdaya',
+        // Approver mendarat di beranda peminjam yang memuat ringkasan antrean.
+        'wadek2' => '/peminjam',
+        'manajer-tata-usaha' => '/peminjam',
+        'spv-sumberdaya' => '/peminjam',
         'peminjam' => '/peminjam',
         'dosen' => '/peminjam',
     ];
