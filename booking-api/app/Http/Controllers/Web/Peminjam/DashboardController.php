@@ -3,16 +3,17 @@
 namespace App\Http\Controllers\Web\Peminjam;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Web\Concerns\ResolvesCalendarRange;
 use App\Services\CalendarService;
 use App\Services\DocumentService;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
+    use ResolvesCalendarRange;
+
     private const APPROVAL_BASE = [
         'spv-sumberdaya' => '/spv-sumberdaya',
         'manajer-tata-usaha' => '/manajer-tata-usaha',
@@ -26,7 +27,7 @@ class DashboardController extends Controller
         return Inertia::render('peminjam/index', [
             'approvalBase' => self::APPROVAL_BASE[$user->role?->slug] ?? null,
             'stats' => fn () => $this->stats($documents->listDocuments($user, ['mine' => 1, 'per_page' => 100])),
-            'calendar' => fn () => $calendar->forRange(...$this->range($request)),
+            'calendar' => fn () => $calendar->forRange(...$this->calendarRange($request)),
         ]);
     }
 
@@ -47,25 +48,5 @@ class DashboardController extends Controller
             'pending' => $lists['pending_documents']->total(),
             'processed' => $lists['processed_documents']->total(),
         ];
-    }
-
-    /** @return array{0: string, 1: string, 2: int|null} */
-    private function range(Request $request): array
-    {
-        $validator = Validator::make($request->query(), [
-            'from' => ['required', 'date_format:Y-m-d'],
-            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
-            'room_id' => ['nullable', 'integer', 'exists:rooms,id'],
-        ]);
-
-        if ($validator->fails()) {
-            $today = CarbonImmutable::today('Asia/Jakarta');
-
-            return [$today->startOfMonth()->toDateString(), $today->endOfMonth()->toDateString(), null];
-        }
-
-        $valid = $validator->validated();
-
-        return [$valid['from'], $valid['to'], isset($valid['room_id']) ? (int) $valid['room_id'] : null];
     }
 }

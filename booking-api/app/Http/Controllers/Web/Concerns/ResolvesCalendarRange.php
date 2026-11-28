@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Controllers\Web\Concerns;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+/**
+ * Rentang kalender dari query `from`/`to`/`room_id` (partial reload
+ * BookingCalendar). Query tidak valid jatuh ke bulan berjalan.
+ */
+trait ResolvesCalendarRange
+{
+    /** @return array{0: string, 1: string, 2: int|null} */
+    protected function calendarRange(Request $request): array
+    {
+        $validator = Validator::make($request->query(), [
+            'from' => ['required', 'date_format:Y-m-d'],
+            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'room_id' => ['nullable', 'integer', 'exists:rooms,id'],
+        ]);
+
+        if ($validator->fails()) {
+            $today = CarbonImmutable::today('Asia/Jakarta');
+
+            return [$today->startOfMonth()->toDateString(), $today->endOfMonth()->toDateString(), null];
+        }
+
+        $valid = $validator->validated();
+
+        return [$valid['from'], $valid['to'], isset($valid['room_id']) ? (int) $valid['room_id'] : null];
+    }
+}

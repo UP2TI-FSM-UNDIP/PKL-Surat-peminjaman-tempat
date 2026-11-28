@@ -43,8 +43,21 @@ Route::middleware('auth')->group(function () {
         ->name('profile.update');
 });
 
-// Home sementara per role, dipindahkan ke halaman aslinya pada fase berikutnya.
-Route::middleware(['auth', 'role.assigned', 'role:admin'])->get('/admin', fn () => Inertia::render('role-home'))->name('admin.home');
+// Halaman admin. /admin/rooms ada di grup terpisah (di bawah) agar tidak
+// mewarisi role:admin; middleware grup Laravel bersifat menumpuk.
+Route::middleware(['auth', 'role.assigned', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/', App\Http\Controllers\Web\Admin\DashboardController::class)->name('home');
+
+        Route::controller(App\Http\Controllers\Web\Admin\BookingController::class)->group(function () {
+            Route::get('/peminjaman', 'index')->name('peminjaman.index');
+            Route::get('/peminjaman/baru', 'create')->name('peminjaman.create');
+            Route::post('/peminjaman', 'store')->name('peminjaman.store');
+            Route::post('/peminjaman/{id}/complete', 'complete')->whereNumber('id')->name('peminjaman.complete');
+        });
+    });
 // Halaman peminjam: semua role yang boleh meminjam (ReservationController::BORROWER_ROLES).
 Route::middleware(['auth', 'role.assigned', 'role:'.implode(',', App\Http\Controllers\ReservationController::BORROWER_ROLES)])
     ->prefix('peminjam')

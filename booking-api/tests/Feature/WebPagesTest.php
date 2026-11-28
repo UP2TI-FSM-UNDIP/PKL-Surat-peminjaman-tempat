@@ -56,11 +56,11 @@ class WebPagesTest extends TestCase
         $this->assertTrue($user->fresh()->is_profile_completed);
     }
 
-    public function test_user_dengan_role_mendapat_placeholder_home(): void
+    public function test_admin_mendapat_dashboard_admin(): void
     {
         $this->actingAs($this->user('admin'))
             ->get('/admin')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('role-home'));
+            ->assertInertia(fn (Assert $page) => $page->component('admin/index'));
     }
 }
