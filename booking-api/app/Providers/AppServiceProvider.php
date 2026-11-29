@@ -34,6 +34,12 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        // Kunci sendiri agar tidak berbagi jatah dengan throttle POST /login.
+        RateLimiter::for('dev-login', function (Request $request) {
+            return Limit::perMinute((int) config('auth.dev_login_rate', 30))
+                ->by('dev-login|'.$request->ip());
+        });
+
         RedirectIfAuthenticated::redirectUsing(
             fn (Request $request) => RoleHome::path($request->user()?->role?->slug)
         );

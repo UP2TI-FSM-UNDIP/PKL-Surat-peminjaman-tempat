@@ -7,6 +7,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\UnitSeeder;
 use Database\Seeders\UserSeeder;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -185,5 +186,43 @@ class DevAuthTest extends TestCase
         $emails = collect($this->getJson('/api/dev/session')->assertOk()->json('accounts'))->pluck('email');
 
         $this->assertNotContains('sso.user@students.undip.ac.id', $emails);
+    }
+
+    public function test_dev_session_tidak_kena_limiter_api(): void
+    {
+        // Limiter `api` mengizinkan 60/menit per IP; e2e memanggil endpoint
+        // ini sekali per login, jadi suite besar tidak boleh terkunci di sini.
+        for ($i = 0; $i < 65; $i++) {
+            $this->getJson('/api/dev/session')->assertOk();
+        }
+    }
+
+    public function test_dev_login_dibatasi_limiter_sendiri(): void
+    {
+        config(['auth.dev_login_rate' => 2]);
+
+        $this->postJson('/api/dev/login')->assertOk();
+        $this->postJson('/api/dev/login')->assertOk();
+        $this->postJson('/api/dev/login')->assertStatus(429);
+    }
+
+    public function test_dev_login_tidak_menghabiskan_jatah_login_lokal(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/dev/login')->assertOk();
+            $this->app['auth']->guard('web')->logout();
+            $this->flushSession();
+        }
+        $this->app['auth']->forgetGuards();
+
+        // APP_ENV=local (syarat dev login) membuat CSRF tidak dilewati otomatis
+        // seperti di env testing. Tanpa ini POST /login berhenti di 419 sebelum
+        // throttle dievaluasi, sehingga tes lolos tanpa menguji limiter.
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        // POST /login punya throttle:5,1. Sebelum perbaikan, kuncinya sama
+        // dengan dev login sehingga request ini langsung 429.
+        $response = $this->post('/login', ['email' => 'x@example.test', 'password' => 'salah']);
+        $this->assertNotSame(429, $response->getStatusCode());
     }
 }

@@ -28,7 +28,7 @@ export default defineConfig({
   projects: [{ name: 'inertia', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command:
-      `npm run build && touch database/e2e-inertia.sqlite && php artisan config:clear && php artisan migrate:fresh --seed --force && php artisan db:seed --class=E2eRoomSeeder --force && php artisan db:seed --class=E2eUserSeeder --force && php artisan serve --host=127.0.0.1 --port=${port}`,
+      `npm run build && touch database/e2e-inertia.sqlite && php artisan config:clear && php artisan cache:clear && php artisan migrate:fresh --seed --force && php artisan db:seed --class=E2eRoomSeeder --force && php artisan db:seed --class=E2eUserSeeder --force && php artisan serve --host=127.0.0.1 --port=${port}`,
     cwd: apiDir,
     url: `http://127.0.0.1:${port}/up`,
     timeout: 180_000,
@@ -43,6 +43,7 @@ export default defineConfig({
       DB_CONNECTION: 'sqlite',
       DB_DATABASE: e2eDb,
       AUTH_DEV_LOGIN: 'true',
+      AUTH_DEV_LOGIN_RATE: '1000',
       AUTH_LOCAL_LOGIN: 'all',
       SESSION_DRIVER: 'file',
       SESSION_PATH: '/',

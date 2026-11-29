@@ -30,10 +30,13 @@ Route::middleware('auth:sanctum')->patch('/user/profile', [App\Http\Controllers\
 // local/development, atau request bukan dari loopback.
 Route::prefix('dev')
     ->middleware(['web', EnsureDevLoginEnabled::class])
+    // Limiter `api` (60/menit per IP) dilepas: endpoint ini sudah dijaga
+    // EnsureDevLoginEnabled (local + loopback) dan dipakai puluhan kali per suite e2e.
+    ->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':api')
     ->group(function () {
         Route::get('/session', [DevAuthController::class, 'session']);
         Route::post('/login', [DevAuthController::class, 'login'])
-            ->middleware('throttle:30,1');
+            ->middleware('throttle:dev-login');
     });
 
 // Public: verifikasi bukti peminjaman dari QR code (butuh token di URL)

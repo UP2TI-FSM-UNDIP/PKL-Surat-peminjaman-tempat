@@ -127,6 +127,12 @@ return [
 
     'dev_login' => env('AUTH_DEV_LOGIN', false),
 
+    /*
+    | Batas login dev per menit per IP. e2e menaikkan nilai ini karena satu
+    | suite melakukan puluhan login dari 127.0.0.1.
+    */
+    'dev_login_rate' => (int) env('AUTH_DEV_LOGIN_RATE', 30),
+
     'dev_login_allow_remote' => env('AUTH_DEV_LOGIN_ALLOW_REMOTE', false),
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
