@@ -14,7 +14,7 @@ export function TableCard({ children, className }: { children: ReactNode; classN
 export function EmptyRow({ colSpan, children }: { colSpan: number; children: ReactNode }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="px-4 py-10 text-center text-[13px] text-muted-foreground">{children}</td>
+      <td colSpan={colSpan} className="px-4 py-10 text-center text-[0.8125rem] text-muted-foreground">{children}</td>
     </tr>
   );
 }

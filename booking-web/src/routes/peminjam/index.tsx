@@ -28,12 +28,12 @@ function StatStrip({ stats }: { stats: Stat[] }) {
           } ${index % 2 === 1 ? 'border-l' : ''} ${index >= 2 ? 'border-t lg:border-t-0' : ''} ${index === 2 ? 'lg:border-l' : ''}`}
         >
           <span className="min-w-0">
-            <span className={`flex items-center gap-1.5 text-xs sm:gap-2 sm:text-[13px] ${stat.alert ? 'font-semibold text-[#d70015]' : 'text-muted-foreground'}`}>
+            <span className={`flex items-center gap-1.5 sm:gap-2 text-[0.8125rem] ${stat.alert ? 'font-semibold text-[#d70015]' : 'text-muted-foreground'}`}>
               <span className={`size-2 shrink-0 rounded-full ${stat.dot} ${stat.alert ? 'animate-pulse' : ''}`} />
               <span className="truncate">{stat.label}</span>
             </span>
             {stat.hint && (
-              <span className={`mt-0.5 flex items-center gap-0.5 truncate text-[11px] ${stat.alert ? 'text-[#d70015]/80' : 'text-muted-foreground/80'}`}>
+              <span className={`mt-0.5 flex items-center gap-0.5 truncate text-[0.6875rem] ${stat.alert ? 'text-[#d70015]/80' : 'text-muted-foreground/80'}`}>
                 {stat.hint} <ChevronRight className="size-3 transition-transform group-hover:translate-x-0.5" />
               </span>
             )}
@@ -99,7 +99,7 @@ function RouteComponent() {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-foreground">{primary ? 'Dashboard' : 'Beranda'}</h1>
-        <p className="text-xs text-muted-foreground sm:text-[13px]">
+        <p className="text-muted-foreground text-[0.8125rem]">
           {approvalBase ? 'Antrean persetujuan & jadwal ruang.' : 'Pengajuan & jadwal ruang.'}
         </p>
       </div>

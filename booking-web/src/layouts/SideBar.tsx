@@ -94,7 +94,7 @@ export function SideBar({ menuSections, footerLink }: SideBarProps) {
             key={section.label}
             className={index < menuSections.length - 1 ? 'pb-2' : ''}
           >
-            <SidebarGroupLabel className='px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/80'>
+            <SidebarGroupLabel className='px-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground/80'>
               {section.label}
             </SidebarGroupLabel>
             <SidebarMenu>
@@ -125,7 +125,7 @@ export function SideBar({ menuSections, footerLink }: SideBarProps) {
                           className={cn(
                             'transition-[opacity,transform,color] duration-300 delay-100',
                             'group-data-[collapsible=icon]:-translate-x-2 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:delay-0',
-                            'text-[13px]',
+                            'text-[0.8125rem]',
                             isActive
                               ? 'text-accent-foreground! font-semibold!'
                               : 'text-foreground',

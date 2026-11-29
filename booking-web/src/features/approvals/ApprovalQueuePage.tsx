@@ -34,7 +34,7 @@ export function ApprovalQueuePage({ detailRoute }: { detailRoute: ApprovalDetail
           >
             <div className="mb-2 flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[14px] font-semibold leading-snug">{document.content?.event_name || document.content?.purpose || document.title}</p>
+                <p className="text-[0.875rem] font-semibold leading-snug">{document.content?.event_name || document.content?.purpose || document.title}</p>
                 <p className="text-xs text-muted-foreground">{document.creator?.name ?? '—'}</p>
               </div>
               <DocumentStatusBadge doc={document} />

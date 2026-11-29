@@ -35,15 +35,15 @@ export function ApprovalDetailPage({ documentId, basePath }: { documentId: strin
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:gap-4">
       <div className="space-y-1.5">
-        <Link to={basePath} className="-ml-1 inline-flex items-center gap-0.5 text-[13px] font-medium text-primary hover:underline">
+        <Link to={basePath} className="-ml-1 inline-flex items-center gap-0.5 text-[0.8125rem] font-medium text-primary hover:underline">
           <ChevronLeft className="size-4" /> Antrean persetujuan
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <h1 className="text-[17px] font-semibold leading-snug tracking-tight text-foreground sm:text-2xl">
+            <h1 className="font-semibold leading-snug tracking-tight text-foreground text-2xl">
               {document.content?.event_name || document.content?.purpose || document.title}
             </h1>
-            <p className="text-[13px] text-muted-foreground sm:text-[14px]">
+            <p className="text-muted-foreground text-[0.875rem]">
               {document.creator?.name ?? '—'}
               {firstSlot && <> · {formatDateShort(firstSlot.booking_date)}</>}
               {summaryQuery.data.slots.length > 1 && <> · {summaryQuery.data.slots.length} slot</>}
@@ -59,13 +59,13 @@ export function ApprovalDetailPage({ documentId, basePath }: { documentId: strin
         <div className="flex flex-col gap-3 sm:gap-4 lg:sticky lg:top-24">
           {canAct && (
             <section className={panel}>
-              <h2 className="text-[14px] font-semibold tracking-tight sm:text-[15px]">Keputusan Anda</h2>
-              <p className="mt-1 mb-4 text-[13px] text-muted-foreground">Pengajuan ini menunggu persetujuan Anda.</p>
+              <h2 className="font-semibold tracking-tight text-[0.9375rem]">Keputusan Anda</h2>
+              <p className="mt-1 mb-4 text-[0.8125rem] text-muted-foreground">Pengajuan ini menunggu persetujuan Anda.</p>
               <ApprovalActions documentId={documentId} onDone={() => navigate({ to: basePath })} />
             </section>
           )}
           <section className={panel}>
-            <h2 className="mb-4 text-[14px] font-semibold tracking-tight sm:text-[15px]">Riwayat & alur</h2>
+            <h2 className="mb-4 font-semibold tracking-tight text-[0.9375rem]">Riwayat & alur</h2>
             <DocumentTimeline document={document} />
           </section>
         </div>

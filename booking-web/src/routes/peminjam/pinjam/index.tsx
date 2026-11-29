@@ -65,7 +65,7 @@ function SubmissionListPage() {
             className="block rounded-2xl border border-black/[0.06] bg-white p-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] active:bg-muted/50"
           >
             <div className="mb-2 flex items-start justify-between gap-2">
-              <p className="min-w-0 text-[14px] font-semibold leading-snug">{document.content?.event_name || document.content?.purpose || document.title}</p>
+              <p className="min-w-0 text-[0.875rem] font-semibold leading-snug">{document.content?.event_name || document.content?.purpose || document.title}</p>
               <DocumentStatusBadge doc={document} />
             </div>
             <SlotList slots={document.content?.slots} />
@@ -75,7 +75,7 @@ function SubmissionListPage() {
           </Link>
         ))}
         {documents.length === 0 && !query.isLoading && (
-          <p className="rounded-2xl bg-white p-6 text-center text-[13px] text-muted-foreground">Belum ada pengajuan.</p>
+          <p className="rounded-2xl bg-white p-6 text-center text-[0.8125rem] text-muted-foreground">Belum ada pengajuan.</p>
         )}
       </div>
       <TableCard className="hidden md:block">

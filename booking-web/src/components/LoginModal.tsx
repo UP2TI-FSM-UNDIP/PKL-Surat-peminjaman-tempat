@@ -184,7 +184,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                                 {LOCAL_LOGIN_ENABLED && (
                                 <div className="relative flex items-center py-1">
                                     <div className="flex-grow border-t border-gray-100" />
-                                    <span className="px-3 text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.15em]">atau</span>
+                                    <span className="px-3 text-[0.625rem] font-bold text-muted-foreground/50 uppercase tracking-[0.15em]">atau</span>
                                     <div className="flex-grow border-t border-gray-100" />
                                 </div>
                                 )}
@@ -203,7 +203,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                             </div>
 
                             <div className="pt-4 border-t border-gray-100 flex flex-col items-center gap-4">
-                                <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.2em]">
+                                <p className="text-[0.625rem] font-bold text-muted-foreground/50 uppercase tracking-[0.2em]">
                                     © 2026 PINJAM RUANG FSM • UNDIP
                                 </p>
                             </div>

@@ -342,10 +342,10 @@ function RouteComponent() {
     <div className='container mx-auto px-2 sm:px-4 py-2 sm:py-4'>
       {/* Header */}
       <div className='mb-4 sm:mb-6'>
-        <h1 className='text-xl font-semibold tracking-tight text-foreground sm:text-[28px]'>
+        <h1 className='font-semibold tracking-tight text-foreground text-[1.75rem]'>
           Manajemen Unit
         </h1>
-        <p className='mt-0.5 text-[13px] text-muted-foreground'>
+        <p className='mt-0.5 text-[0.8125rem] text-muted-foreground'>
           Kelola unit organisasi dalam sistem
         </p>
       </div>
@@ -406,13 +406,13 @@ function RouteComponent() {
           <Table className='w-full min-w-[640px]'>
             <TableHeader>
               <TableRow>
-                <TableHead className='hidden sm:table-cell w-8 sm:w-12 text-center text-xs sm:text-sm'>ID</TableHead>
-                <TableHead className='text-xs sm:text-sm w-[25%]'>Nama Unit</TableHead>
-                <TableHead className='hidden md:table-cell text-xs sm:text-sm w-[15%]'>Kode</TableHead>
-                <TableHead className='hidden lg:table-cell text-xs sm:text-sm w-[15%]'>Kategori</TableHead>
-                <TableHead className='hidden xl:table-cell text-xs sm:text-sm w-[20%]'>Parent Unit</TableHead>
-                <TableHead className='hidden lg:table-cell text-xs sm:text-sm w-[12%]'>Dibuat</TableHead>
-                <TableHead className='text-center text-xs sm:text-sm w-20 sm:w-auto'>Aksi</TableHead>
+                <TableHead className='hidden sm:table-cell w-8 sm:w-12 text-center text-sm'>ID</TableHead>
+                <TableHead className='text-sm w-[25%]'>Nama Unit</TableHead>
+                <TableHead className='hidden md:table-cell text-sm w-[15%]'>Kode</TableHead>
+                <TableHead className='hidden lg:table-cell text-sm w-[15%]'>Kategori</TableHead>
+                <TableHead className='hidden xl:table-cell text-sm w-[20%]'>Parent Unit</TableHead>
+                <TableHead className='hidden lg:table-cell text-sm w-[12%]'>Dibuat</TableHead>
+                <TableHead className='text-center text-sm w-20 sm:w-auto'>Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -430,13 +430,13 @@ function RouteComponent() {
               ) : (
                 filteredUnits.map((unit) => (
                   <TableRow key={unit.id}>
-                    <TableCell className='hidden sm:table-cell text-center text-xs sm:text-sm py-2 sm:py-3'>
+                    <TableCell className='hidden sm:table-cell text-center text-sm py-2 sm:py-3'>
                       {unit.id}
                     </TableCell>
-                    <TableCell className='text-xs sm:text-sm font-medium text-gray-900 py-2 sm:py-3'>
+                    <TableCell className='text-sm font-medium text-gray-900 py-2 sm:py-3'>
                       <div>{unit.name}</div>
-                      <div className='md:hidden text-[10px] text-gray-500 mt-0.5'>
-                        <code className='bg-gray-100 px-1 py-0.5 rounded text-[10px]'>
+                      <div className='md:hidden text-[0.625rem] text-gray-500 mt-0.5'>
+                        <code className='bg-gray-100 px-1 py-0.5 rounded text-[0.625rem]'>
                           {unit.code}
                         </code>
                       </div>
@@ -444,18 +444,18 @@ function RouteComponent() {
                         {getCategoryBadge(unit.category)}
                       </div>
                     </TableCell>
-                    <TableCell className='hidden md:table-cell text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
+                    <TableCell className='hidden md:table-cell text-sm text-gray-500 py-2 sm:py-3'>
                       <code className='bg-gray-100 px-2 py-1 rounded text-xs'>
                         {unit.code}
                       </code>
                     </TableCell>
-                    <TableCell className='hidden lg:table-cell text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
+                    <TableCell className='hidden lg:table-cell text-sm text-gray-500 py-2 sm:py-3'>
                       {getCategoryBadge(unit.category)}
                     </TableCell>
-                    <TableCell className='hidden xl:table-cell text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
+                    <TableCell className='hidden xl:table-cell text-sm text-gray-500 py-2 sm:py-3'>
                       {unit.parent?.name || '-'}
                     </TableCell>
-                    <TableCell className='hidden lg:table-cell text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
+                    <TableCell className='hidden lg:table-cell text-sm text-gray-500 py-2 sm:py-3'>
                       {new Date(unit.created_at).toLocaleDateString('id-ID', {
                         day: 'numeric',
                         month: 'short',
@@ -540,7 +540,7 @@ function RouteComponent() {
           <div className='space-y-4'>
             <DetailGrid
               items={[
-                ['Kode', <code className='rounded bg-muted px-1.5 py-0.5 text-[13px]'>{selectedUnit.code}</code>],
+                ['Kode', <code className='rounded bg-muted px-1.5 py-0.5 text-[0.8125rem]'>{selectedUnit.code}</code>],
                 ['Kategori', getCategoryBadge(selectedUnit.category)],
                 ['Unit induk', selectedUnit.parent ? `${selectedUnit.parent.name} (${selectedUnit.parent.code})` : null, true],
                 ['Deskripsi', selectedUnit.description, true],
@@ -550,7 +550,7 @@ function RouteComponent() {
             />
             {selectedUnit.children && selectedUnit.children.length > 0 && (
               <div className='border-t border-black/[0.06] pt-4'>
-                <h3 className='mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground'>
+                <h3 className='mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground'>
                   Sub-unit ({selectedUnit.children.length})
                 </h3>
                 <div className='flex flex-wrap gap-1.5'>
@@ -563,22 +563,22 @@ function RouteComponent() {
               </div>
             )}
             <div className='border-t border-black/[0.06] pt-4'>
-              <h3 className='mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground'>
+              <h3 className='mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground'>
                 Pengguna di unit ini{unitUsers.length > 0 ? ` (${unitUsers.length})` : ''}
               </h3>
               {isLoadingUsers ? (
-                <p className='text-[13px] text-muted-foreground'>Memuat…</p>
+                <p className='text-[0.8125rem] text-muted-foreground'>Memuat…</p>
               ) : unitUsers.length > 0 ? (
                 <ul className='divide-y divide-black/[0.05] overflow-hidden rounded-xl bg-muted/60'>
                   {unitUsers.map((user) => (
                     <li key={user.id} className='flex min-w-0 items-center justify-between gap-3 px-3 py-2'>
-                      <span className='truncate text-[13px] font-medium'>{user.name}</span>
+                      <span className='truncate text-[0.8125rem] font-medium'>{user.name}</span>
                       <span className='truncate text-xs text-muted-foreground'>{user.email}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className='text-[13px] text-muted-foreground'>Belum ada pengguna.</p>
+                <p className='text-[0.8125rem] text-muted-foreground'>Belum ada pengguna.</p>
               )}
             </div>
           </div>

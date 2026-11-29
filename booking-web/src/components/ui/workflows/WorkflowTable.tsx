@@ -135,7 +135,7 @@ function WorkflowRow({
         </TableCell>
         <TableCell className='font-medium py-2 sm:py-4'>
           <div>
-            <div className='text-sm sm:text-base'>{workflow.name}</div>
+            <div className='text-base'>{workflow.name}</div>
             <div className='sm:hidden text-xs text-gray-500 mt-1 space-y-0.5'>
               <div>
                 <Badge variant='secondary' className='text-xs'>
@@ -223,7 +223,7 @@ function WorkflowSteps({
 }: WorkflowStepsProps) {
   return (
     <div>
-      <h4 className='font-semibold mb-2 sm:mb-3 text-sm sm:text-base'>
+      <h4 className='font-semibold mb-2 sm:mb-3 text-base'>
         Workflow Steps:
       </h4>
       {steps && steps.length > 0 ? (
@@ -237,11 +237,11 @@ function WorkflowSteps({
                       <Badge variant='outline' className='text-xs'>
                         Step {step.step_order}
                       </Badge>
-                      <span className='font-medium text-sm sm:text-base'>
+                      <span className='font-medium text-base'>
                         {step.step_name}
                       </span>
                     </div>
-                    <div className='text-xs sm:text-sm text-gray-600 space-y-0.5 sm:space-y-1'>
+                    <div className='text-sm text-gray-600 space-y-0.5 sm:space-y-1'>
                       <div className='break-words'>
                         <span className='font-medium'>Role:</span>{' '}
                         {step.target_role_slug}

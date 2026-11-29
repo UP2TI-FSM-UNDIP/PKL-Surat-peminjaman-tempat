@@ -90,7 +90,7 @@ function ProposalPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-[28px]">Proposal Kegiatan</h1>
+          <h1 className="font-semibold tracking-tight text-foreground text-[1.75rem]">Proposal Kegiatan</h1>
           <p className="text-sm text-muted-foreground">Jadwal reservasi sudah terkunci. Lengkapi proposal di bawah.</p>
         </div>
         <Link to="/peminjam/pinjam/$documentId" params={{ documentId }} className="text-sm underline">Lihat detail</Link>
@@ -145,16 +145,16 @@ function ProposalPage() {
               htmlFor="proposal"
               className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-black/15 bg-muted/50 p-4 transition-colors hover:bg-muted"
             >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#ff3b30] text-[10px] font-bold text-white">PDF</span>
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#ff3b30] text-[0.625rem] font-bold text-white">PDF</span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-semibold">
+                <span className="block truncate text-[0.875rem] font-semibold">
                   {file ? file.name : document.file_proposal ? 'Proposal PDF tersimpan' : 'Pilih file proposal'}
                 </span>
-                <span className="block text-[13px] text-muted-foreground">
+                <span className="block text-[0.8125rem] text-muted-foreground">
                   {file ? `${(file.size / 1024 / 1024).toFixed(2)} MB · akan diunggah saat disimpan` : 'Klik untuk memilih file PDF'}
                 </span>
               </span>
-              <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[13px] font-medium ring-1 ring-black/[0.08]">{file || document.file_proposal ? 'Ganti' : 'Pilih'}</span>
+              <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[0.8125rem] font-medium ring-1 ring-black/[0.08]">{file || document.file_proposal ? 'Ganti' : 'Pilih'}</span>
             </label>
             <input id="proposal" aria-label="Proposal PDF (maks. 20 MB)" type="file" accept="application/pdf" className="sr-only" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setDirty(true); }} />
           </section>
@@ -168,7 +168,7 @@ function ProposalPage() {
           )}
 
           <section className={`${sectionClass} sm:flex sm:items-center sm:justify-between sm:gap-6 sm:space-y-0`}>
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[0.8125rem] text-muted-foreground">
               {equipment.length} alat · simpan draf kapan saja, lalu lanjut ke ringkasan untuk mengajukan.
             </p>
             <div className="flex shrink-0 gap-2">
@@ -205,10 +205,10 @@ const sectionClass = 'space-y-5 rounded-2xl border border-black/[0.06] bg-white 
 function SectionTitle({ step, title, description }: { step: number; title: string; description: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-white">{step}</span>
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-[0.8125rem] font-semibold text-white">{step}</span>
       <div>
-        <h2 className="text-[15px] font-semibold tracking-tight sm:text-[17px]">{title}</h2>
-        <p className="text-xs text-muted-foreground sm:text-[13px]">{description}</p>
+        <h2 className="font-semibold tracking-tight text-[1.0625rem]">{title}</h2>
+        <p className="text-muted-foreground text-[0.8125rem]">{description}</p>
       </div>
     </div>
   );

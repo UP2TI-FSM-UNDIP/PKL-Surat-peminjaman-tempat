@@ -42,7 +42,7 @@ export function DetailRoomModal({ room, isOpen, onClose }: DetailRoomModalProps)
             ))}
           </div>
         ) : (
-          <div className='flex h-24 items-center justify-center gap-2 rounded-xl bg-muted/60 text-[13px] text-muted-foreground'>
+          <div className='flex h-24 items-center justify-center gap-2 rounded-xl bg-muted/60 text-[0.8125rem] text-muted-foreground'>
             <Camera className='size-4 opacity-50' /> Belum ada foto
           </div>
         )}
@@ -59,7 +59,7 @@ export function DetailRoomModal({ room, isOpen, onClose }: DetailRoomModalProps)
 
         {room.facilities && room.facilities.length > 0 && (
           <div className='border-t border-black/[0.06] pt-4'>
-            <h3 className='mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground'>Fasilitas</h3>
+            <h3 className='mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground'>Fasilitas</h3>
             <div className='flex flex-wrap gap-1.5'>
               {room.facilities.map((facility) => (
                 <span key={facility} className='rounded-full bg-muted px-2.5 py-1 text-xs font-medium'>

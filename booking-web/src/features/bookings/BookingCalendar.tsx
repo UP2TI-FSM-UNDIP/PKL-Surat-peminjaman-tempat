@@ -32,7 +32,7 @@ interface VisibleRange {
 
 function EmptyBanner({ children }: { children: ReactNode }) {
   return (
-    <p className='mb-4 text-[13px] text-muted-foreground'>{children}</p>
+    <p className='mb-4 text-[0.8125rem] text-muted-foreground'>{children}</p>
   );
 }
 
@@ -206,13 +206,13 @@ export default function BookingCalendar() {
             type='button'
             onClick={() => setFiltersOpen((open) => !open)}
             aria-expanded={filtersOpen}
-            className='inline-flex h-7 items-center gap-1 rounded-full bg-secondary px-2.5 text-[11px] font-medium text-foreground sm:hidden'
+            className='inline-flex h-7 items-center gap-1 rounded-full bg-secondary px-2.5 text-[0.6875rem] font-medium text-foreground sm:hidden'
           >
             Filter · {visibleStatuses.length}/{CALENDAR_STATUS_ORDER.length}
             <ChevronDown className={`size-3 transition-transform ${filtersOpen ? 'rotate-180' : ''}`} />
           </button>
           <div className={`${filtersOpen ? 'mt-2 flex' : 'hidden'} flex-wrap items-center gap-x-3 gap-y-2 sm:mt-0 sm:flex`}>
-            <span className='hidden text-[13px] font-medium text-muted-foreground sm:inline'>Tampilkan</span>
+            <span className='hidden text-[0.8125rem] font-medium text-muted-foreground sm:inline'>Tampilkan</span>
             <div className='flex flex-wrap gap-1 sm:gap-1.5'>
               {CALENDAR_STATUS_ORDER.map((status) => {
                 const meta = CALENDAR_STATUS_META[status];
@@ -225,7 +225,7 @@ export default function BookingCalendar() {
                     aria-pressed={isActive}
                     title={STATUS_HINT[status]}
                     onClick={() => toggleStatus(status)}
-                    className={`inline-flex h-6 items-center gap-1 rounded-full px-2 text-[11px] font-medium transition-colors sm:h-7 sm:gap-1.5 sm:px-3 sm:text-xs ${
+                    className={`inline-flex h-6 items-center gap-1 rounded-full px-2 font-medium transition-colors sm:h-7 sm:gap-1.5 sm:px-3 text-xs ${
                       isActive
                         ? 'bg-secondary text-foreground hover:bg-[#e3e3e8]'
                         : 'bg-transparent text-muted-foreground/70 line-through decoration-1 hover:bg-muted'

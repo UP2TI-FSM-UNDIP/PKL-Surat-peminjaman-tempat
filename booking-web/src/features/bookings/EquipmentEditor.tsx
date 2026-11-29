@@ -12,7 +12,7 @@ export function EquipmentEditor({ control }: Props) {
   const { fields, append, remove } = useFieldArray({ control, name: 'equipment_items' });
   return (
     <div className="space-y-2">
-      {fields.length === 0 && <p className="text-[13px] text-muted-foreground">Belum ada alat. Tambahkan bila perlu.</p>}
+      {fields.length === 0 && <p className="text-[0.8125rem] text-muted-foreground">Belum ada alat. Tambahkan bila perlu.</p>}
       {fields.length > 0 && (
         <div className="grid grid-cols-[1fr_110px_36px] gap-2 px-3 text-xs font-medium text-muted-foreground">
           <span>Nama alat</span><span>Jumlah</span><span />

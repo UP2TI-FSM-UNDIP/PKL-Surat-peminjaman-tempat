@@ -53,8 +53,8 @@ function DetailRow({
   return (
     <div className='flex items-center gap-3 px-4 py-3'>
       <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${tint}`}>{icon}</span>
-      <span className='min-w-0 flex-1 text-[13px] text-muted-foreground'>{label}</span>
-      <span className='max-w-[60%] text-right text-[14px] font-medium text-foreground break-words'>{value ?? '—'}</span>
+      <span className='min-w-0 flex-1 text-[0.8125rem] text-muted-foreground'>{label}</span>
+      <span className='max-w-[60%] text-right text-[0.875rem] font-medium text-foreground break-words'>{value ?? '—'}</span>
     </div>
   );
 }
@@ -97,24 +97,24 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
               <span className='size-1.5 rounded-full' style={{ backgroundColor: meta.color }} />
               {event.status_label}
             </span>
-            <DialogTitle className='pr-8 text-lg font-semibold leading-tight tracking-tight sm:text-[22px]'>
+            <DialogTitle className='pr-8 font-semibold leading-tight tracking-tight text-[1.375rem]'>
               {document?.purpose || event.title}
             </DialogTitle>
-            <DialogDescription className='text-[13px]'>
+            <DialogDescription className='text-[0.8125rem]'>
               {event.room.code} · {event.room.name}
             </DialogDescription>
           </DialogHeader>
 
           <div className='mt-5 flex items-center gap-4 rounded-2xl bg-white p-3 shadow-[0_1px_3px_rgb(0_0_0/0.06)] ring-1 ring-black/[0.04]'>
             <div className='flex w-14 shrink-0 flex-col items-center overflow-hidden rounded-xl ring-1 ring-black/[0.06]'>
-              <span className='w-full py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-white' style={{ backgroundColor: meta.color }}>
+              <span className='w-full py-0.5 text-center text-[0.625rem] font-semibold uppercase tracking-wide text-white' style={{ backgroundColor: meta.color }}>
                 {monthShort}
               </span>
               <span className='py-1 text-xl font-semibold leading-none tabular-nums'>{dayNumber}</span>
             </div>
             <div className='min-w-0 flex-1'>
-              <p className='text-[15px] font-semibold'>{formatDate(event.booking_date)}</p>
-              <p className='flex items-center gap-1.5 text-[13px] text-muted-foreground'>
+              <p className='text-[0.9375rem] font-semibold'>{formatDate(event.booking_date)}</p>
+              <p className='flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground'>
                 <Clock className='size-3.5' /> {formatTimeRange(event.start_time, event.end_time)} WIB
               </p>
             </div>
@@ -122,7 +122,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
               <button
                 type='button'
                 onClick={onShowDay}
-                className='inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#ecf8ef] px-3 py-1.5 text-[13px] font-medium text-[#248a3d] transition-colors hover:bg-[#dcf2e2]'
+                className='inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#ecf8ef] px-3 py-1.5 text-[0.8125rem] font-medium text-[#248a3d] transition-colors hover:bg-[#dcf2e2]'
               >
                 <Table2 className='size-3.5' />
                 <span className='hidden sm:inline'>Semua hari ini</span>
@@ -169,7 +169,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
           </div>
 
           {event.display_status === 'reservation' && (
-            <div className='flex gap-3 rounded-xl bg-[#fff0f6] px-4 py-3 text-[13px] leading-5 text-[#7a1f45]'>
+            <div className='flex gap-3 rounded-xl bg-[#fff0f6] px-4 py-3 text-[0.8125rem] leading-5 text-[#7a1f45]'>
               <span className='mt-1 size-2 shrink-0 rounded-full bg-[#ec4899]' />
               <div>
                 <p className='font-semibold'>Proposal belum lengkap</p>
@@ -184,11 +184,11 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
           {otherSlots.length > 0 && event.display_status !== 'reservation' && (
             <div className='space-y-2'>
               <div className='flex items-baseline justify-between'>
-                <h3 className='text-[13px] font-semibold text-muted-foreground'>Rangkuman slot</h3>
+                <h3 className='text-[0.8125rem] font-semibold text-muted-foreground'>Rangkuman slot</h3>
                 <span className='text-xs text-muted-foreground'>{otherSlots.length} baris</span>
               </div>
               <div className='overflow-x-auto rounded-xl ring-1 ring-black/[0.08]'>
-                <table className='w-full border-collapse text-[13px] tabular-nums'>
+                <table className='w-full border-collapse text-[0.8125rem] tabular-nums'>
                   <thead>
                     <tr className='bg-[#f2f2f5] text-left text-xs text-muted-foreground'>
                       <th className='w-10 border-r border-b border-border px-3 py-2 text-center font-medium'>#</th>
@@ -206,7 +206,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
                           <td className='border-r border-b border-border px-3 py-2 text-center text-muted-foreground'>{index + 1}</td>
                           <td className='border-r border-b border-border px-3 py-2 font-medium'>
                             {slot.room_code ?? slot.room_name ?? slot.room_id}
-                            {isCurrent && <span className='ml-2 rounded-full bg-[#34c759] px-1.5 py-px text-[10px] font-semibold text-white'>dipilih</span>}
+                            {isCurrent && <span className='ml-2 rounded-full bg-[#34c759] px-1.5 py-px text-[0.625rem] font-semibold text-white'>dipilih</span>}
                           </td>
                           <td className='border-r border-b border-border px-3 py-2'>{formatDateShort(slot.booking_date)}</td>
                           <td className='border-r border-b border-border px-3 py-2'>{slot.start_time.slice(0, 5)}</td>
@@ -221,7 +221,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
           )}
 
           <div className='space-y-2'>
-            <h3 className='text-[13px] font-semibold text-muted-foreground'>Kebutuhan alat</h3>
+            <h3 className='text-[0.8125rem] font-semibold text-muted-foreground'>Kebutuhan alat</h3>
             <EquipmentTable items={document?.equipment_items ?? []} />
           </div>
 

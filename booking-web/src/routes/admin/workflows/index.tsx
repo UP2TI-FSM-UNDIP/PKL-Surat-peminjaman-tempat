@@ -303,10 +303,10 @@ function RouteComponent() {
     <div className='container mx-auto px-2 sm:px-4 py-2 sm:py-4 max-w-7xl'>
       {/* Header */}
       <div className='mb-4 sm:mb-6'>
-        <h1 className='text-xl font-semibold tracking-tight text-foreground sm:text-[28px]'>
+        <h1 className='font-semibold tracking-tight text-foreground text-[1.75rem]'>
           Manajemen Alur
         </h1>
-        <p className='mt-0.5 text-[13px] text-muted-foreground'>
+        <p className='mt-0.5 text-[0.8125rem] text-muted-foreground'>
           Kelola workflow approval untuk berbagai kategori unit
         </p>
       </div>

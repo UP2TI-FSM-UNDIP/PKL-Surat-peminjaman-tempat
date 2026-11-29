@@ -72,7 +72,7 @@ export function RoomForm({ formData, setFormData, onFileChange, imageFile, showS
         <label htmlFor='is-bookable-weekday' className='flex cursor-pointer items-start gap-3 rounded-xl bg-muted/60 p-3 sm:col-span-2'>
           <Checkbox id='is-bookable-weekday' className='mt-0.5' checked={formData.isBookableWeekday} onCheckedChange={(checked) => set({ isBookableWeekday: checked === true })} />
           <span>
-            <span className='block text-[13px] font-medium'>Boleh dipinjam Senin–Jumat</span>
+            <span className='block text-[0.8125rem] font-medium'>Boleh dipinjam Senin–Jumat</span>
             <span className='block text-xs text-muted-foreground'>Sabtu–Minggu selalu menampilkan semua ruang aktif.</span>
           </span>
         </label>

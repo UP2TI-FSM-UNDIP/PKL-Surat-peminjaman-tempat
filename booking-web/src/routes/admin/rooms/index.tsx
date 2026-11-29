@@ -104,10 +104,10 @@ function RouteComponent() {
     <div className='container mx-auto px-2 sm:px-4 py-2 sm:py-4'>
       {/* Header */}
       <div className='mb-4 sm:mb-6'>
-        <h1 className='text-xl font-semibold tracking-tight text-foreground sm:text-[28px]'>
+        <h1 className='font-semibold tracking-tight text-foreground text-[1.75rem]'>
           Manajemen Ruang
         </h1>
-        <p className='mt-0.5 text-[13px] text-muted-foreground'>
+        <p className='mt-0.5 text-[0.8125rem] text-muted-foreground'>
           Kelola data ruang yang tersedia untuk peminjaman
         </p>
       </div>
@@ -153,7 +153,7 @@ function RouteComponent() {
               value={capacityRange}
               onValueChange={setCapacityRange}
             >
-              <SelectTrigger className='h-[38px]! text-xs sm:text-sm rounded-lg border-gray-200 shadow-sm bg-white'>
+              <SelectTrigger className='h-[38px]! text-sm rounded-lg border-gray-200 shadow-sm bg-white'>
                 <div className='flex items-center gap-2'>
                   <Users className='h-3.5 w-3.5 text-gray-400' />
                   <SelectValue placeholder='Kapasitas' />
@@ -176,7 +176,7 @@ function RouteComponent() {
                 setWeekdayFilter(value as 'all' | 'yes' | 'no')
               }
             >
-              <SelectTrigger className='h-[38px]! text-xs sm:text-sm rounded-lg border-gray-200 shadow-sm bg-white'>
+              <SelectTrigger className='h-[38px]! text-sm rounded-lg border-gray-200 shadow-sm bg-white'>
                 <SelectValue placeholder='Flag weekday' />
               </SelectTrigger>
               <SelectContent>
@@ -205,28 +205,28 @@ function RouteComponent() {
           <Table className='w-full min-w-[640px]'>
             <TableHeader>
               <TableRow>
-                <TableHead className='w-12 text-center text-xs sm:text-sm px-2'>
+                <TableHead className='w-12 text-center text-sm px-2'>
                   No
                 </TableHead>
-                <TableHead className='text-xs sm:text-sm px-2 min-w-20'>
+                <TableHead className='text-sm px-2 min-w-20'>
                   Kode
                 </TableHead>
-                <TableHead className='text-xs sm:text-sm px-2 min-w-30'>
+                <TableHead className='text-sm px-2 min-w-30'>
                   Nama Ruangan
                 </TableHead>
-                <TableHead className='text-xs sm:text-sm px-2 w-20'>
+                <TableHead className='text-sm px-2 w-20'>
                   Kapasitas
                 </TableHead>
-                <TableHead className='hidden lg:table-cell text-xs sm:text-sm px-2 min-w-25'>
+                <TableHead className='hidden lg:table-cell text-sm px-2 min-w-25'>
                   Fasilitas
                 </TableHead>
-                <TableHead className='text-xs sm:text-sm px-2 w-24'>
+                <TableHead className='text-sm px-2 w-24'>
                   Status
                 </TableHead>
-                <TableHead className='text-xs sm:text-sm px-2 w-28'>
+                <TableHead className='text-sm px-2 w-28'>
                   Weekday
                 </TableHead>
-                <TableHead className='text-center text-xs sm:text-sm px-2 w-24'>
+                <TableHead className='text-center text-sm px-2 w-24'>
                   Aksi
                 </TableHead>
               </TableRow>
@@ -250,27 +250,27 @@ function RouteComponent() {
               ) : (
                 filteredRooms.map((room, index) => (
                   <TableRow key={room.id}>
-                    <TableCell className='font-medium text-center text-xs sm:text-sm py-2 sm:py-3'>
+                    <TableCell className='font-medium text-center text-sm py-2 sm:py-3'>
                       {index + 1}
                     </TableCell>
-                    <TableCell className='text-xs sm:text-sm py-2 sm:py-3'>
+                    <TableCell className='text-sm py-2 sm:py-3'>
                       {room.code}
                     </TableCell>
-                    <TableCell className='min-w-[200px] whitespace-normal text-xs sm:text-sm font-medium text-gray-900 py-2 sm:py-3'>
+                    <TableCell className='min-w-[200px] whitespace-normal text-sm font-medium text-gray-900 py-2 sm:py-3'>
                       {room.name}
                     </TableCell>
-                    <TableCell className='text-xs sm:text-sm py-2 sm:py-3'>
+                    <TableCell className='text-sm py-2 sm:py-3'>
                       {room.capacity || '-'}
                     </TableCell>
-                    <TableCell className='hidden md:table-cell text-xs sm:text-sm py-2 sm:py-3'>
+                    <TableCell className='hidden md:table-cell text-sm py-2 sm:py-3'>
                       {Array.isArray(room.facilities) &&
                         room.facilities.length > 0
                         ? room.facilities.join(', ')
                         : '-'}
                     </TableCell>
-                    <TableCell className='text-xs sm:text-sm py-2 sm:py-3'>
+                    <TableCell className='text-sm py-2 sm:py-3'>
                       <span
-                        className={`inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium ${room.status === 'ACTIVE'
+                        className={`inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-xs font-medium ${room.status === 'ACTIVE'
                           ? 'bg-green-100 text-green-800'
                           : room.status === 'MAINTENANCE'
                             ? 'bg-yellow-100 text-yellow-800'
@@ -284,7 +284,7 @@ function RouteComponent() {
                             : 'Nonaktif'}
                       </span>
                     </TableCell>
-                    <TableCell className='text-xs sm:text-sm py-2 sm:py-3'>
+                    <TableCell className='text-sm py-2 sm:py-3'>
                       {room.status !== 'ACTIVE' ? (
                         <Badge variant='secondary'>Nonaktif</Badge>
                       ) : room.is_bookable_weekday ? (

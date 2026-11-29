@@ -60,10 +60,10 @@ function DetailPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:gap-4">
       <div>
-        <Link to="/peminjam/pinjam" search={{ status: "" }} className="-ml-1 inline-flex items-center gap-0.5 text-[13px] font-medium text-primary hover:underline">
+        <Link to="/peminjam/pinjam" search={{ status: "" }} className="-ml-1 inline-flex items-center gap-0.5 text-[0.8125rem] font-medium text-primary hover:underline">
           <ChevronLeft className="size-4" /> Pengajuan saya
         </Link>
-        <h1 className="mt-1 text-[17px] font-semibold leading-snug tracking-tight sm:text-2xl">
+        <h1 className="mt-1 font-semibold leading-snug tracking-tight text-2xl">
           {document.content?.event_name || document.content?.purpose || document.title}
         </h1>
         <div className="mt-1.5"><DocumentStatusBadge doc={document} /></div>
@@ -91,20 +91,20 @@ function DetailPage() {
                 )}
               </div>
               {terminalReason && (
-                <p className="mt-3 rounded-xl bg-muted/70 p-2.5 text-[13px]"><span className="font-semibold">Alasan: </span>{terminalReason}</p>
+                <p className="mt-3 rounded-xl bg-muted/70 p-2.5 text-[0.8125rem]"><span className="font-semibold">Alasan: </span>{terminalReason}</p>
               )}
             </section>
           )}
 
           {approvedBookings.length > 0 && (
             <section className={detailPanel}>
-              <h2 className="mb-1 text-[14px] font-semibold tracking-tight sm:text-[15px]">Bukti peminjaman</h2>
+              <h2 className="mb-1 font-semibold tracking-tight text-[0.9375rem]">Bukti peminjaman</h2>
               <p className="mb-3 text-xs text-muted-foreground">Tunjukkan QR ke petugas saat memakai ruang.</p>
               <div className="grid grid-cols-2 gap-3">
                 {approvedBookings.map((booking) => (
                   <div key={booking.id} className="flex flex-col items-center rounded-xl bg-muted/50 p-2 text-center">
                     <BookingQr bookingId={booking.id} label={slotLabel(booking)} />
-                    <p className="mt-1 text-[11px] font-medium leading-tight">{slotLabel(booking)}</p>
+                    <p className="mt-1 text-[0.6875rem] font-medium leading-tight">{slotLabel(booking)}</p>
                   </div>
                 ))}
               </div>
@@ -112,13 +112,13 @@ function DetailPage() {
           )}
 
           <section className={`${detailPanel} hidden lg:block`}>
-            <h2 className="mb-3 text-[14px] font-semibold tracking-tight sm:text-[15px]">Riwayat & alur</h2>
+            <h2 className="mb-3 font-semibold tracking-tight text-[0.9375rem]">Riwayat & alur</h2>
             <DocumentTimeline document={document} />
           </section>
         </div>
 
         <section className={`${detailPanel} order-3 lg:hidden`}>
-          <h2 className="mb-3 text-[14px] font-semibold tracking-tight">Riwayat & alur</h2>
+          <h2 className="mb-3 text-[0.875rem] font-semibold tracking-tight">Riwayat & alur</h2>
           <DocumentTimeline document={document} />
         </section>
       </div>

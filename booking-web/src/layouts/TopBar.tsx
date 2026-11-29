@@ -150,7 +150,7 @@ export function TopBar({
         {user ? (
           <>
             <div className='hidden text-right leading-tight sm:block'>
-              <p className='text-[13px] font-semibold text-foreground'>{user.name}</p>
+              <p className='text-[0.8125rem] font-semibold text-foreground'>{user.name}</p>
               <p className='text-xs text-muted-foreground'>
                 {user.role?.name || 'User'}{' '}
               </p>
@@ -162,7 +162,7 @@ export function TopBar({
 
             <button
               onClick={handleLogout}
-              className='inline-flex h-8 items-center gap-2 rounded-full bg-secondary px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-[#e3e3e8] active:scale-[0.98]'
+              className='inline-flex h-8 items-center gap-2 rounded-full bg-secondary px-3.5 text-[0.8125rem] font-medium text-foreground transition-colors hover:bg-[#e3e3e8] active:scale-[0.98]'
             >
               Logout
             </button>
@@ -174,7 +174,7 @@ export function TopBar({
                 type='button'
                 onClick={handleDevLogin}
                 title='Masuk sebagai Admin (dev)'
-                className='inline-flex h-8 items-center gap-2 rounded-full bg-secondary px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-[#e3e3e8] active:scale-[0.98]'
+                className='inline-flex h-8 items-center gap-2 rounded-full bg-secondary px-3.5 text-[0.8125rem] font-medium text-foreground transition-colors hover:bg-[#e3e3e8] active:scale-[0.98]'
               >
                 <UserCog className='h-4 w-4' />
                 <span className='hidden sm:inline'>Masuk sebagai Admin</span>
@@ -183,7 +183,7 @@ export function TopBar({
 
             <Button
               onClick={onLoginClick}
-              className='flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-[#0077ed] active:scale-[0.98]'
+              className='flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-[0.8125rem] font-medium text-primary-foreground transition-colors hover:bg-[#0077ed] active:scale-[0.98]'
             >
               <span>{actionLabel}</span>
               <svg xmlns='http://www.w3.org/2000/svg' className='h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 duration-200' fill='none' viewBox='0 0 24 24' stroke='currentColor' strokeWidth={2.5}>
@@ -194,7 +194,7 @@ export function TopBar({
         ) : (
           <Link
             to={actionHref}
-            className='flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-[#0077ed] active:scale-[0.98]'
+            className='flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-[0.8125rem] font-medium text-primary-foreground transition-colors hover:bg-[#0077ed] active:scale-[0.98]'
           >
             {actionLabel}
           </Link>

@@ -38,16 +38,16 @@ export function WorkflowDetailDialog({
             ]}
           />
           <div className='border-t border-black/[0.06] pt-4'>
-            <h3 className='mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground'>Tahapan</h3>
+            <h3 className='mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground'>Tahapan</h3>
             {steps.length > 0 ? (
               <ol className='space-y-1.5'>
                 {steps.map((step) => (
                   <li key={step.id} className='flex items-start gap-3 rounded-xl bg-muted/60 px-3 py-2'>
-                    <span className='mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-white'>
+                    <span className='mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[0.6875rem] font-semibold text-white'>
                       {step.step_order}
                     </span>
                     <div className='min-w-0'>
-                      <p className='text-[13px] font-medium'>{step.step_name}</p>
+                      <p className='text-[0.8125rem] font-medium'>{step.step_name}</p>
                       <p className='text-xs text-muted-foreground'>
                         {step.target_role_slug} · {getScopeTypeLabel(step.scope_type)}
                         {step.target_category_lookup ? ` · ${getCategoryLabel(step.target_category_lookup)}` : ''}
@@ -57,7 +57,7 @@ export function WorkflowDetailDialog({
                 ))}
               </ol>
             ) : (
-              <p className='text-[13px] text-muted-foreground'>Belum ada tahap.</p>
+              <p className='text-[0.8125rem] text-muted-foreground'>Belum ada tahap.</p>
             )}
           </div>
         </div>

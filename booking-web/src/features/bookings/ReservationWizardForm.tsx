@@ -204,7 +204,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
             <Label>Ruang</Label>
             <RoomPicker rooms={selectableRooms} value={roomId} onChange={(id) => setValue('room_id', id)} />
             {selectedRoom && (
-              <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-muted/60 px-3 py-2 text-[12px] text-muted-foreground">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-muted/60 px-3 py-2 text-[0.75rem] text-muted-foreground">
                 <span><span className="font-medium text-foreground">{selectedRoom.code}</span> · {selectedRoom.name}</span>
                 {selectedRoom.capacity ? <span>Kapasitas {selectedRoom.capacity} orang</span> : null}
                 {selectedRoom.is_bookable_weekday === false && <span className="font-medium text-[#a05a00]">Hanya Sabtu–Minggu</span>}
@@ -281,10 +281,10 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
 
       <section className={`${sectionClass} sm:flex sm:items-center sm:justify-between sm:gap-6 sm:space-y-0`}>
         <div className="space-y-1">
-          <p className="text-[15px] font-semibold">
+          <p className="text-[0.9375rem] font-semibold">
             {filledSlots.length > 0 ? `${filledSlots.length} slot dipilih` : 'Belum ada slot dipilih'}
           </p>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[0.8125rem] text-muted-foreground">
             {direct
               ? 'Langkah berikutnya: lengkapi proposal dan kebutuhan alat, lalu ajukan.'
               : 'Slot ditahan sampai batas proposal. Lengkapi proposal sebelum batas waktu agar tidak kedaluwarsa.'}
@@ -301,10 +301,10 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
 function StepHeader({ step, title, description }: { step: number; title: string; description: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-white">{step}</span>
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-[0.8125rem] font-semibold text-white">{step}</span>
       <div>
-        <h2 className="text-[15px] font-semibold tracking-tight sm:text-[17px]">{title}</h2>
-        <p className="text-xs text-muted-foreground sm:text-[13px]">{description}</p>
+        <h2 className="font-semibold tracking-tight text-[1.0625rem]">{title}</h2>
+        <p className="text-muted-foreground text-[0.8125rem]">{description}</p>
       </div>
     </div>
   );

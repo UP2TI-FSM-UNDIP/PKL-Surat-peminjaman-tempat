@@ -48,7 +48,7 @@ export function RoomPicker({ rooms, value, onChange, id, invalid, disabled, plac
           aria-invalid={invalid || undefined}
           disabled={disabled}
           className={cn(
-            'flex h-10 w-full items-center gap-2 rounded-xl border border-input bg-white px-3 text-left text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+            'flex h-10 w-full items-center gap-2 rounded-xl border border-input bg-white px-3 text-left text-[0.875rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
             disabled ? 'cursor-not-allowed opacity-50' : 'hover:border-black/20',
             invalid && 'border-destructive',
           )}
@@ -73,14 +73,14 @@ export function RoomPicker({ rooms, value, onChange, id, invalid, disabled, plac
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Cari kode atau nama ruang…"
-            className="h-10 flex-1 bg-transparent text-[14px] outline-none placeholder:text-muted-foreground"
+            className="h-10 flex-1 bg-transparent text-[0.875rem] outline-none placeholder:text-muted-foreground"
           />
         </div>
         <div role="listbox" aria-label="Daftar ruang" className="max-h-72 overflow-y-auto p-1">
-          {groups.length === 0 && <p className="px-3 py-6 text-center text-[13px] text-muted-foreground">Ruang tidak ditemukan.</p>}
+          {groups.length === 0 && <p className="px-3 py-6 text-center text-[0.8125rem] text-muted-foreground">Ruang tidak ditemukan.</p>}
           {groups.map(([group, items]) => (
             <div key={group} className="py-1">
-              <p className="px-2 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{group}</p>
+              <p className="px-2 pb-1 pt-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">{group}</p>
               {items.map((room) => {
                 const isSelected = room.id === value;
                 return (
@@ -91,7 +91,7 @@ export function RoomPicker({ rooms, value, onChange, id, invalid, disabled, plac
                     aria-selected={isSelected}
                     onClick={() => { onChange(room.id); setOpen(false); setQuery(''); }}
                     className={cn(
-                      'flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[13px] transition-colors hover:bg-muted',
+                      'flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[0.8125rem] transition-colors hover:bg-muted',
                       isSelected && 'bg-accent text-accent-foreground',
                     )}
                   >

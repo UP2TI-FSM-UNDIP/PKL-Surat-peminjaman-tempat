@@ -18,7 +18,7 @@ const MODE_LABEL: Record<string, string> = {
 function Title({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-3">
-      <h2 className="text-[14px] font-semibold tracking-tight sm:text-[15px]">{children}</h2>
+      <h2 className="font-semibold tracking-tight text-[0.9375rem]">{children}</h2>
       {aside && <span className="text-xs text-muted-foreground">{aside}</span>}
     </div>
   );
@@ -29,8 +29,8 @@ function Fields({ rows }: { rows: Array<[string, ReactNode, boolean?]> }) {
     <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
       {rows.map(([label, value, wide]) => (
         <div key={label} className={`min-w-0 ${wide ? 'col-span-2 sm:col-span-3' : ''}`}>
-          <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
-          <dd className="mt-0.5 text-[13px] font-medium break-words whitespace-pre-line sm:text-[14px]">{value || '—'}</dd>
+          <dt className="text-[0.6875rem] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
+          <dd className="mt-0.5 font-medium break-words whitespace-pre-line text-[0.875rem]">{value || '—'}</dd>
         </div>
       ))}
     </dl>
@@ -72,12 +72,12 @@ export function ReservationDetail({ document, summary }: {
             return (
               <li key={`${slot.room_id}-${slot.booking_date}-${index}`} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
                 <div className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-muted py-1 leading-none">
-                  <span className="text-[10px] font-medium uppercase text-muted-foreground">{date.toLocaleDateString('id-ID', { weekday: 'short' })}</span>
-                  <span className="mt-0.5 text-[15px] font-semibold">{date.getDate()}</span>
-                  <span className="mt-0.5 text-[10px] text-muted-foreground">{date.toLocaleDateString('id-ID', { month: 'short' })}</span>
+                  <span className="text-[0.625rem] font-medium uppercase text-muted-foreground">{date.toLocaleDateString('id-ID', { weekday: 'short' })}</span>
+                  <span className="mt-0.5 text-[0.9375rem] font-semibold">{date.getDate()}</span>
+                  <span className="mt-0.5 text-[0.625rem] text-muted-foreground">{date.toLocaleDateString('id-ID', { month: 'short' })}</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold tabular-nums">{formatTimeRange(slot.start_time, slot.end_time)}</p>
+                  <p className="text-[0.8125rem] font-semibold tabular-nums">{formatTimeRange(slot.start_time, slot.end_time)}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     <span className="font-medium text-foreground">{slot.room_code ?? slot.room_name}</span>
                     {slot.room_code && slot.room_name ? ` · ${slot.room_name}` : ''}
@@ -88,9 +88,9 @@ export function ReservationDetail({ document, summary }: {
           })}
         </ul>
         <div className="hidden overflow-x-auto sm:block">
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[0.8125rem]">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+              <tr className="border-b border-border text-left text-[0.6875rem] uppercase tracking-wide text-muted-foreground">
                 <th className="py-1.5 pr-3 font-medium">Tanggal</th>
                 <th className="py-1.5 pr-3 font-medium">Jam</th>
                 <th className="py-1.5 font-medium">Ruang</th>
@@ -145,20 +145,20 @@ export function ReservationDetail({ document, summary }: {
         />
         <div className="mt-4 space-y-4 border-t border-border pt-4">
           <div>
-            <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Kebutuhan alat</p>
+            <p className="mb-1.5 text-[0.6875rem] font-medium uppercase tracking-wide text-muted-foreground">Kebutuhan alat</p>
             <EquipmentTable items={summary.equipment_items} />
           </div>
           <div>
-            <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Lampiran</p>
+            <p className="mb-1.5 text-[0.6875rem] font-medium uppercase tracking-wide text-muted-foreground">Lampiran</p>
             {document.file_proposal ? (
               <button
                 type="button"
                 onClick={openProposal}
                 className="flex w-full items-center gap-3 rounded-xl border border-black/[0.06] bg-white p-2.5 text-left transition-colors hover:bg-muted/60"
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#ff3b30] text-[10px] font-bold text-white">PDF</span>
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#ff3b30] text-[0.625rem] font-bold text-white">PDF</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold sm:text-[14px]">Proposal kegiatan</span>
+                  <span className="block font-semibold text-[0.875rem]">Proposal kegiatan</span>
                   <span className="block text-xs text-muted-foreground">Klik untuk membuka di tab baru</span>
                 </span>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-medium">
@@ -166,7 +166,7 @@ export function ReservationDetail({ document, summary }: {
                 </span>
               </button>
             ) : (
-              <p className="rounded-xl bg-muted/70 p-3 text-[13px] text-muted-foreground">Proposal PDF belum diunggah.</p>
+              <p className="rounded-xl bg-muted/70 p-3 text-[0.8125rem] text-muted-foreground">Proposal PDF belum diunggah.</p>
             )}
           </div>
         </div>

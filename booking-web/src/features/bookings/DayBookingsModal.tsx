@@ -60,8 +60,8 @@ export function DayBookingsModal({ open, onOpenChange, date, events, documents, 
               <span className='size-1.5 rounded-full' style={{ backgroundColor: accent }} />
               {showStatus ? 'Semua peminjaman' : 'Peminjaman aktif'}
             </span>
-            <DialogTitle className='pr-8 text-lg font-semibold leading-tight tracking-tight sm:text-[22px]'>{label}</DialogTitle>
-            <DialogDescription className='text-[13px]'>
+            <DialogTitle className='pr-8 font-semibold leading-tight tracking-tight text-[1.375rem]'>{label}</DialogTitle>
+            <DialogDescription className='text-[0.8125rem]'>
               {rows.length} peminjaman · {rooms} ruang · klik baris untuk detail
             </DialogDescription>
           </DialogHeader>
@@ -69,7 +69,7 @@ export function DayBookingsModal({ open, onOpenChange, date, events, documents, 
 
         <div className='min-w-0 px-6 pb-6'>
           <div className='max-h-[60vh] overflow-auto rounded-xl border border-border'>
-            <table className='w-full min-w-[720px] border-separate border-spacing-0 text-[13px]'>
+            <table className='w-full min-w-[720px] border-separate border-spacing-0 text-[0.8125rem]'>
               <thead>
                 <tr>
                   <th className={`${th} w-10 text-center`}>#</th>

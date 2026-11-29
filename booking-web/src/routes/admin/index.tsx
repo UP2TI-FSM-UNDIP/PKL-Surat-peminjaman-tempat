@@ -63,7 +63,7 @@ function RouteComponent() {
     <>
       <div className='mb-4'>
         <h1 className='text-xl font-semibold tracking-tight text-gray-900'>Dashboard</h1>
-        <p className='text-[13px] text-gray-500'>
+        <p className='text-[0.8125rem] text-gray-500'>
           Ringkasan sistem peminjaman ruang FSM
         </p>
       </div>

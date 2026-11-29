@@ -25,9 +25,9 @@ function NewReservationPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
       <div className="space-y-1.5">
-        <p className="text-xs font-medium text-primary sm:text-[13px]">{isPinjam ? 'Ajukan Pinjam' : 'Reservasi'}</p>
-        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-[28px]">{isPinjam ? 'Ajukan peminjaman ruang' : 'Reservasi ruang'}</h1>
-        <p className="max-w-2xl text-xs text-muted-foreground sm:text-[14px]">
+        <p className="font-medium text-primary text-[0.8125rem]">{isPinjam ? 'Ajukan Pinjam' : 'Reservasi'}</p>
+        <h1 className="font-semibold tracking-tight text-foreground text-[1.75rem]">{isPinjam ? 'Ajukan peminjaman ruang' : 'Reservasi ruang'}</h1>
+        <p className="max-w-2xl text-muted-foreground text-[0.875rem]">
           {isPinjam
             ? 'Untuk proposal yang sudah lengkap, langsung diajukan.'
             : 'Pilih slot dulu, proposal menyusul.'}

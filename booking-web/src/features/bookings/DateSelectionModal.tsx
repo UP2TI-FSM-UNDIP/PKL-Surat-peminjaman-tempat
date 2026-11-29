@@ -61,10 +61,10 @@ export function DateSelectionModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className='gap-5 sm:max-w-[440px]'>
                 <DialogHeader className='space-y-1 text-left'>
-                    <DialogTitle className='text-[19px] font-semibold tracking-tight'>
+                    <DialogTitle className='text-[1.1875rem] font-semibold tracking-tight'>
                         Pilih jenis pengajuan
                     </DialogTitle>
-                    <DialogDescription className='text-[13px] text-muted-foreground'>
+                    <DialogDescription className='text-[0.8125rem] text-muted-foreground'>
                         {selectedDate ? formatDate(selectedDate) : 'Pilih tanggal di kalender.'}
                     </DialogDescription>
                 </DialogHeader>
@@ -136,8 +136,8 @@ function OptionRow({ icon, iconClass, title, description, disabled, disabledNote
                 {icon}
             </span>
             <span className='min-w-0 flex-1 group-disabled:opacity-45'>
-                <span className='block text-[15px] font-semibold text-foreground'>{title}</span>
-                <span className='block text-[13px] text-muted-foreground'>{disabled && disabledNote ? disabledNote : description}</span>
+                <span className='block text-[0.9375rem] font-semibold text-foreground'>{title}</span>
+                <span className='block text-[0.8125rem] text-muted-foreground'>{disabled && disabledNote ? disabledNote : description}</span>
             </span>
             <ChevronRight className='size-4 shrink-0 text-[#c7c7cc] transition-transform group-hover:translate-x-0.5 group-disabled:opacity-0' />
         </button>

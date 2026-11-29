@@ -64,7 +64,7 @@ function RouteComponent() {
         };
         const config = statusConfig[statusStr] || statusConfig.PENDING;
         return (
-            <span className={`inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium ${config.bg} ${config.text}`}>
+            <span className={`inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
                 {config.label}
             </span>
         );
@@ -85,10 +85,10 @@ function RouteComponent() {
         <div className='container mx-auto px-2 sm:px-4 py-2 sm:py-4 max-w-7xl'>
             {/* Header */}
             <div className='mb-4 sm:mb-6'>
-                <h1 className='text-xl font-semibold tracking-tight text-foreground sm:text-[28px]'>
+                <h1 className='font-semibold tracking-tight text-foreground text-[1.75rem]'>
                     Daftar Peminjaman Ruangan
                 </h1>
-                <p className='mt-0.5 text-[13px] text-muted-foreground'>
+                <p className='mt-0.5 text-[0.8125rem] text-muted-foreground'>
                     Kelola data peminjaman ruangan
                 </p>
             </div>
@@ -132,7 +132,7 @@ function RouteComponent() {
                                 key={booking.id}
                                 className='flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-white px-3 py-2'
                             >
-                                <span className='text-xs sm:text-sm text-gray-700'>
+                                <span className='text-sm text-gray-700'>
                                     {booking.room?.code || booking.room?.name || '-'} ·{' '}
                                     {new Date(booking.booking_date).toLocaleDateString('id-ID', {
                                         day: 'numeric',
@@ -180,7 +180,7 @@ function RouteComponent() {
 
             {/* Footer Info */}
             <div className='mt-4 flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)]'>
-                <div className='text-xs sm:text-sm text-gray-600 font-medium'>
+                <div className='text-sm text-gray-600 font-medium'>
                     Menampilkan{' '}
                     <span className='font-bold text-blue-600'>{filteredBookings.length}</span>{' '}
                     dari <span className='font-bold text-blue-600'>{bookings.length}</span> entri
