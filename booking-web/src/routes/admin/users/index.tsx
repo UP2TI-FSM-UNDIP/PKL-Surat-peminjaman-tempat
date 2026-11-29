@@ -496,26 +496,34 @@ function RouteComponent() {
                           </div>
                         </TableCell>
                       </TableRow>
-                      {isExpanded && (
-                        <TableRow className='bg-muted/40 hover:bg-muted/40'>
-                          <TableCell colSpan={TABLE_COLUMN_COUNT} className='whitespace-normal py-3 sm:px-6'>
-                            <DetailGrid
-                              className='grid-cols-1 md:grid-cols-4'
-                              items={[
-                                ['Unit', user.unit ? `${user.unit.name} (${user.unit.code})` : null],
-                                [
-                                  'Status',
-                                  <span className='inline-flex rounded-full bg-[#e8f8ee] px-2 py-0.5 text-xs font-medium text-[#1f8a4c]'>
-                                    {user.status || 'Aktif'}
-                                  </span>,
-                                ],
-                                ['Terdaftar', formatTanggal(user.created_at)],
-                                ['Diperbarui', formatTanggal(user.updated_at)],
-                              ]}
-                            />
-                          </TableCell>
-                        </TableRow>
-                      )}
+                      <TableRow className={`bg-muted/40 hover:bg-muted/40 ${isExpanded ? '' : 'border-b-0'}`} inert={!isExpanded}>
+                        <TableCell colSpan={TABLE_COLUMN_COUNT} className='whitespace-normal p-0'>
+                          <div
+                            className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                              isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                            }`}
+                          >
+                            <div className='overflow-hidden'>
+                              <div className='px-4 py-3 sm:px-6'>
+                                <DetailGrid
+                                  className='grid-cols-1 md:grid-cols-4'
+                                  items={[
+                                    ['Unit', user.unit ? `${user.unit.name} (${user.unit.code})` : null],
+                                    [
+                                      'Status',
+                                      <span className='inline-flex rounded-full bg-[#e8f8ee] px-2 py-0.5 text-xs font-medium text-[#1f8a4c]'>
+                                        {user.status || 'Aktif'}
+                                      </span>,
+                                    ],
+                                    ['Terdaftar', formatTanggal(user.created_at)],
+                                    ['Diperbarui', formatTanggal(user.updated_at)],
+                                  ]}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </TableCell>
+                      </TableRow>
                     </Fragment>
                   );
                 })
