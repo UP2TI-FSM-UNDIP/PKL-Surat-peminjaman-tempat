@@ -95,7 +95,8 @@ ke dalam release, bukan ke `shared/storage`.
 - Alur login memakai kode sekali pakai, bukan token di URL: browser diarahkan ke portal SSO
   dengan `client_id` + `redirect_uri`; SSO Engine memanggil `GET /auth/sso` dengan header
   `Authorization` dan backend membalas `{"callback_url":"/redirect?code=…"}` (kode berlaku
-  2 menit); `GET /redirect?code=…` menukar kode menjadi session lalu mengarahkan ke home
+  2 menit); SSO Engine menggabungkannya dengan callback terdaftar, sehingga browser mendarat di
+  `GET /auth/sso/redirect?code=…` (atau `/redirect?code=…`), yang menukar kode menjadi session lalu mengarahkan ke home
   sesuai role. Kode yang hilang, kedaluwarsa, atau sudah dipakai diarahkan ke landing
   dengan flash error, dan session yang sudah ada tidak dihapus.
 
@@ -104,7 +105,8 @@ ke dalam release, bukan ke `shared/storage`.
 1. Buat database dan user.
 2. Upload release.
 3. `composer install --no-dev --optimize-autoloader`.
-4. Salin `.env.staging.example` menjadi `shared/.env`; isi secret.
+4. Salin `.env.staging.example` menjadi `shared/.env`; isi secret. Buat `shared/storage` dan symlink
+   `storage` serta `.env` di release sesuai §6 sebelum langkah berikutnya.
 5. `php artisan key:generate`.
 6. `php artisan app:verify-environment`.
 7. `php artisan migrate --force`.

@@ -188,9 +188,10 @@ Without the scheduler, expired reservations and completed bookings are only proc
 | Manajer Tata Usaha | `manajer-tata-usaha` | `tu@fsm.undip.ac.id` |
 | Supervisor Sumberdaya | `spv-sumberdaya` | `spv@fsm.undip.ac.id` |
 | Mahasiswa | `peminjam` | `mahasiswa@student.undip.ac.id` |
+| Mahasiswi | `peminjam` | `mahasiswi@student.undip.ac.id` |
 | Dosen | `dosen` | `dosen@undip.ac.id` |
 
-Demo accounts are never created in staging or production. There, accounts are created on first SSO login, roles are assigned by an administrator, and the first admin is set with:
+Demo accounts are never created in staging or production. There, accounts are created on first SSO login. SSO roles `mahasiswa`, `dosen`, and `admin`/`superadmin` map to local roles automatically; other roles are assigned by an administrator. The first admin can also be set with:
 
 ```bash
 (cd booking-api && php artisan app:assign-role --email=admin@fsm.undip.ac.id --role=admin)
@@ -254,7 +255,7 @@ Separately:
 
 - A `DRAFT` or `REVISION` document whose deadline passes becomes `EXPIRED`, and its pending bookings are cancelled.
 - The creator or an admin can cancel an active reservation; all pending bookings are released.
-- An approved booking becomes `COMPLETED` after its date passes or when a room manager marks it complete.
+- An approved booking becomes `COMPLETED` after its date passes or when an admin marks it complete.
 
 ## Common Commands
 

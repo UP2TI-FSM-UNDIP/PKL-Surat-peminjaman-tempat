@@ -61,6 +61,6 @@ Port 18100 harus bebas dan tidak boleh ada `php artisan serve` sisa run sebelumn
 
 ## UAT
 
-- Skenario dan hasil ada di `docs/uat/inertia/`.
+- Skenario dan hasil UAT disimpan di `docs/uat/inertia/` di mesin pengelola. Folder `docs/` di-ignore git, jadi bukti UAT tidak ikut repo.
 - Simpan bukti: screenshot, ID request, potongan log, status sebelum/sesudah.
 - Sign-off FSM disimpan bersama hasil UAT.

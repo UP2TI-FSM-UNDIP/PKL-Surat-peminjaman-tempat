@@ -1,6 +1,6 @@
 // booking-api/scripts/bundle-budget.mjs
 // JS awal per halaman = entry app.tsx + chunk halaman + impor statis
-// transitifnya (tanpa dynamicImports), dihitung gzip. Metrik PLAN.md §7.2.
+// transitifnya (tanpa dynamicImports), dihitung gzip. Aturan gate: TESTING.md.
 // Batas per halaman (KiB) ada di bundle-budget.json: ukuran terukur + 5%.
 // Halaman non-kalender tanpa batas, atau batas untuk halaman yang tidak ada, membuat gate gagal.
 import { readFileSync } from 'node:fs';

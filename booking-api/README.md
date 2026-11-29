@@ -46,7 +46,7 @@ Start Laravel and Vite together from the repository root with `npm run dev` (or 
 Seeding behavior:
 
 - `ProductionSeeder` always runs: roles, units, booking policy, the `UMUM` workflow, classroom rooms, and special rooms.
-- `UserSeeder` runs only when `APP_ENV` is `local` or `testing`. It creates the six demo accounts listed in the [root README](../README.md#demo-accounts).
+- `UserSeeder` runs only when `APP_ENV` is `local` or `testing`. It creates the seven demo accounts listed in the [root README](../README.md#demo-accounts).
 
 Run the scheduler in a separate terminal during development:
 
@@ -106,9 +106,9 @@ Values below reflect `config/*.php` and `.env.example`. The example file does no
 | Variable | Default | Notes |
 | --- | --- | --- |
 | `VITE_LOCAL_LOGIN` | `false` | Shows the email/password form in the login dialog, together with `AUTH_LOCAL_LOGIN`. |
-| `VITE_SSO_CLIENT_ID` | empty | SSO client ID for the browser redirect. |
-| `VITE_SSO_REDIRECT_URI` | empty | Callback URL sent to the SSO portal. |
-| `VITE_SSO_LOGIN_URL` | `https://apps-fsm.undip.ac.id/sso/` | SSO portal. Missing SSO values make the SSO button show "Konfigurasi SSO belum lengkap". |
+| `VITE_SSO_CLIENT_ID` | empty | SSO client ID for the browser redirect. Empty makes the SSO button show "Konfigurasi SSO belum lengkap". |
+| `VITE_SSO_REDIRECT_URI` | empty | Callback URL sent to the SSO portal. Empty has the same effect. |
+| `VITE_SSO_LOGIN_URL` | `https://apps-fsm.undip.ac.id/sso/` | SSO portal; falls back to the default when empty. |
 
 ### Storage
 
@@ -183,13 +183,13 @@ Users without a role land on `/menunggu-role` and can complete their profile (`P
 | Role | Slug | Home | Main responsibilities |
 | --- | --- | --- | --- |
 | Admin | `admin` | `/admin` | Full access, manual bookings, policy, users, units, workflows, rooms, dashboard. |
-| Wakil Dekan 2 | `wadek2` | `/wadek2` | Final approval, room management. |
-| Manajer Tata Usaha | `manajer-tata-usaha` | `/manajer-tata-usaha` | Second approval, room management. |
-| Supervisor Sumberdaya | `spv-sumberdaya` | `/spv-sumberdaya` | First approval, room management. |
+| Wakil Dekan 2 | `wadek2` | `/peminjam` | Final approval, room management. |
+| Manajer Tata Usaha | `manajer-tata-usaha` | `/peminjam` | Second approval, room management. |
+| Supervisor Sumberdaya | `spv-sumberdaya` | `/peminjam` | First approval, room management. |
 | Mahasiswa | `peminjam` | `/peminjam` | Create and manage own reservations. |
 | Dosen | `dosen` | `/peminjam` | Create and manage own reservations. |
 
-Route groups use `role:<slug,...>` (`EnsureHasRole`), which accepts exactly the listed roles. Approvers and admins can also use the `/peminjam` pages.
+Login redirects follow `App\Support\RoleHome`. Approvers land on `/peminjam` and open their queue at `/{role}`. Route groups use `role:<slug,...>` (`EnsureHasRole`), which accepts exactly the listed roles. Approvers and admins can also use the `/peminjam` pages.
 
 ### Local and dev login
 
@@ -263,9 +263,8 @@ Each mode accepts one or more time slots. Slots within the same request may not 
 
 ### Time windows
 
-- Sunday: closed.
 - Monday–Friday: 09:00 until the room's `weekday_max_end_time` (default 16:30).
-- Saturday: 09:00–17:00, for every active room.
+- Saturday and Sunday: 09:00–17:00, for every active room.
 - Weekday bookings require `is_bookable_weekday = true` on the room.
 - Inactive or maintenance rooms cannot be booked.
 
@@ -389,7 +388,10 @@ Each approver role has the same routes under its own prefix.
 | `GET`, `POST` | `/admin/peminjaman/baru`, `/admin/peminjaman` | `admin` | Manual booking. |
 | `POST` | `/admin/peminjaman/{id}/complete` | `admin` | Mark an approved booking as completed. |
 | `GET`, `POST`, `PUT`, `DELETE` | `/admin/users`, `/admin/units` | `admin` | User and unit administration. |
-| `GET`, `PUT`, `POST`, `DELETE` | `/admin/workflows`, `/admin/workflows/{id}/steps` | `admin` | Workflow and step administration. |
+| `GET` | `/admin/workflows` | `admin` | Workflow list. |
+| `PUT` | `/admin/workflows/{id}` | `admin` | Update a workflow (only `UMUM`). |
+| `POST` | `/admin/workflows/{id}/steps` | `admin` | Add a step. |
+| `PUT`, `DELETE` | `/admin/workflows/{id}/steps/{stepId}` | `admin` | Update or delete a step. |
 | `GET`, `POST`, `PUT`, `DELETE` | `/admin/rooms`, `/admin/rooms/{id}/images` | room managers | Rooms and room photos. |
 
 Room managers are `admin`, `wadek2`, `manajer-tata-usaha`, and `spv-sumberdaya`.
@@ -500,7 +502,7 @@ Known gaps that the one-to-one port from the SPA did not fix:
 - **Sanctum**: `laravel/sanctum`, `config/sanctum.php`, and the `personal_access_tokens` table are still installed although nothing authenticates with tokens. Add a negative test that a bearer token is rejected before removing them.
 - **Dev login**: the `dev-login` limiter runs before `EnsureDevLoginEnabled`, so in production the 31st request per minute gets 429 instead of 404. The `app.devLogin` prop does not check loopback, so the button can appear for a non-loopback visitor and then fail.
 - **CSRF exemption for `api/dev/*`** (`bootstrap/app.php`) allows login CSRF in local development. Send the XSRF header from `layouts/TopBar.tsx` and `e2e/helpers/auth.ts`, then remove the exemption.
-- **CORS** (`config/cors.php`) still allows credentials for `api/*`, `login`, and `logout` from `FRONTEND_URL`. The app is same-origin, so this can be narrowed.
+- **CORS** (`config/cors.php`) still allows credentials for `api/*`, `sanctum/csrf-cookie`, `login`, `logout`, and `register` from `FRONTEND_URL`. The app is same-origin, so this can be narrowed.
 - **Availability batch** (`/rooms/check-availability-batch`) has no upper bound on the number of `slots`.
 - **ESLint** does not ignore `playwright-report/`, `test-results/`, and `blob-report/`.
 - **PHP-FPM**: staging and production still run PHP's built-in server.
