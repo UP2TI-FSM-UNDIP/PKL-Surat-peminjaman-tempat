@@ -52,6 +52,19 @@ class WizardJsonRoutesTest extends TestCase
         $this->postJson('/rooms/check-availability-batch', ['slots' => []])->assertUnauthorized();
     }
 
+    public function test_dibatasi_limiter_api(): void
+    {
+        $this->actingAs($this->userWithRole('peminjam'));
+
+        // Limiter api: 60 request per menit per user, dibagi kedua route.
+        for ($i = 0; $i < 60; $i++) {
+            $this->getJson('/booking-rules')->assertOk();
+        }
+
+        $this->getJson('/booking-rules')->assertTooManyRequests();
+        $this->postJson('/rooms/check-availability-batch', ['slots' => []])->assertTooManyRequests();
+    }
+
     public function test_role_pending_ditolak(): void
     {
         $this->actingAs($this->userWithRole('peminjam')->forceFill(['role_id' => null]))
