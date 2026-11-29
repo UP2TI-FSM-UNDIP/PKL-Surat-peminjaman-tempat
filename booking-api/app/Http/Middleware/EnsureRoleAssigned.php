@@ -8,17 +8,17 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Akun dengan role "Menunggu Penetapan" belum boleh memakai fitur apa pun.
- * Pengecualian (route yang tidak memakai middleware ini): data diri (GET /user),
- * melengkapi profil (PATCH /user/profile), daftar unit untuk form profil, dan logout.
+ * Route yang tetap terbuka untuk akun ini tidak memakai middleware ini:
+ * halaman menunggu role, melengkapi profil (PATCH /profile), dan logout.
  */
 class EnsureRoleAssigned
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Daftar unit dibutuhkan form Lengkapi Profil
-        $isUnitList = $request->isMethod('GET') && $request->is('api/units');
-
-        if (! $isUnitList && $request->user()?->isPendingRole()) {
+        if ($request->user()?->isPendingRole()) {
+            // Request expectsJson() (mis. JSON internal /booking-rules dan
+            // /rooms/check-availability-batch) menerima JSON 403, bukan
+            // halaman error Inertia.
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'success' => false,

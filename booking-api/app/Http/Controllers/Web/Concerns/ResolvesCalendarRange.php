@@ -27,7 +27,7 @@ trait ResolvesCalendarRange
 
         $valid = $validator->validated();
 
-        // Batas yang sama dengan API kalender lama (CalendarRangeRequest):
+        // Batas yang sama dengan API kalender lama (GET /api/calendar, sudah dihapus):
         // selisih maksimal 365 hari, agar satu request tidak memuat event
         // bertahun-tahun.
         $from = CarbonImmutable::parse($valid['from'], 'Asia/Jakarta');

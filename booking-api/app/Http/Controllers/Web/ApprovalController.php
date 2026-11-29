@@ -83,7 +83,7 @@ class ApprovalController extends Controller
     }
 
     /**
-     * Aturan sama dengan DocumentController API: hanya pemegang saat ini,
+     * Aturan disalin dari API dokumen lama: hanya pemegang saat ini,
      * hanya dokumen IN_PROGRESS; kegagalan workflow dilaporkan ke pengguna.
      */
     private function process(Request $request, string $documentId, string $action, \Closure $run): RedirectResponse

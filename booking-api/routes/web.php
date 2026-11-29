@@ -27,8 +27,7 @@ Route::get('/menunggu-role', function (\Illuminate\Http\Request $request) {
     return \Inertia\Inertia::render('menunggu-role');
 })->middleware('auth')->name('menunggu-role');
 
-// Login lokal berbasis session untuk halaman web (Inertia). Endpoint token
-// lama tetap ada di /api/login (routes/auth.php) untuk SPA lama.
+// Login lokal berbasis session (mode diatur auth.local_login).
 Route::middleware('guest')->group(function () {
     Route::post('/login', [App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'storeWeb'])
         ->middleware('throttle:5,1')

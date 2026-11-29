@@ -6,7 +6,6 @@ use App\Models\Document;
 use App\Models\DocumentLog;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class DocumentService
@@ -252,27 +251,6 @@ class DocumentService
             ->exists();
 
         return $isAdmin || $isCreator || $isCurrentHolder || $hasProcessed;
-    }
-
-    public function serveFile(Document $document, string $type): array
-    {
-        if ($type !== 'proposal' || !$document->file_proposal) {
-            throw new \Exception('File tidak ditemukan', 404);
-        }
-
-        $disk = Storage::disk('private');
-        if (!$disk->exists($document->file_proposal)) {
-            throw new \Exception('File proposal tidak ditemukan', 404);
-        }
-
-        $content = $disk->get($document->file_proposal);
-
-        return [
-            'content' => $content,
-            'mimeType' => 'application/pdf',
-            'fileName' => basename($document->file_proposal),
-            'etag' => md5($content),
-        ];
     }
 
     /** Filter status boleh berisi beberapa nilai dipisah koma, mis. "DRAFT,REVISION". */

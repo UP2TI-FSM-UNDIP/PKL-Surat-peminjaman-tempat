@@ -153,33 +153,6 @@ class BookingPolicyService
         });
     }
 
-    public function preview(array $data, ?string $date = null): array
-    {
-        try {
-            $data = $this->validatePayload($data);
-        } catch (ValidationException $e) {
-            return ['valid' => false, 'warnings' => $e->errors(), 'preview' => []];
-        }
-
-        $tiers = collect($data['tiers'])->sortByDesc('min_days_before')->values();
-        $h = $date ? CarbonImmutable::parse($date, 'Asia/Jakarta') : CarbonImmutable::today('Asia/Jakarta')->addDays(30);
-
-        $preview = [];
-        for ($hMinus = 30; $hMinus >= 1; $hMinus--) {
-            $application = $h->subDays($hMinus);
-            $tier = $tiers->first(fn ($tier) => $hMinus >= $tier['min_days_before']);
-            $preview[] = [
-                'h_minus' => $hMinus,
-                'application_date' => $application->toDateString(),
-                'matched_min_days' => $tier['min_days_before'] ?? null,
-                'deadline_offset' => $tier['deadline_offset'] ?? null,
-                'deadline' => $tier ? $h->subDays($tier['deadline_offset'])->toDateString() : null,
-            ];
-        }
-
-        return ['valid' => true, 'warnings' => [], 'preview' => $preview];
-    }
-
     public function recalculate(bool $dryRun, ?int $policyId, User $actor): array
     {
         $policy = $policyId ? BookingPolicy::with('tiers')->findOrFail($policyId) : $this->active();

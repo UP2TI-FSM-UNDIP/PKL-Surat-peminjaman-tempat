@@ -41,7 +41,8 @@ class ReservationMultiSlotTest extends TestCase
 
     public function test_end_time_before_start_time_is_rejected(): void
     {
-        // Dulu diuji di endpoint cek per ruang (CheckAvailabilityRequest after:start_time),
+        // Dulu diuji di endpoint cek per ruang (POST /api/rooms/{id}/check-availability,
+        // aturan after:start_time; sudah dihapus),
         // yang tidak dipakai UI. Cek batch yang dipakai wizard tidak pernah memvalidasi
         // urutan jam; aturannya ditegakkan saat simpan (BookingRuleService).
         $this->actingAs($this->borrower());

@@ -111,7 +111,7 @@ return [
     */
 
     /*
-    | Login email/password lokal (POST /api/login). Login utama lewat SSO FSM.
+    | Login email/password lokal (POST /login). Login utama lewat SSO FSM.
     | off   = ditutup (default)
     | admin = hanya akun Admin (akses darurat)
     | all   = semua akun (hanya untuk pengujian/staging)

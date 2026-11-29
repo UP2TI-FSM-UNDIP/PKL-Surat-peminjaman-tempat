@@ -3,7 +3,6 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -14,16 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
-        then: function () {
-            Route::middleware('api')
-                ->prefix('api')
-                ->group(base_path('routes/auth.php'));
-        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
-            'admin' => \App\Http\Middleware\EnsureIsAdmin::class,
             'role.assigned' => \App\Http\Middleware\EnsureRoleAssigned::class,
             'role' => \App\Http\Middleware\EnsureHasRole::class,
         ]);
@@ -34,8 +27,11 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\HandleInertiaRequests::class,
         ]);
 
-        // Dev login di /api/dev/* memakai session, jadi POST-nya tidak bisa
-        // membawa CSRF token dari SPA lama. Dibatasi hanya ke prefix tersebut.
+        // Dev login di /api/dev/* memasang session, tetapi POST-nya dikirim tanpa
+        // header X-XSRF-TOKEN: tombol "Masuk sebagai Admin" (layouts/TopBar.tsx,
+        // fetch polos) dan helper e2e (e2e/helpers/auth.ts, request Playwright).
+        // Endpoint ini sudah dijaga EnsureDevLoginEnabled (local + loopback).
+        // Pengecualian dibatasi hanya ke prefix tersebut.
         $middleware->validateCsrfTokens(except: ['api/dev/*']);
 
         $middleware->api(prepend: [

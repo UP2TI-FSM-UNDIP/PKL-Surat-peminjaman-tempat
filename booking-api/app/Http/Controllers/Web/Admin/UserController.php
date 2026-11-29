@@ -47,7 +47,7 @@ class UserController extends Controller
                 'total' => $paginator->total(),
             ],
             'filters' => $filters,
-            // Pilihan filter/form (sama dengan GET /api/roles dan /api/units untuk admin).
+            // Pilihan filter/form (pengganti GET /api/roles dan /api/units lama untuk admin).
             'roles' => fn () => Role::query()->get(['id', 'name', 'slug']),
             'units' => fn () => Unit::query()->get(['id', 'name', 'code', 'category']),
         ]);

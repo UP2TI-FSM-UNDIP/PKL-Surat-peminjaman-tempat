@@ -20,46 +20,11 @@ class WorkflowService
             ->get();
     }
 
-    public function showWorkflow(Workflow $workflow, User $user): Workflow
-    {
-        $userUnitCategory = $user->unit?->category;
-
-        if ($userUnitCategory !== 'FAKULTAS' && $user->role?->slug !== 'admin') {
-            abort_if(
-                strcasecmp((string) $workflow->applies_to_category, (string) $userUnitCategory) !== 0,
-                403,
-                'Anda tidak memiliki akses ke workflow ini'
-            );
-        }
-
-        return $workflow->load('steps');
-    }
-
-    public function createWorkflow(array $data): Workflow
-    {
-        $workflow = Workflow::create([
-            'name'                => $data['name'],
-            'description'         => $data['description'],
-            'applies_to_category' => $data['applies_to_category'],
-        ]);
-
-        foreach ($data['steps'] as $stepData) {
-            $workflow->steps()->create($stepData);
-        }
-
-        return $workflow->load('steps');
-    }
-
     public function updateWorkflow(Workflow $workflow, array $data): Workflow
     {
         $workflow->update($data);
 
         return $workflow;
-    }
-
-    public function deleteWorkflow(Workflow $workflow): void
-    {
-        $workflow->delete();
     }
 
     public function addStep(Workflow $workflow, array $data)

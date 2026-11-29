@@ -28,10 +28,7 @@ class DocumentPolicy
         return $document->current_holder_id === $user->id;
     }
 
-    /**
-     * Ubah proposal dan batalkan reservasi: pembuat atau admin
-     * (sama dengan ReservationController::assertCanManage).
-     */
+    /** Ubah proposal dan batalkan reservasi: pembuat atau admin. */
     public function manage(User $user, Document $document): bool
     {
         return $document->creator_id === $user->id || $user->isAdmin();

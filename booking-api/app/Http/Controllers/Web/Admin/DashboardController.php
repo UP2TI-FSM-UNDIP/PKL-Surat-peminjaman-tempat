@@ -19,7 +19,7 @@ class DashboardController extends Controller
     public function __invoke(Request $request, CalendarService $calendar): Response
     {
         return Inertia::render('admin/index', [
-            // Sama dengan GET /api/admin/dashboard/stats.
+            // Pengganti GET /api/admin/dashboard/stats lama.
             'stats' => fn () => [
                 'pending_approvals' => RoomBooking::where('status', 'PENDING')->count(),
                 'active_rooms' => Room::where('status', 'ACTIVE')->count(),

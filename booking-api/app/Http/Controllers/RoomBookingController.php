@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\RoomBooking;
 use App\Services\RoomBookingService;
 use Illuminate\Http\Request;
 
@@ -13,127 +12,6 @@ class RoomBookingController extends Controller
     public function __construct(RoomBookingService $bookingService)
     {
         $this->bookingService = $bookingService;
-    }
-
-    public function index(Request $request)
-    {
-        $bookings = $this->bookingService->listBookings($request->user(), $request->all());
-
-        return response()->json([
-            'success' => true,
-            'data' => $bookings,
-        ]);
-    }
-
-    public function show(Request $request, $id)
-    {
-        $booking = RoomBooking::with([
-            'room',
-            'document.workflow',
-            'bookedBy.unit',
-            'approvedBy',
-        ])->findOrFail($id);
-
-        if ($request->user()->cannot('view', $booking)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Anda tidak memiliki akses untuk melihat booking ini',
-            ], 403);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => $booking,
-        ]);
-    }
-
-    public function complete(Request $request, $id)
-    {
-        $booking = RoomBooking::findOrFail($id);
-
-        abort_if(
-            !$request->user() || !in_array($request->user()->role?->slug, ['admin', 'wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'], true),
-            403
-        );
-
-        // Status check
-        if ($booking->status !== 'APPROVED') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Hanya booking dengan status APPROVED yang bisa diselesaikan',
-            ], 400);
-        }
-
-        $this->bookingService->completeBooking($booking);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Booking berhasil diselesaikan',
-            'data' => $booking->fresh()->load(['room', 'document', 'bookedBy']),
-        ]);
-    }
-
-    public function statistics(Request $request)
-    {
-        $stats = $this->bookingService->getStatistics($request->user());
-
-        return response()->json([
-            'success' => true,
-            'data' => $stats,
-        ]);
-    }
-
-    public function weeklyReport(Request $request)
-    {
-        $report = $this->bookingService->weeklyReport($request->all());
-
-        return response()->json([
-            'success' => true,
-            'data' => $report,
-        ]);
-    }
-
-    public function receipt(Request $request, $id)
-    {
-        $booking = RoomBooking::findOrFail($id);
-        $user = $request->user();
-
-        if ($user->cannot('view', $booking)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Anda tidak memiliki akses untuk melihat bukti peminjaman ini',
-            ], 403);
-        }
-
-        $receiptData = $this->bookingService->getReceiptData($booking);
-
-        return response()->json([
-            'success' => true,
-            'data' => $receiptData,
-        ]);
-    }
-
-    public function qrcode(Request $request, $id)
-    {
-        $booking = RoomBooking::findOrFail($id);
-
-        if ($request->user()->cannot('view', $booking)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Anda tidak memiliki akses ke bukti peminjaman ini',
-            ], 403);
-        }
-
-        if (!in_array($booking->status, ['APPROVED', 'COMPLETED'])) {
-            return response()->json([
-                'success' => false,
-                'message' => 'QR code bukti peminjaman hanya tersedia untuk peminjaman yang sudah disetujui',
-            ], 400);
-        }
-
-        $qr = $this->bookingService->qrCode($booking);
-
-        return response($qr['content'], 200, $qr['headers']);
     }
 
     /**

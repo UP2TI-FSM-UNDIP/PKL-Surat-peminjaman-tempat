@@ -102,16 +102,16 @@ class DevAuthTest extends TestCase
 
     public function test_login_tanpa_user_id_memakai_admin_default(): void
     {
-        $response = $this->postJson('/api/dev/login')->assertOk();
-
-        $this->withHeader('Authorization', 'Bearer '.$response->json('token'))
-            ->getJson('/api/user')
+        $response = $this->postJson('/api/dev/login')
             ->assertOk()
-            ->assertJsonPath('role.slug', 'admin');
+            ->assertJsonPath('user.role.slug', 'admin');
 
-        // Guard default sudah berpindah ke sanctum karena request di atas.
-        // Pin ke 'web' dan buang cache guard agar yang diuji benar-benar
-        // session hasil dev login, bukan user in-memory.
+        // Dev login hanya memasang session web; token API sudah tidak ada.
+        $response->assertJsonMissingPath('token');
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+
+        // Buang cache guard agar yang diuji benar-benar session hasil dev
+        // login, bukan user in-memory.
         $this->app['auth']->forgetGuards();
         $this->assertAuthenticatedAs(User::where('email', 'admin@fsm.undip.ac.id')->firstOrFail(), 'web');
     }
@@ -120,14 +120,9 @@ class DevAuthTest extends TestCase
     {
         $wadek = User::where('email', 'wadek2@fsm.undip.ac.id')->firstOrFail();
 
-        $response = $this->postJson('/api/dev/login', ['user_id' => $wadek->id])
+        $this->postJson('/api/dev/login', ['user_id' => $wadek->id])
             ->assertOk()
             ->assertJsonPath('user.role.slug', 'wadek2');
-
-        $this->withHeader('Authorization', 'Bearer '.$response->json('token'))
-            ->getJson('/api/user')
-            ->assertOk()
-            ->assertJsonPath('role.slug', 'wadek2');
 
         $this->app['auth']->forgetGuards();
         $this->assertAuthenticatedAs($wadek, 'web');
@@ -145,34 +140,6 @@ class DevAuthTest extends TestCase
         User::whereHas('role', fn ($query) => $query->where('slug', 'admin'))->delete();
 
         $this->postJson('/api/dev/login')->assertStatus(409);
-    }
-
-    public function test_login_ulang_tidak_mencabut_token_dev_di_tab_lain(): void
-    {
-        $firstToken = $this->postJson('/api/dev/login')->json('token');
-
-        $this->postJson('/api/dev/login')->assertOk();
-
-        // Login kedua kini juga memasang session web. Bersihkan session dulu
-        // supaya request berikutnya benar-benar diuji lewat bearer token lama,
-        // bukan lolos karena cookie session.
-        $this->app['auth']->guard('web')->logout();
-        $this->flushSession();
-        $this->app['auth']->forgetGuards();
-
-        $this->withHeader('Authorization', 'Bearer '.$firstToken)
-            ->getJson('/api/user')
-            ->assertOk();
-    }
-
-    public function test_token_dev_kedaluwarsa_dibersihkan_saat_login(): void
-    {
-        $admin = User::where('email', 'admin@fsm.undip.ac.id')->firstOrFail();
-        $admin->createToken('dev-login', ['*'], now()->subMinute());
-
-        $this->postJson('/api/dev/login')->assertOk();
-
-        $this->assertSame(1, $admin->tokens()->where('name', 'dev-login')->count());
     }
 
     public function test_user_non_demo_tidak_muncul_bila_role_sudah_punya_akun_demo(): void

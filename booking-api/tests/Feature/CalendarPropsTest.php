@@ -259,7 +259,7 @@ class CalendarPropsTest extends TestCase
         $this->assertBulanBerjalan($this->calendarPage('from=2026-12-31&to=2026-12-01'));
         $this->assertBulanBerjalan($this->calendarPage('from=2026-12-01&to=2026-12-31&room_id=999999'));
 
-        // Aturan API: selisih maksimal 365 hari (CalendarRangeRequest::withValidator).
+        // Aturan API kalender lama: selisih maksimal 365 hari.
         // Tepat di batas diterima apa adanya; lewat satu hari jatuh ke bulan berjalan.
         $this->calendarPage('from=2026-01-01&to=2027-01-01')
             ->assertOk()
