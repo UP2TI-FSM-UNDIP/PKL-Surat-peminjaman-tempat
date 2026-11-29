@@ -37,3 +37,7 @@ Thumbs.db
 
 # Temporary processing files
 /storage/app/temp/
+
+/test-results
+/playwright-report
+/blob-report

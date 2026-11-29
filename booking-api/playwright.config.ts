@@ -2,30 +2,28 @@ import { defineConfig, devices } from '@playwright/test';
 import path from 'node:path';
 
 /**
- * E2E untuk aplikasi Laravel + Inertia (booking-api). Berjalan di root path,
- * memakai build Vite produksi dan session/cache berbasis file. Suite SPA lama
- * tetap di playwright.config.ts sampai fase 4.
+ * E2E aplikasi Laravel + Inertia. Berjalan di root path, memakai build Vite
+ * produksi dan session/cache berbasis file.
  */
-const webDir = process.cwd();
-const apiDir = path.resolve(webDir, '..', 'booking-api');
+const apiDir = process.cwd();
 const e2eDb = path.join(apiDir, 'database', 'e2e-inertia.sqlite');
 const port = 18100;
 
 export default defineConfig({
-  testDir: './e2e-inertia',
+  testDir: './e2e',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: 1,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report-inertia' }]],
-  outputDir: 'test-results-inertia',
+  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+  outputDir: 'test-results',
   use: {
     baseURL: `http://127.0.0.1:${port}/`,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
-  projects: [{ name: 'inertia', use: { ...devices['Desktop Chrome'] } }],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command:
       `npm run build && touch database/e2e-inertia.sqlite && php artisan config:clear && php artisan cache:clear && php artisan migrate:fresh --seed --force && php artisan db:seed --class=E2eRoomSeeder --force && php artisan db:seed --class=E2eUserSeeder --force && php artisan serve --host=127.0.0.1 --port=${port}`,
