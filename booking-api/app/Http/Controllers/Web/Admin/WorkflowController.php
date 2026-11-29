@@ -32,7 +32,7 @@ class WorkflowController extends Controller
     {
         $workflow = Workflow::findOrFail($id);
 
-        // Sama dengan API: hanya workflow UMUM yang boleh diubah.
+        // Hanya workflow UMUM yang boleh diubah.
         if ($workflow->applies_to_category !== 'UMUM') {
             return back()->with('error', 'Hanya workflow UMUM yang dapat diubah.');
         }

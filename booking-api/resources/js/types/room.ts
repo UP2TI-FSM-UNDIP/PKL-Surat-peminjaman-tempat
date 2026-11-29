@@ -1,4 +1,4 @@
-// Tipe ruang (dipindah dari booking-web/src/services/room.service.ts).
+// Tipe ruang yang dikirim controller web sebagai props.
 
 export type RoomType = 'KELAS' | 'SIDANG' | 'PENDOPO' | 'STUDIO' | 'LAB' | 'AULA' | 'LAINNYA';
 

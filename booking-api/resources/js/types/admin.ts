@@ -1,4 +1,4 @@
-// Tipe halaman admin (dipindah dari booking-web/src/services/{user,unit,role,workflow,room}.service.ts).
+// Tipe props halaman admin: user, unit, role, workflow, dan ruang.
 
 export const UNIT_CATEGORIES = [
   { value: 'FAKULTAS', label: 'Fakultas' },

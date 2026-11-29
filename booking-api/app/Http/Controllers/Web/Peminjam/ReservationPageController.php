@@ -109,7 +109,7 @@ class ReservationPageController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            // Sama dengan API: kegagalan workflow (mis. approver tidak ada) dilaporkan ke pengguna.
+            // Kegagalan workflow (mis. approver tidak ada) dilaporkan ke pengguna lewat flash error.
             Log::error('Failed to submit document', ['document_id' => $document->id, 'error' => $e->getMessage()]);
 
             return back()->with('error', $e->getMessage());

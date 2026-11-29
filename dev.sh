@@ -14,7 +14,6 @@ set -Eeuo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 API_DIR="$ROOT_DIR/booking-api"
-WEB_DIR="$ROOT_DIR/booking-api"
 
 API_HOST="${API_HOST:-127.0.0.1}"
 API_PORT="${API_PORT:-8000}"
@@ -22,7 +21,7 @@ WEB_PORT="${WEB_PORT:-5173}"
 
 API_LOG="$API_DIR/storage/logs/laravel.log"
 ROUTER="$API_DIR/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"
-VITE_BIN="$WEB_DIR/node_modules/.bin/vite"
+VITE_BIN="$API_DIR/node_modules/.bin/vite"
 
 API_PID=""
 WEB_PID=""
@@ -89,7 +88,7 @@ for port in "$API_PORT" "$WEB_PORT"; do
   fi
 done
 
-[[ -d "$WEB_DIR/node_modules" ]] || die "Dependensi web belum terpasang. Jalankan: (cd booking-api && npm install)"
+[[ -d "$API_DIR/node_modules" ]] || die "Dependensi Node belum terpasang. Jalankan: (cd booking-api && npm install)"
 [[ -x "$VITE_BIN" ]] || die "Vite tidak ditemukan di $VITE_BIN. Jalankan: (cd booking-api && npm install)"
 
 [[ -f "$API_DIR/.env" ]] || warn "booking-api/.env belum ada. Salin dari .env.example lalu isi kredensial."
@@ -144,7 +143,7 @@ fi
 
 log "Menyalakan Vite di http://localhost:$WEB_PORT ..."
 (
-  cd "$WEB_DIR"
+  cd "$API_DIR"
   exec "$VITE_BIN" --port "$WEB_PORT" --strictPort
 ) > >(sed -u 's/^/[web] /') 2>&1 &
 WEB_PID=$!

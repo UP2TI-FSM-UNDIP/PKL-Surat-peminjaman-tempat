@@ -4,7 +4,7 @@
 
 - Produksi lama: `/home/pinjam/booking-mainrepo`, port 20081/20082.
 - Staging baru: `/home/pinjam/peminjaman-ruang-staging/current`, port 20084. Satu proses
-  Laravel melayani halaman web, API, dan aset hasil build. Frontend Inertia dibangun ke
+  Laravel melayani halaman web, endpoint JSON yang tersisa, dan aset hasil build. Frontend Inertia dibangun ke
   `booking-api/public/build`; Vite hanya dipakai saat pengembangan, bukan di server.
 - Gateway: `apps-fsm.undip.ac.id` (10.169.0.58) → VM 10.137.58.142.
 - Database: PostgreSQL 16; staging memakai `peminjaman_ruang_staging`.
@@ -110,6 +110,7 @@ ke dalam release, bukan ke `shared/storage`.
 7. `php artisan migrate --force`.
 8. `php artisan db:seed --class=ProductionSeeder --force`.
 9. `npm ci && npm run build`      # di booking-api, menghasilkan public/build
+   `npm run budget` opsional di server untuk memeriksa ukuran bundle; gate utamanya di CI.
 10. `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
 11. Arahkan `current` ke release.
 12. Jalankan proses dari satu definisi
@@ -176,7 +177,8 @@ Uji rollback sekali sebelum UAT.
 ## 12. Smoke test
 
 - `GET /up` → 200.
-- `GET /api/user` tanpa token → 401.
+- `GET /api/user` → 404 (API halaman sudah dihapus).
+- Halaman terproteksi tanpa session (mis. `/admin`) → 302 ke landing.
 - Web root dan deep link → 200.
 - SSO redirect memakai host staging.
 - Aset hasil build (`/build/assets/...`, sesuai manifest) → 200 lewat gateway.

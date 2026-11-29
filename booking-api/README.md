@@ -1,6 +1,6 @@
-# Booking API
+# Booking App
 
-Laravel JSON API for **Sistem Peminjaman Ruang FSM UNDIP**. The API owns authentication, room reservation, proposal storage, the three-step approval workflow, room management, booking policy, calendar data, and QR verification. The React client lives in [`../booking-web`](../booking-web/README.md).
+Laravel + Inertia application for **Sistem Peminjaman Ruang FSM UNDIP**. It owns authentication, room reservation, proposal storage, the three-step approval workflow, room management, booking policy, calendar data, and QR verification. The React frontend lives in `resources/js` and is rendered through Inertia; there is no separate client application.
 
 ## Overview
 
@@ -17,9 +17,10 @@ Creating a reservation immediately holds each slot as `PENDING`. The applicant c
 | --- | --- |
 | PHP | 8.3+ (`composer.json` platform is 8.3.6; CI runs 8.3 and 8.4) |
 | Composer | 2.x |
+| Node.js | 22.12+ (CI uses 24), for Vite and the frontend tests |
 | Database | SQLite (local and tests), MySQL (common local setup), PostgreSQL 16 (staging and production) |
 | PHP extensions | `mbstring`, `pdo_sqlite`, `sqlite3`, `bcmath`, `intl`, `zip`, `gd`; `pdo_pgsql` for PostgreSQL |
-| QR images | `gd` works; `imagick` is optional. Without `imagick` the API serves QR codes as SVG. |
+| QR images | `gd` works; `imagick` is optional. Without `imagick` the app serves QR codes as SVG. |
 | Object storage | Optional. S3 or MinIO for private files; a local private disk works for development. |
 
 ## Setup
@@ -27,6 +28,7 @@ Creating a reservation immediately holds each slot as `PENDING`. The applicant c
 ```bash
 cd booking-api
 composer install
+npm install
 cp .env.example .env
 php artisan key:generate
 ```
@@ -35,12 +37,11 @@ Configure the database in `.env`, then run the migrations and seeders:
 
 ```bash
 php artisan migrate:fresh --seed
-php artisan serve
 ```
 
 `migrate:fresh` drops every table. Use `php artisan migrate --seed` on an existing database.
 
-The API is available at `http://127.0.0.1:8000`. `php artisan serve` uses port 8000, and the root `dev.sh` binds the same host and port by default.
+Start Laravel and Vite together from the repository root with `npm run dev` (or `./dev.sh`), then open `http://localhost:8000`. Running only `php artisan serve` works after `npm run build`, because Laravel then serves the built assets from `public/build`.
 
 Seeding behavior:
 
@@ -67,7 +68,8 @@ Values below reflect `config/*.php` and `.env.example`. The example file does no
 | `APP_ENV` | `local` | `local`, `testing`, `staging`, or `production`. |
 | `APP_KEY` | empty | Generate with `php artisan key:generate`. |
 | `APP_DEBUG` | `true` | Must be `false` outside local development. |
-| `APP_URL` | `http://localhost` | Public base URL of the API. |
+| `APP_URL` | `http://localhost` | Public base URL of the app, including the gateway prefix. |
+| `ASSET_URL` | empty | Base URL for built assets; set it to the same prefixed URL behind the gateway. Read by `npm run build`. |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Booking dates and deadlines use this timezone. |
 | `APP_LOCALE` | `id` | UI messages and date formatting. |
 
@@ -84,17 +86,29 @@ Values below reflect `config/*.php` and `.env.example`. The example file does no
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `AUTH_LOCAL_LOGIN` | `off` | `off`, `admin`, or `all`. Controls `POST /api/login`. |
+| `AUTH_LOCAL_LOGIN` | `off` | `off`, `admin`, or `all`. Controls `POST /login`. |
 | `AUTH_DEV_LOGIN` | `false` | Enables `/api/dev/*` for loopback requests in `local`/`development` only. |
+| `AUTH_DEV_LOGIN_RATE` | `30` | Dev login requests per minute per IP. E2E uses 1000. |
 | `AUTH_DEV_LOGIN_ALLOW_REMOTE` | `false` | Allows dev login from non-loopback addresses. Never enable outside an isolated development machine. |
 | `SSO_CLIENT_ID` | empty | Client ID registered with the FSM SSO service. |
 | `SSO_CLIENT_SECRET` | empty | Client secret. |
 | `SSO_API_URL` | `https://apps-fsm.undip.ac.id/sso_api` | Token validation endpoint base. |
 | `SSO_LOGIN_URL` | `https://apps-fsm.undip.ac.id/sso/` | SSO login portal. |
 | `SSO_REDIRECT_URI` | empty | Callback registered with SSO, normally `<APP_URL>/auth/sso`. |
-| `FRONTEND_URL` | `http://localhost:3000` | Comma-separated origins allowed by CORS. |
-| `FRONTEND_APP_URL` | falls back to `FRONTEND_URL` | Frontend base URL used for SSO redirects and QR verification links. May include a path. |
-| `SANCTUM_STATEFUL_DOMAINS` | empty | Only needed for cookie-based Sanctum usage; the SPA uses bearer tokens. |
+| `FRONTEND_URL` | `http://localhost:3000` | Comma-separated origins allowed by CORS (`config/cors.php`). The app itself is same-origin. |
+| `FRONTEND_APP_URL` | falls back to `FRONTEND_URL` | Base URL for QR verification links and password reset links. Normally equal to `APP_URL`. |
+| `SANCTUM_STATEFUL_DOMAINS` | empty | Read by `config/sanctum.php` only; has no effect because no route uses Sanctum. Removed together with the package. |
+
+### Frontend build
+
+`VITE_*` values are compiled into the bundle by `npm run dev` and `npm run build`. Changing them needs a rebuild.
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `VITE_LOCAL_LOGIN` | `false` | Shows the email/password form in the login dialog, together with `AUTH_LOCAL_LOGIN`. |
+| `VITE_SSO_CLIENT_ID` | empty | SSO client ID for the browser redirect. |
+| `VITE_SSO_REDIRECT_URI` | empty | Callback URL sent to the SSO portal. |
+| `VITE_SSO_LOGIN_URL` | `https://apps-fsm.undip.ac.id/sso/` | SSO portal. Missing SSO values make the SSO button show "Konfigurasi SSO belum lengkap". |
 
 ### Storage
 
@@ -113,9 +127,9 @@ Values below reflect `config/*.php` and `.env.example`. The example file does no
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `SESSION_DRIVER` | `database` | `array` is used by tests and E2E. |
+| `SESSION_DRIVER` | `database` | Tests use `array`; E2E uses `file`. |
 | `SESSION_PATH`, `SESSION_DOMAIN`, `SESSION_SECURE_COOKIE`, `SESSION_SAME_SITE`, `SESSION_COOKIE` | framework defaults | Relevant behind the staging gateway. See `DEPLOYMENT.md`. |
-| `CACHE_STORE` | `database` | `array` in tests. |
+| `CACHE_STORE` | `database` | `array` in tests, `file` in E2E. The SSO exchange code lives in the cache. |
 | `QUEUE_CONNECTION` | `database` | The current code dispatches no queued jobs; `sync` also works. |
 | `MAIL_MAILER` | `log` | Password reset and verification mail exist but are not part of the reservation flow. |
 | `LOG_CHANNEL`, `LOG_STACK`, `LOG_LEVEL` | `stack`, `daily`, `warning` | Production should not log SSO payloads; see `DEPLOYMENT.md`. |
@@ -127,9 +141,9 @@ The `private` disk stores proposal PDFs and room images:
 - Proposal PDFs: `documents/proposals/...`
 - Room images: `rooms/...`
 
-Proposal PDFs are never exposed as public URLs; they are streamed through an authorized API route. Room photos are served by room ID and path, without authentication:
+Proposal PDFs are never exposed as public URLs; they are streamed through an authorized route. Room photos are served by room ID and path, without authentication:
 
-- `GET /api/documents/{id}/file/{type}` — currently only `type=proposal`; requires an authorized viewer.
+- `GET /documents/{id}/file/{type}` — currently only `type=proposal`; requires a session and an authorized viewer.
 - `GET /api/rooms/{id}/image?path=...` — room photo; public.
 
 For local development without S3 or MinIO:
@@ -139,25 +153,21 @@ FILESYSTEM_DISK=local
 PRIVATE_FILESYSTEM_DRIVER=local
 ```
 
-Files then live under `storage/app/private`. No `php artisan storage:link` is needed because the API serves the files itself.
+Files then live under `storage/app/private`. No `php artisan storage:link` is needed because Laravel serves the files itself.
 
 For S3 or MinIO, set the driver to `s3` and fill the `AWS_*` variables. The bucket must allow private objects. MinIO usually needs `AWS_ENDPOINT` and `AWS_USE_PATH_STYLE_ENDPOINT=true`.
 
 ## Authentication and Authorization
 
-The primary login is SSO FSM UNDIP. `POST /api/login` is only a local fallback and is disabled by default.
+The primary login is SSO FSM UNDIP. Every login method ends in a Laravel session cookie; the browser never holds a bearer token. `POST /login` (email/password) is a local fallback and is disabled by default.
 
 ### SSO flow
 
-1. The frontend redirects the browser to `SSO_LOGIN_URL` with `client_id` and `redirect_uri`.
-2. SSO calls `GET /auth/sso` with the SSO token in the `Authorization` header.
-3. The API validates the token against `SSO_API_URL/users/me`, creates or updates the local user, and returns `{ "callback_url": "/redirect?token=..." }`.
-4. Depending on the flow, the browser lands on either:
-   - `GET /auth/sso/redirect?token=...` (app-initiated flow), which redirects to `FRONTEND_APP_URL/sso/callback?token=...`, or
-   - `FRONTEND_APP_URL/redirect?token=...` (portal-initiated flow).
-5. The frontend stores the Sanctum token and calls `GET /api/user`.
-
-The API issues a Sanctum personal access token. It does not issue JWTs.
+1. The login dialog redirects the browser to `VITE_SSO_LOGIN_URL` with `client_id` and `redirect_uri`.
+2. The SSO engine calls `GET /auth/sso` with the SSO token in the `Authorization` header.
+3. Laravel validates the token against `SSO_API_URL/users/me`, creates or updates the local user, stores a one-time exchange code in the cache for two minutes, and returns `{ "callback_url": "/redirect?code=..." }`.
+4. The browser lands on `/auth/sso/redirect?code=...` or `/redirect?code=...`. Laravel exchanges the code for a session and redirects to the role's home page.
+5. A missing, expired, or reused code redirects to the landing page with a flash error. An existing session is left untouched.
 
 Role rules on first SSO login:
 
@@ -166,20 +176,20 @@ Role rules on first SSO login:
 - SSO role `dosen` → local `dosen`.
 - Any other SSO role → no local role until an admin assigns one.
 
-Users without a role can still read their profile, update it, and list units for the profile form. Every other API route requires an assigned role.
+Users without a role land on `/menunggu-role` and can complete their profile (`PATCH /profile`). Every other page requires an assigned role (`role.assigned`); JSON routes answer 403 JSON, pages answer 403.
 
 ### Roles
 
-| Role | Slug | Main responsibilities |
-| --- | --- | --- |
-| Admin | `admin` | Full access, manual bookings, policy, users, rooms, dashboard. |
-| Wakil Dekan 2 | `wadek2` | Final approval, room management. |
-| Manajer Tata Usaha | `manajer-tata-usaha` | Second approval, room management. |
-| Supervisor Sumberdaya | `spv-sumberdaya` | First approval, room management. |
-| Mahasiswa | `peminjam` | Create and manage own reservations. |
-| Dosen | `dosen` | Create and manage own reservations. |
+| Role | Slug | Home | Main responsibilities |
+| --- | --- | --- | --- |
+| Admin | `admin` | `/admin` | Full access, manual bookings, policy, users, units, workflows, rooms, dashboard. |
+| Wakil Dekan 2 | `wadek2` | `/wadek2` | Final approval, room management. |
+| Manajer Tata Usaha | `manajer-tata-usaha` | `/manajer-tata-usaha` | Second approval, room management. |
+| Supervisor Sumberdaya | `spv-sumberdaya` | `/spv-sumberdaya` | First approval, room management. |
+| Mahasiswa | `peminjam` | `/peminjam` | Create and manage own reservations. |
+| Dosen | `dosen` | `/peminjam` | Create and manage own reservations. |
 
-`admin` middleware accepts an optional list of extra roles, for example `admin:wadek2,manajer-tata-usaha,spv-sumberdaya`.
+Route groups use `role:<slug,...>` (`EnsureHasRole`), which accepts exactly the listed roles. Approvers and admins can also use the `/peminjam` pages.
 
 ### Local and dev login
 
@@ -191,7 +201,7 @@ AUTH_LOCAL_LOGIN=all
 AUTH_DEV_LOGIN=true
 ```
 
-`POST /api/login` returns a Sanctum token when local login is enabled. `GET /api/dev/session` lists one account per role, and `POST /api/dev/login` accepts an optional `user_id`. Dev tokens last seven days. `APP_ENV=production` always returns 404 for `/api/dev/*`, even when the flag is on.
+`POST /login` starts a session when local login is enabled. The form appears only when both the frontend is built with `VITE_LOCAL_LOGIN=true` and `AUTH_LOCAL_LOGIN` is not `off`. `GET /api/dev/session` lists one account per role, and `POST /api/dev/login` (optional `user_id`) starts a session. The top bar shows **Masuk sebagai Admin** and **Ganti akun** when dev login is active. `APP_ENV=production` always returns 404 for `/api/dev/*`, even when the flag is on.
 
 ### Registration
 
@@ -203,15 +213,22 @@ Public registration is closed. Accounts are created on first SSO login or by an 
 app/
 ├── Console/Commands/        app:assign-role, app:verify-environment, bookings:complete, reservations:expire
 ├── Http/
-│   ├── Controllers/         thin HTTP layer, grouped by domain
-│   ├── Middleware/          admin, role.assigned, dev-login guard
-│   └── Requests/            validation per endpoint
+│   ├── Controllers/Web/     Inertia pages and form actions, grouped by role (Admin, Peminjam, approval)
+│   ├── Controllers/Auth/    SSO, session login, dev login, password reset, email verification
+│   ├── Controllers/         JSON endpoints that remain (booking rules, availability, QR verify, room image)
+│   ├── Middleware/          role, role.assigned, dev-login guard, HandleInertiaRequests
+│   └── Requests/            validation per action
 ├── Models/                  User, Role, Unit, Document, Workflow, Room, RoomBooking, BookingPolicy, ...
 ├── Services/                business logic (see below)
-└── Support/                 shared helpers
+└── Support/                 shared helpers (RoleHome, FrontendOrigins, ...)
+resources/js/
+├── pages/                   one Inertia page per route
+├── layouts/                 RoleLayout, TopBar, sidebar
+├── components/, features/   shared UI and feature components
+└── hooks/, lib/, types/     client helpers and prop types
 ```
 
-Request flow: route → middleware (`auth:sanctum`, `role.assigned`, optional `admin`) → FormRequest validation → controller → service → model.
+Request flow: route → middleware (`auth`, `role.assigned`, `role:<slugs>`) → FormRequest validation → controller → service → model → `Inertia::render` with props, or a redirect with a flash message. `HandleInertiaRequests` shares `auth.user`, flash messages, the role's sidebar navigation, and `app` settings (base path, asset base, dev and local login flags) with every page.
 
 Core services:
 
@@ -221,12 +238,14 @@ Core services:
 | `BookingRuleService` | Date-level rules: closed days, room windows, minimum lead time. |
 | `BookingPolicyService` | Active policy, deadline tiers, preview, audit, recalculation. |
 | `ProposalCompletenessService` | Required proposal fields and PDF presence. |
-| `DocumentService` | Listing, access control, submit/approve/reject/revise, file streaming. |
+| `DocumentService` | Listing, access control, submit/approve/reject/revise. |
 | `WorkflowEngine` | Step progression, approver lookup, final booking confirmation. |
+| `WorkflowService` | Workflow and step administration. |
+| `UserService` | User administration and profile updates. |
 | `ReservationExpiryService` | Expire stale drafts and release slots. |
 | `BookingCompletionService` | Mark past approved bookings as completed. |
-| `RoomService` | Room CRUD, images, availability, schedule. |
-| `RoomBookingService` | Booking lists, statistics, weekly report, receipts, completion. |
+| `RoomService` | Room CRUD and images. |
+| `RoomBookingService` | Booking lists, completion, receipts, QR codes, public verification. |
 | `CalendarService` | Aggregated calendar events. |
 
 ## Domain Model and Business Rules
@@ -252,7 +271,7 @@ Each mode accepts one or more time slots. Slots within the same request may not 
 
 ### Default booking policy
 
-Seeded by `BookingPolicySeeder`; admins can replace it from the UI or API.
+Seeded by `BookingPolicySeeder`; admins can replace it from `/admin/kebijakan-peminjaman`.
 
 | Setting | Default |
 | --- | --- |
@@ -308,141 +327,85 @@ The approver is the first user in the `FAKULTAS` unit holding the step's target 
 
 ### QR verification
 
-Approved and completed bookings can produce a receipt and a QR code. The QR points to `FRONTEND_APP_URL/verifikasi/{bookingId}?token=...`. The token is an HMAC derived by the model; the public API endpoint validates it and returns only non-sensitive booking data.
+Approved and completed bookings can produce a receipt and a QR code. The QR points to `FRONTEND_APP_URL/verifikasi/{bookingId}?token=...`. The token is an HMAC derived by the model; the public `/verifikasi` page (and `GET /api/room-bookings/{id}/verify`) validates it and shows only non-sensitive booking data.
 
 ### Admin manual bookings
 
 An admin can create a reservation with `intent=submit`; the document and all booking rows are immediately marked `APPROVED`. This is intended for bookings made outside the normal request flow.
 
-## API Reference
+## Routes
 
-All routes below are prefixed with `/api` unless noted. "Authenticated" means `auth:sanctum` plus `role.assigned`.
+Pages are Inertia responses; form actions redirect back with a flash message. Every role route requires `auth` and `role.assigned`. `php artisan route:list` is the source of truth.
 
-### Health and public routes
-
-| Method | Path | Access | Notes |
-| --- | --- | --- | --- |
-| `GET` | `/up` | Public | Health check used by `dev.sh` and Playwright. No `/api` prefix. |
-| `GET` | `/rooms/{id}/image` | Public | Streams a room photo; requires `path` query parameter. |
-| `GET` | `/room-bookings/{id}/verify` | Public | QR verification; requires `token`; throttled 30/min. |
-
-### SSO routes (no `/api` prefix)
+### Public and authentication
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| `GET` | `/auth/sso` | SSO callback; validates the SSO token and returns `callback_url`. |
-| `GET` | `/auth/sso/redirect` | Redirects to `FRONTEND_APP_URL/sso/callback?token=...`. |
+| `GET` | `/` | Landing page with the login dialog; signed-in users are redirected to their home. |
+| `GET` | `/up` | Health check used by `dev.sh`, Playwright, and monitoring. |
+| `GET` | `/verifikasi/{bookingId}` | Public QR verification page; requires `token`; throttled 30/min. |
+| `GET` | `/auth/sso` | SSO engine callback; validates the SSO token and returns `callback_url`. |
+| `GET` | `/auth/sso/redirect`, `/redirect` | Exchange the one-time code for a session. |
+| `POST` | `/login` | Email/password login; gated by `AUTH_LOCAL_LOGIN`; throttled 5/min. |
+| `POST` | `/logout` | Ends the session. |
+| `GET` | `/menunggu-role` | Waiting page for users without a role. |
+| `PATCH` | `/profile` | Update `name` and `nim_nip`. |
+| `POST` | `/forgot-password`, `/reset-password` | Password reset (no UI page yet; see follow-ups). |
+| `GET` | `/verify-email/{id}/{hash}` | Signed email verification. |
+| `POST` | `/email/verification-notification` | Resends verification mail. |
 
-### Authentication and profile
+### Applicant (`/peminjam`)
 
-| Method | Path | Access | Notes |
+Roles: `peminjam`, `dosen`, `admin`, `spv-sumberdaya`, `manajer-tata-usaha`, `wadek2`.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| `GET` | `/peminjam` | Dashboard with calendar. |
+| `GET` | `/peminjam/pinjam` | Own reservations. |
+| `GET`, `POST` | `/peminjam/pinjam/baru`, `/peminjam/pinjam` | Reservation wizard and create. |
+| `GET` | `/peminjam/pinjam/{id}`, `/peminjam/pinjam/{id}/ringkasan` | Detail and summary. |
+| `GET`, `PUT` | `/peminjam/pinjam/{id}/proposal` | Proposal form and update (PDF upload). |
+| `POST` | `/peminjam/pinjam/{id}/submit`, `/peminjam/pinjam/{id}/cancel` | Submit for approval or cancel. |
+
+### Approvers (`/spv-sumberdaya`, `/manajer-tata-usaha`, `/wadek2`)
+
+Each approver role has the same routes under its own prefix.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| `GET` | `/{role}` | Approval queue. |
+| `GET` | `/{role}/riwayat` | Processed documents. |
+| `GET` | `/{role}/{documentId}` | Document detail. |
+| `POST` | `/{role}/{documentId}/approve`, `/reject`, `/revise` | Approval actions; reject and revise require a note. |
+
+### Admin (`/admin`)
+
+| Method | Path | Roles | Notes |
 | --- | --- | --- | --- |
-| `POST` | `/login` | Public, gated | Email/password login; disabled unless `AUTH_LOCAL_LOGIN` is `admin` or `all`. |
-| `POST` | `/logout` | Sanctum | Revokes the current token. |
-| `GET` | `/user` | Sanctum | Current user with role and unit. |
-| `PATCH` | `/user/profile` | Sanctum | Update `name` and `nim_nip`. |
-| `GET` | `/dev/session` | Dev only | Lists one account per role, preferring seeded accounts. |
-| `POST` | `/dev/login` | Dev only | Issues a seven-day token; optional `user_id`. |
-| `POST` | `/forgot-password` | Public | Sends a reset link. |
-| `POST` | `/reset-password` | Public | Resets a password. |
-| `GET` | `/verify-email/{id}/{hash}` | Signed | Email verification. |
-| `POST` | `/email/verification-notification` | Authenticated | Resends verification mail. |
-
-### Admin
-
-| Method | Path | Access | Notes |
-| --- | --- | --- | --- |
-| `GET` | `/admin/dashboard/stats` | Admin | Dashboard counters. |
-| `GET` | `/admin/booking-policy` | Admin | Active policy with tiers. |
-| `PUT` | `/admin/booking-policy` | Admin | Replace the active policy. |
-| `POST` | `/admin/booking-policy/preview` | Admin | Preview deadline outcomes without saving. |
-| `GET` | `/admin/booking-policy/audits` | Admin | Policy change history. |
-| `POST` | `/admin/booking-policy/recalculate` | Admin | Recompute deadlines; supports dry run. |
-
-### Workflows
-
-| Method | Path | Access | Notes |
-| --- | --- | --- | --- |
-| `GET` | `/workflows` | Authenticated | List workflows. |
-| `GET` | `/workflows/{id}` | Authenticated | Workflow with steps. |
-| `PUT` | `/workflows/{id}` | Admin | Update workflow metadata. |
-| `POST` | `/workflows/{id}/steps` | Admin | Add a step. |
-| `PUT` | `/workflows/{workflowId}/steps/{stepId}` | Admin | Update a step. |
-| `DELETE` | `/workflows/{workflowId}/steps/{stepId}` | Admin | Delete a step. |
-
-### Documents
-
-| Method | Path | Access | Notes |
-| --- | --- | --- | --- |
-| `GET` | `/documents` | Authenticated | Categorized lists: `my_documents`, `pending_documents`, `processed_documents`. |
-| `GET` | `/documents/{id}` | Authorized viewer | Creator, current holder, past actor, or admin. |
-| `POST` | `/documents/{id}/submit` | Creator | Requires a complete proposal and an unexpired deadline. |
-| `POST` | `/documents/{id}/approve` | Current holder | Advances to the next step or finalizes. |
-| `POST` | `/documents/{id}/reject` | Current holder | Requires a note. |
-| `POST` | `/documents/{id}/revise` | Current holder | Returns the document to the creator. |
-| `GET` | `/documents/{id}/file/{type}` | Authorized viewer | Streams `proposal`. |
-
-### Users, roles, and units
-
-| Method | Path | Access | Notes |
-| --- | --- | --- | --- |
-| `GET` | `/users` | Authenticated | Paginated list; non-admin users see only their own unit. |
-| `GET` | `/users/{id}` | Authenticated | Detail. |
-| `POST` | `/users` | Admin | Create a user. |
-| `PUT` | `/users/{id}` | Admin | Update a user. |
-| `DELETE` | `/users/{id}` | Admin | Delete a user. |
-| `GET` | `/roles` | Authenticated | Read-only list. |
-| `GET` | `/roles/{id}` | Authenticated | Read-only detail. |
-| `GET` | `/units` | Authenticated; also for users without a role | Unit list; non-admins see their own unit and its children. |
-| `GET` | `/units/{id}` | Authenticated | Unit detail. |
-| `POST` | `/units` | Admin | Create a unit. |
-| `PUT` | `/units/{id}` | Admin | Update a unit. |
-| `DELETE` | `/units/{id}` | Admin | Delete a unit. |
-
-### Reservations and rules
-
-| Method | Path | Access | Notes |
-| --- | --- | --- | --- |
-| `GET` | `/booking-rules?date=YYYY-MM-DD` | Authenticated | Open rooms, time limits, and applicable policy for a date. |
-| `POST` | `/reservations` | `peminjam`, `dosen`, `admin` | Create a reservation. |
-| `PUT` | `/reservations/{document}/proposal` | Creator or admin | Update proposal fields and upload the PDF. |
-| `POST` | `/reservations/{document}/cancel` | Creator or admin | Cancel and release slots. |
-| `GET` | `/reservations/{document}/summary` | Authorized viewer | Slots, completeness, deadline, timeline. |
-| `POST` | `/rooms/check-availability-batch` | Authenticated | Batch availability check for a list of slots. |
-
-### Rooms
-
-| Method | Path | Access | Notes |
-| --- | --- | --- | --- |
-| `GET` | `/rooms` | Authenticated | List with filters. |
-| `GET` | `/rooms/{id}` | Authenticated | Detail. |
-| `POST` | `/rooms` | Room managers | Create. |
-| `PUT` | `/rooms/{id}` | Room managers | Update. |
-| `DELETE` | `/rooms/{id}` | Room managers | Soft delete. |
-| `POST` | `/rooms/{id}/upload-image` | Room managers | Upload one image. |
-| `DELETE` | `/rooms/{id}/images` | Room managers | Delete an image. |
-| `POST` | `/rooms/{id}/check-availability` | Authenticated | Check one room for a time range. |
-| `GET` | `/rooms/{id}/schedule?start_date=...&end_date=...` | Authenticated | Room schedule. |
+| `GET` | `/admin` | `admin` | Dashboard with calendar and counters. |
+| `GET`, `PUT` | `/admin/kebijakan-peminjaman` | `admin` | Booking policy and its audit history. |
+| `POST` | `/admin/kebijakan-peminjaman/recalculate` | `admin` | Recompute deadlines; supports dry run. |
+| `GET` | `/admin/peminjaman` | `admin` | All bookings. |
+| `GET`, `POST` | `/admin/peminjaman/baru`, `/admin/peminjaman` | `admin` | Manual booking. |
+| `POST` | `/admin/peminjaman/{id}/complete` | `admin` | Mark an approved booking as completed. |
+| `GET`, `POST`, `PUT`, `DELETE` | `/admin/users`, `/admin/units` | `admin` | User and unit administration. |
+| `GET`, `PUT`, `POST`, `DELETE` | `/admin/workflows`, `/admin/workflows/{id}/steps` | `admin` | Workflow and step administration. |
+| `GET`, `POST`, `PUT`, `DELETE` | `/admin/rooms`, `/admin/rooms/{id}/images` | room managers | Rooms and room photos. |
 
 Room managers are `admin`, `wadek2`, `manajer-tata-usaha`, and `spv-sumberdaya`.
 
-### Room bookings
+### Files and JSON endpoints
 
 | Method | Path | Access | Notes |
 | --- | --- | --- | --- |
-| `GET` | `/room-bookings` | Authenticated | Filters: `my_bookings`, `my_unit_bookings`, `document_id`, `room_id`, `status`, `date_from`, `date_to`, `per_page`. |
-| `GET` | `/room-bookings/statistics` | Authenticated | Booking counters. |
-| `GET` | `/room-bookings/weekly-report?week_start=YYYY-MM-DD` | Authenticated | Room usage per week. |
-| `GET` | `/room-bookings/{id}` | Authorized viewer | Booking detail. |
-| `POST` | `/room-bookings/{id}/complete` | Room managers | Mark an approved booking as completed. |
-| `GET` | `/room-bookings/{id}/receipt` | Authorized viewer | Receipt data. |
+| `GET` | `/documents/{id}/file/{type}` | Authorized viewer | Streams the proposal PDF. |
 | `GET` | `/room-bookings/{id}/qrcode` | Authorized viewer | PNG or SVG QR code. |
-
-### Calendar
-
-| Method | Path | Access | Notes |
-| --- | --- | --- | --- |
-| `GET` | `/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD&room_id=` | Authenticated | Aggregated events; maximum range 366 days. |
+| `GET` | `/room-bookings/{id}/receipt` | Authorized viewer | Receipt data (JSON). |
+| `GET` | `/booking-rules?date=YYYY-MM-DD` | Session, role | Open rooms and limits for a date; used by the wizard. `throttle:api` (60/min per user). |
+| `POST` | `/rooms/check-availability-batch` | Session, role | Availability for a list of slots; used by the wizard. `throttle:api`. |
+| `GET` | `/api/rooms/{id}/image?path=...` | Public | Room photo. |
+| `GET` | `/api/room-bookings/{id}/verify` | Public | QR verification JSON; requires `token`; throttled 30/min. |
+| `GET`, `POST` | `/api/dev/session`, `/api/dev/login` | Dev only | Dev account list and login. |
 
 ## Artisan Commands and Scheduler
 
@@ -469,7 +432,7 @@ On a server, run `php artisan schedule:run` every minute from cron or a process 
 php artisan test
 ```
 
-Tests use SQLite `:memory:` from `phpunit.xml`, so they do not touch local data. The feature suite covers authentication, SSO, reservations, multi-slot conflicts, proposals, approvals, policy versioning, expiry, room management, and route caching.
+Tests use SQLite `:memory:` from `phpunit.xml`, so they do not touch local data. The feature suite covers authentication, SSO, reservations, multi-slot conflicts, proposals, approvals, policy versioning, expiry, room management, Inertia pages and props, removed legacy routes, and route caching.
 
 Run the same suite against PostgreSQL 16:
 
@@ -481,12 +444,24 @@ php artisan test
 
 CI runs both database configurations, `composer audit --locked --no-dev`, and a `route:cache`/`config:cache` smoke test.
 
+Frontend checks run from this directory:
+
+```bash
+npm test            # Vitest, resources/js/**/*.test.{ts,tsx}
+npm run lint
+npm run build
+npm run budget      # per-page bundle limits in scripts/bundle-budget.json
+npm run test:e2e    # Playwright, Laravel on 127.0.0.1:18100
+```
+
+See [`../TESTING.md`](../TESTING.md) for the bundle budget rules and the E2E environment.
+
 ## Deployment
 
 See [`../DEPLOYMENT.md`](../DEPLOYMENT.md) for the full staging and production procedure. The backend essentials are:
 
 1. Copy `.env.staging.example` (not `.env.example`) and fill the secrets.
-2. Run `composer install --no-dev --optimize-autoloader`.
+2. Run `composer install --no-dev --optimize-autoloader`, then `npm ci && npm run build` once `.env` is in place (the build reads `ASSET_URL` and `VITE_*`).
 3. On staging, run `php artisan app:verify-environment` and stop on any error. The command is hard-coded for staging values.
 4. Run `php artisan migrate --force`.
 5. Run `php artisan db:seed --class=ProductionSeeder --force`.
@@ -495,11 +470,11 @@ See [`../DEPLOYMENT.md`](../DEPLOYMENT.md) for the full staging and production p
 8. Run the scheduler and point the web server at `public/`.
 9. Keep `AUTH_LOCAL_LOGIN=off` and `AUTH_DEV_LOGIN=false`.
 
-`serve.sh` starts PHP's built-in server on `0.0.0.0:20082` by default for simple deployments behind a reverse proxy. Production should use PHP-FPM and a real web server.
+`serve.sh` starts PHP's built-in server on `0.0.0.0:20082` by default for simple deployments behind a reverse proxy. Staging runs `artisan serve` under PM2 (see `DEPLOYMENT.md`). Production should eventually use PHP-FPM and a real web server.
 
 ## Troubleshooting
 
-**403 "Akun Anda menunggu penetapan role oleh admin"** — the user authenticated but has no local role. Assign one with `app:assign-role`, then ask the user to log in again.
+**403 "Akun Anda menunggu penetapan role oleh admin"** — the user authenticated but has no local role. Assign one with `app:assign-role`, then ask the user to reload.
 
 **Submit fails with "Approver ... tidak ditemukan"** — no user in the `FAKULTAS` unit holds the step's target role. Seed the demo accounts or assign the role to a real user.
 
@@ -507,8 +482,25 @@ See [`../DEPLOYMENT.md`](../DEPLOYMENT.md) for the full staging and production p
 
 **SQLite "database does not exist"** — create `database/database.sqlite` with `touch database/database.sqlite`, or set `DB_DATABASE` to an absolute path.
 
-**CORS or 401 in the browser** — check `FRONTEND_URL` contains the exact origin (scheme, host, and port), and that the client sends `Authorization: Bearer <token>`. A 401 clears the stored token client-side.
+**Signed out right after login** — the session cookie does not reach the app. `SESSION_PATH` must match the gateway prefix (`/` locally), `SESSION_COOKIE` must be unique per environment on the same host, and `SESSION_SECURE_COOKIE=true` requires HTTPS.
 
-**SSO redirects to the wrong place** — `FRONTEND_APP_URL` must be the frontend base including any path, and `SSO_REDIRECT_URI` must match the callback registered with SSO.
+**SSO login returns to the landing page with "Kode login SSO tidak valid"** — the two-minute exchange code expired or was reused.
+
+**SSO redirects to the wrong place** — `SSO_REDIRECT_URI` and `VITE_SSO_REDIRECT_URI` must match the callback registered with SSO. Rebuild the frontend after changing `VITE_*` values.
 
 **Reservations never expire** — the scheduler is not running. Start `php artisan schedule:work` locally or configure cron/PM2 on the server.
+
+## Follow-ups after the migration
+
+Known gaps that the one-to-one port from the SPA did not fix:
+
+- **Password reset link** points to `FRONTEND_APP_URL/password-reset/{token}` (`AppServiceProvider`), but no page serves that path.
+- **Email verification** redirects to `FRONTEND_APP_URL/dashboard?verified=1` (`VerifyEmailController`) and `redirect()->intended('/dashboard')` (`EmailVerificationNotificationController`), but `/dashboard` is not a route. The `verified` middleware alias and `EnsureEmailIsVerified` are unused.
+- **Auth routes moved from the `api` group to `web`**: they now use CSRF and no longer share the global 60/min limiter. No UI calls them yet.
+- **Sanctum**: `laravel/sanctum`, `config/sanctum.php`, and the `personal_access_tokens` table are still installed although nothing authenticates with tokens. Add a negative test that a bearer token is rejected before removing them.
+- **Dev login**: the `dev-login` limiter runs before `EnsureDevLoginEnabled`, so in production the 31st request per minute gets 429 instead of 404. The `app.devLogin` prop does not check loopback, so the button can appear for a non-loopback visitor and then fail.
+- **CSRF exemption for `api/dev/*`** (`bootstrap/app.php`) allows login CSRF in local development. Send the XSRF header from `layouts/TopBar.tsx` and `e2e/helpers/auth.ts`, then remove the exemption.
+- **CORS** (`config/cors.php`) still allows credentials for `api/*`, `login`, and `logout` from `FRONTEND_URL`. The app is same-origin, so this can be narrowed.
+- **Availability batch** (`/rooms/check-availability-batch`) has no upper bound on the number of `slots`.
+- **ESLint** does not ignore `playwright-report/`, `test-results/`, and `blob-report/`.
+- **PHP-FPM**: staging and production still run PHP's built-in server.

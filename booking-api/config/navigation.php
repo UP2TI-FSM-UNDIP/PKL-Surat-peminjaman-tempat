@@ -1,6 +1,6 @@
 <?php
 
-// Selaras dengan booking-web/src/layouts/menu-config.ts versi main.
+// Menu sidebar per role, dikirim ke frontend lewat props Inertia.
 // Penyetuju dan admin juga bisa melihat kalender dan meminjam ruang.
 $ownBooking = [
     'label' => 'Peminjaman',

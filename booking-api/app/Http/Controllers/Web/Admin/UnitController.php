@@ -13,8 +13,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Manajemen unit. Tidak ada UnitService; query dan aturan hapus disalin dari
- * UnitController API agar perilakunya sama.
+ * Manajemen unit. Tidak ada UnitService; query dan aturan hapus ada langsung
+ * di controller ini.
  */
 class UnitController extends Controller
 {
