@@ -26,7 +26,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command:
-      `npm run build && touch database/e2e-inertia.sqlite && php artisan config:clear && php artisan cache:clear && php artisan migrate:fresh --seed --force && php artisan db:seed --class=E2eRoomSeeder --force && php artisan db:seed --class=E2eUserSeeder --force && php artisan serve --host=127.0.0.1 --port=${port}`,
+      `npm run build && touch database/e2e-inertia.sqlite && php artisan config:clear && php artisan cache:clear && php artisan migrate:fresh --seed --force && php artisan db:seed --class=E2eRoomSeeder --force && php artisan db:seed --class=E2eUserSeeder --force && php artisan serve --no-reload --host=127.0.0.1 --port=${port}`,
     cwd: apiDir,
     url: `http://127.0.0.1:${port}/up`,
     timeout: 180_000,
@@ -39,6 +39,8 @@ export default defineConfig({
       FRONTEND_URL: `http://127.0.0.1:${port}`,
       FRONTEND_APP_URL: `http://127.0.0.1:${port}`,
       DB_CONNECTION: 'sqlite',
+      // Kosong agar DB_URL di .env developer tidak menimpa koneksi sqlite e2e.
+      DB_URL: '',
       DB_DATABASE: e2eDb,
       AUTH_DEV_LOGIN: 'true',
       AUTH_DEV_LOGIN_RATE: '1000',
