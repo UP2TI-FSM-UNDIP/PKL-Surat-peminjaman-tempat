@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { Fragment, useEffect, useState, useCallback } from 'react';
+import { Fragment, useEffect, useState, useCallback, useSyncExternalStore } from 'react';
 import { AxiosError } from 'axios';
 import { userService, type User } from '@/services/user.service';
 import { roleService, type Role } from '@/services/role.service';
@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { DetailGrid, Field, FormDialog, FormSection } from '@/components/common/FormDialog';
+import { Field, FormDialog, FormSection } from '@/components/common/FormDialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,8 +35,50 @@ import {
 } from '@/components/ui/select';
 import type { UpdateUserData } from '@/services/user.service';
 
-/** Jumlah kolom tabel pengguna; dipakai juga untuk baris kosong dan baris detail yang melebar. */
-const TABLE_COLUMN_COUNT = 5;
+type Breakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+
+/**
+ * Kelas statis per breakpoint (Tailwind hanya mengenali nama kelas utuh):
+ * `column` menampilkan kolom mulai breakpoint itu, `detail` menyembunyikan
+ * salinannya di panel detail begitu kolomnya sudah tampil.
+ */
+const SHOW_FROM: Record<Breakpoint, { column: string; detail: string }> = {
+  sm: { column: 'hidden sm:table-cell', detail: 'sm:hidden' },
+  md: { column: 'hidden md:table-cell', detail: 'md:hidden' },
+  lg: { column: 'hidden lg:table-cell', detail: 'lg:hidden' },
+  xl: { column: 'hidden xl:table-cell', detail: 'xl:hidden' },
+  '2xl': { column: 'hidden 2xl:table-cell', detail: '2xl:hidden' },
+};
+
+/**
+ * Lebar layar minimum tempat tiap kolom opsional mulai tampil.
+ * Nama dan Aksi selalu tampil; kolom yang belum tampil pindah ke detail baris.
+ */
+const COLUMN_BREAKPOINT: Record<'no' | 'email' | 'role' | 'unit' | 'status', Breakpoint> = {
+  role: 'sm',
+  email: 'md',
+  no: 'lg',
+  unit: 'xl',
+  status: '2xl',
+};
+
+/** Lebar minimum (px) tiap breakpoint Tailwind; media query memakai px, tidak terpengaruh root 14px di mobile. */
+const BREAKPOINT_MIN_WIDTH: Record<Breakpoint, number> = { sm: 640, md: 768, lg: 1024, xl: 1280, '2xl': 1536 };
+
+const subscribeResize = (onChange: () => void) => {
+  window.addEventListener('resize', onChange);
+  return () => window.removeEventListener('resize', onChange);
+};
+
+/**
+ * Jumlah kolom yang sedang terlihat (Nama + Aksi + kolom opsional yang sudah tampil).
+ * Dipakai sebagai colSpan baris kosong/detail: dengan `table-fixed`, colSpan yang melebihi
+ * kolom terlihat membuat kolom grid kosong yang ikut membagi lebar tabel.
+ */
+const useVisibleColumnCount = () =>
+  useSyncExternalStore(subscribeResize, () =>
+    2 + Object.values(COLUMN_BREAKPOINT).filter((bp) => window.innerWidth >= BREAKPOINT_MIN_WIDTH[bp]).length,
+  );
 
 const formatTanggal = (value: string) =>
   new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -46,6 +88,7 @@ export const Route = createFileRoute('/admin/users/')({
 });
 
 function RouteComponent() {
+  const visibleColumnCount = useVisibleColumnCount();
   const [users, setUsers] = useState<User[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
@@ -340,10 +383,10 @@ function RouteComponent() {
     <div className='container mx-auto px-2 sm:px-4 py-2 sm:py-4 max-w-7xl'>
       {/* Header */}
       <div className='mb-4 sm:mb-6'>
-        <h1 className='text-xl font-semibold tracking-tight text-foreground sm:text-[28px]'>
+        <h1 className='font-semibold tracking-tight text-foreground text-[1.75rem]'>
           Manajemen Pengguna
         </h1>
-        <p className='mt-0.5 text-[13px] text-muted-foreground'>
+        <p className='mt-0.5 text-[0.8125rem] text-muted-foreground'>
           Kelola pengguna sistem peminjaman ruang
         </p>
       </div>
@@ -371,7 +414,7 @@ function RouteComponent() {
         </div>
         <div className='flex flex-row gap-2'>
           <Select value={selectedRoleId} onValueChange={setSelectedRoleId}>
-            <SelectTrigger className='h-9 sm:h-10 text-xs sm:text-sm'>
+            <SelectTrigger className='h-9 sm:h-10 text-sm'>
               <SelectValue placeholder='Filter Role' />
             </SelectTrigger>
             <SelectContent>
@@ -384,7 +427,7 @@ function RouteComponent() {
             </SelectContent>
           </Select>
           <Select value={selectedUnitId} onValueChange={setSelectedUnitId}>
-            <SelectTrigger className='h-9 sm:h-10 text-xs sm:text-sm'>
+            <SelectTrigger className='h-9 sm:h-10 text-sm'>
               <SelectValue placeholder='Filter Unit' />
             </SelectTrigger>
             <SelectContent>
@@ -411,132 +454,149 @@ function RouteComponent() {
           </div>
         )}
 
-        <div className='overflow-x-auto'>
-          <Table>
-            <TableHeader>
+        <Table className='table-fixed'>
+          <TableHeader>
+            <TableRow>
+              <TableHead className={`${SHOW_FROM[COLUMN_BREAKPOINT.no].column} w-12 text-center`}>No</TableHead>
+              <TableHead>Nama</TableHead>
+              <TableHead className={SHOW_FROM[COLUMN_BREAKPOINT.email].column}>Email</TableHead>
+              <TableHead className={SHOW_FROM[COLUMN_BREAKPOINT.role].column}>Role</TableHead>
+              <TableHead className={SHOW_FROM[COLUMN_BREAKPOINT.unit].column}>Unit</TableHead>
+              <TableHead className={`${SHOW_FROM[COLUMN_BREAKPOINT.status].column} w-24`}>Status</TableHead>
+              <TableHead className='w-32 text-center'>Aksi</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {users.length === 0 ? (
               <TableRow>
-                <TableHead className='w-8 sm:w-12.5 text-center text-xs sm:text-sm'>
-                  No
-                </TableHead>
-                <TableHead className='text-xs sm:text-sm'>Nama</TableHead>
-                <TableHead className='hidden sm:table-cell text-xs sm:text-sm'>
-                  Email
-                </TableHead>
-                <TableHead className='text-xs sm:text-sm'>Role</TableHead>
-                <TableHead className='text-center text-xs sm:text-sm w-20 sm:w-auto'>
-                  Aksi
-                </TableHead>
+                <TableCell
+                  colSpan={visibleColumnCount}
+                  className='text-center text-gray-500 h-32'
+                >
+                  {debouncedSearchQuery ||
+                    selectedRoleId !== 'all' ||
+                    selectedUnitId !== 'all'
+                    ? 'Tidak ada user yang sesuai dengan filter'
+                    : 'Belum ada user'}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {users.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={TABLE_COLUMN_COUNT}
-                    className='text-center text-gray-500 h-32'
-                  >
-                    {debouncedSearchQuery ||
-                      selectedRoleId !== 'all' ||
-                      selectedUnitId !== 'all'
-                      ? 'Tidak ada user yang sesuai dengan filter'
-                      : 'Belum ada user'}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                users.map((user, index) => {
-                  const isExpanded = expandedUserId === user.id;
-                  return (
-                    <Fragment key={user.id}>
-                      <TableRow className={isExpanded ? 'border-b-0 bg-muted/40 hover:bg-muted/40' : undefined}>
-                        <TableCell className='font-medium text-center text-xs sm:text-sm py-2 sm:py-3'>
-                          {(currentPage - 1) * 10 + index + 1}
-                        </TableCell>
-                        <TableCell className='text-xs sm:text-sm font-medium text-gray-900 py-2 sm:py-3'>
-                          <div>{user.name}</div>
-                          <div className='sm:hidden text-[10px] text-gray-500 mt-0.5'>
-                            {user.email}
-                          </div>
-                        </TableCell>
-                        <TableCell className='hidden sm:table-cell text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
+            ) : (
+              users.map((user, index) => {
+                const isExpanded = expandedUserId === user.id;
+                const unitLabel = user.unit ? `${user.unit.name} (${user.unit.code})` : null;
+                const roleBadge = (
+                  <span className='inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700'>
+                    {user.role?.name || '-'}
+                  </span>
+                );
+                const statusBadge = (
+                  <span className='inline-flex rounded-full bg-[#e8f8ee] px-2 py-0.5 text-xs font-medium text-[#1f8a4c]'>
+                    {user.status || 'Aktif'}
+                  </span>
+                );
+                // Isi detail: kolom yang sedang tersembunyi + data yang memang hanya ada di detail.
+                const detailItems: Array<[string, React.ReactNode, string]> = [
+                  ['Role', roleBadge, SHOW_FROM[COLUMN_BREAKPOINT.role].detail],
+                  ['Unit', unitLabel, SHOW_FROM[COLUMN_BREAKPOINT.unit].detail],
+                  ['Status', statusBadge, SHOW_FROM[COLUMN_BREAKPOINT.status].detail],
+                  ['Terdaftar', formatTanggal(user.created_at), ''],
+                  ['Diperbarui', formatTanggal(user.updated_at), ''],
+                ];
+                // Hentikan klik tombol aksi agar tidak ikut men-toggle baris.
+                const stop = (action: () => void) => (e: React.MouseEvent) => {
+                  e.stopPropagation();
+                  action();
+                };
+                return (
+                  <Fragment key={user.id}>
+                    <TableRow
+                      onClick={() => toggleExpanded(user.id)}
+                      className={`cursor-pointer ${isExpanded ? 'border-b-0 bg-muted/40 hover:bg-muted/40' : ''}`}
+                    >
+                      <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.no].column} font-medium text-center text-sm`}>
+                        {(currentPage - 1) * 10 + index + 1}
+                      </TableCell>
+                      <TableCell className='whitespace-normal text-sm font-medium text-gray-900'>
+                        <div className='break-words'>{user.name}</div>
+                        <div className={`${SHOW_FROM[COLUMN_BREAKPOINT.email].detail} break-all text-xs font-normal text-gray-500 mt-0.5`}>
                           {user.email}
-                        </TableCell>
-                        <TableCell className='text-xs sm:text-sm text-gray-500 py-2 sm:py-3'>
-                          <span className='inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium bg-blue-100 text-blue-700'>
-                            {user.role?.name || '-'}
-                          </span>
-                        </TableCell>
-                        <TableCell className='py-2 sm:py-3'>
-                          <div className='flex items-center justify-center gap-1 sm:gap-2'>
-                            <Button
-                              variant='ghost'
-                              size='sm'
-                              onClick={() => toggleExpanded(user.id)}
-                              aria-expanded={isExpanded}
-                              aria-label={isExpanded ? 'Sembunyikan detail' : 'Lihat detail'}
-                              className='h-6 w-6 sm:h-8 sm:w-8 p-0'
-                            >
-                              <ChevronDown className={`h-3 w-3 sm:h-4 sm:w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
-                            </Button>
-                            <Button
-                              variant='ghost'
-                              size='sm'
-                              onClick={() => handleEdit(user)}
-                              className='h-6 w-6 sm:h-8 sm:w-8 p-0'
-                            >
-                              <Pencil className='h-3 w-3 sm:h-4 sm:w-4' />
-                            </Button>
-                            <Button
-                              variant='ghost'
-                              size='sm'
-                              onClick={() => handleDelete(user)}
-                              className='h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50'
-                            >
-                              <Trash2 className='h-3 w-3 sm:h-4 sm:w-4' />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                      <TableRow className={`bg-muted/40 hover:bg-muted/40 ${isExpanded ? '' : 'border-b-0'}`} inert={!isExpanded}>
-                        <TableCell colSpan={TABLE_COLUMN_COUNT} className='whitespace-normal p-0'>
-                          <div
-                            className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
-                              isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                            }`}
+                        </div>
+                      </TableCell>
+                      <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.email].column} whitespace-normal break-all text-sm text-gray-500`}>
+                        {user.email}
+                      </TableCell>
+                      <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.role].column} whitespace-normal`}>
+                        {roleBadge}
+                      </TableCell>
+                      <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.unit].column} whitespace-normal break-words text-sm text-gray-500`}>
+                        {unitLabel || '—'}
+                      </TableCell>
+                      <TableCell className={SHOW_FROM[COLUMN_BREAKPOINT.status].column}>{statusBadge}</TableCell>
+                      <TableCell className='px-2'>
+                        <div className='flex items-center justify-center gap-1'>
+                          <Button
+                            variant='ghost'
+                            size='sm'
+                            onClick={stop(() => toggleExpanded(user.id))}
+                            aria-expanded={isExpanded}
+                            aria-label={isExpanded ? 'Sembunyikan detail' : 'Lihat detail'}
+                            className='h-8 w-8 p-0'
                           >
-                            <div className='overflow-hidden'>
-                              <div className='px-4 py-3 sm:px-6'>
-                                <DetailGrid
-                                  className='grid-cols-1 md:grid-cols-4'
-                                  items={[
-                                    ['Unit', user.unit ? `${user.unit.name} (${user.unit.code})` : null],
-                                    [
-                                      'Status',
-                                      <span className='inline-flex rounded-full bg-[#e8f8ee] px-2 py-0.5 text-xs font-medium text-[#1f8a4c]'>
-                                        {user.status || 'Aktif'}
-                                      </span>,
-                                    ],
-                                    ['Terdaftar', formatTanggal(user.created_at)],
-                                    ['Diperbarui', formatTanggal(user.updated_at)],
-                                  ]}
-                                />
-                              </div>
-                            </div>
+                            <ChevronDown className={`h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                          </Button>
+                          <Button
+                            variant='ghost'
+                            size='sm'
+                            onClick={stop(() => handleEdit(user))}
+                            aria-label='Edit pengguna'
+                            className='h-8 w-8 p-0'
+                          >
+                            <Pencil className='h-4 w-4' />
+                          </Button>
+                          <Button
+                            variant='ghost'
+                            size='sm'
+                            onClick={stop(() => handleDelete(user))}
+                            aria-label='Hapus pengguna'
+                            className='h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50'
+                          >
+                            <Trash2 className='h-4 w-4' />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                    <TableRow className={`bg-muted/40 hover:bg-muted/40 ${isExpanded ? '' : 'border-b-0'}`} inert={!isExpanded}>
+                      <TableCell colSpan={visibleColumnCount} className='whitespace-normal p-0'>
+                        <div
+                          className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                            isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                          }`}
+                        >
+                          <div className='overflow-hidden'>
+                            <dl className='grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-3 px-4 py-3 sm:px-6'>
+                              {detailItems.map(([label, value, hideClass]) => (
+                                <div key={label} className={`min-w-0 ${hideClass}`}>
+                                  <dt className='text-[0.6875rem] font-medium uppercase tracking-wide text-muted-foreground'>{label}</dt>
+                                  <dd className='mt-0.5 break-words text-sm font-medium text-foreground'>{value || '—'}</dd>
+                                </div>
+                              ))}
+                            </dl>
                           </div>
-                        </TableCell>
-                      </TableRow>
-                    </Fragment>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
-        </div>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  </Fragment>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
       </div>
 
       {/* Pagination Controls */}
       <div className='mt-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white px-4 py-3 rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)]'>
         <div className='flex flex-col sm:flex-row items-center gap-3 sm:gap-6'>
-          <div className='text-xs sm:text-sm text-gray-600 font-medium'>
+          <div className='text-sm text-gray-600 font-medium'>
             Menampilkan{' '}
             <span className='font-bold text-blue-600'>
               {users.length > 0 ? (currentPage - 1) * 10 + 1 : 0}
@@ -554,7 +614,7 @@ function RouteComponent() {
             size='sm'
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1 || isFetching}
-            className='h-8 px-2 sm:px-3 text-xs sm:text-sm border-gray-200 hover:bg-gray-50'
+            className='h-8 px-2 sm:px-3 text-sm border-gray-200 hover:bg-gray-50'
           >
             <ChevronLeft className='h-4 w-4 mr-1 sm:mr-2' />
             Prev
@@ -597,7 +657,7 @@ function RouteComponent() {
               setCurrentPage((prev) => Math.min(prev + 1, totalPages))
             }
             disabled={currentPage === totalPages || isFetching}
-            className='h-8 px-2 sm:px-3 text-xs sm:text-sm border-gray-200 hover:bg-gray-50'
+            className='h-8 px-2 sm:px-3 text-sm border-gray-200 hover:bg-gray-50'
           >
             Next
             <ChevronRight className='h-4 w-4 ml-1 sm:ml-2' />
