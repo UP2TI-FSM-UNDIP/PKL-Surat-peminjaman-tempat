@@ -22,7 +22,7 @@ export default function AdminDashboard({ stats, calendar }: Props) {
       icon: Clock,
       textColor: 'text-yellow-600',
       bgLight: 'bg-yellow-50',
-      onClick: () => router.get(appPath('/admin/peminjaman'), { status: 'PENDING', search: '' }),
+      onClick: () => router.get(appPath('/admin/peminjaman'), { status: 'PENDING' }),
     },
     {
       title: 'Total Ruangan Aktif',

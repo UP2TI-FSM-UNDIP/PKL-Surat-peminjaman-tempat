@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
+import { compactQuery } from '@/lib/query';
 import { useDebounce } from './useDebounce';
 
 /**
@@ -16,7 +17,7 @@ export function useUrlFilters<T extends Record<string, string | number>>(initial
       first.current = false;
       return;
     }
-    router.get(window.location.pathname, debounced, {
+    router.get(window.location.pathname, compactQuery(debounced), {
       only,
       preserveState: true,
       preserveScroll: true,
