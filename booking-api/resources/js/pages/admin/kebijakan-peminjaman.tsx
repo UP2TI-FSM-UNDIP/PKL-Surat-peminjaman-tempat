@@ -38,6 +38,7 @@ export default function BookingPolicyPage({ policy, audits, recalc: recalcProp }
   const [calculating, setCalculating] = useState(false);
   const hydratedPolicyId = useRef<number | null>(null);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- recalc juga di-reset lokal saat form berubah, jadi tidak bisa diturunkan dari prop
   useEffect(() => setRecalc(recalcProp), [recalcProp]);
 
   // Simpan membuat versi kebijakan baru (id baru) → form diisi ulang dari prop.

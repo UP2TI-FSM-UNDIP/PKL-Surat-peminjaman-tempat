@@ -101,6 +101,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
 
   useEffect(() => {
     if (!slotsReady) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset hasil cek saat slot belum lengkap; menurunkannya dari state akan menampilkan hasil lama
       setAvailabilityData(null);
       return;
     }

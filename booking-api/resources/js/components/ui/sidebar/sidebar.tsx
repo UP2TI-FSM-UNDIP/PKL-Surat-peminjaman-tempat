@@ -492,6 +492,7 @@ function SidebarMenuSkeleton({
   React.useEffect(() => {
     // Kalkulasi random hanya dijalankan di browser (client-side)
     // Ini mencegah error "Impure function"
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lebar acak hanya dihitung di browser setelah mount, bukan saat render
     setWidth(`${Math.floor(Math.random() * 40) + 50}%`);
   }, []);
 

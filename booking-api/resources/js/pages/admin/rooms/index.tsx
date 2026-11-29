@@ -10,7 +10,8 @@ import { DetailRoomModal } from '@/features/rooms/DetailRoomModal';
 import { DeleteRoomDialog } from '@/features/rooms/DeleteRoomDialog';
 import { RoomEditWarnings } from '@/features/rooms/RoomEditWarnings';
 import { RoomTable } from '@/features/rooms/RoomTable';
-import { RoomFilters, filterRooms, type RoomFilterState } from '@/features/rooms/RoomFilters';
+import { RoomFilters, type RoomFilterState } from '@/features/rooms/RoomFilters';
+import { filterRooms } from '@/features/rooms/filterRooms';
 import { useRoomActions } from '@/features/rooms/useRoomActions';
 import type { Room } from '@/types/room';
 

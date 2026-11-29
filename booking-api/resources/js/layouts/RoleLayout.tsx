@@ -3,10 +3,11 @@ import { usePage } from '@inertiajs/react';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { ProfileCompletionModal } from '@/components/Auth/ProfileCompletionModal';
 import { useFlashToast } from '@/hooks/use-flash-toast';
+import type { AuthUser } from '@/types/auth';
 import { SideBar, type MenuSection } from './SideBar';
 import { TopBar } from './TopBar';
 
-type Props = { auth: any; navigation: MenuSection[] };
+type Props = { auth: { user: AuthUser | null }; navigation: MenuSection[] };
 
 export default function RoleLayout({ children }: PropsWithChildren) {
   useFlashToast();
