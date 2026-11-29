@@ -1,15 +1,19 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
+import { inertiaProps, webSubmit } from './helpers/web';
 
-const API_BASE = 'http://127.0.0.1:18100/api';
+type PolicySnapshot = {
+  name: string;
+  min_booking_days: number;
+  max_dates_per_room: number;
+  max_rooms_per_date: number;
+  max_total_room_hours: number;
+  tiers: Array<{ min_days_before: number; deadline_offset: number; label: string | null }>;
+};
 
-test('admin menyimpan policy, melihat audit, dan menghitung ulang', async ({ page, request }) => {
-  const auth = await loginAs(page, 'admin');
-  const headers = { Authorization: `Bearer ${auth.token}` };
-
-  const originalResponse = await request.get(`${API_BASE}/admin/booking-policy`, { headers });
-  expect(originalResponse.ok()).toBeTruthy();
-  const original = (await originalResponse.json()).data;
+test('admin menyimpan policy, melihat audit, dan menghitung ulang', async ({ page }) => {
+  await loginAs(page, 'admin');
+  const { policy: original } = await inertiaProps<{ policy: PolicySnapshot }>(page.request, 'admin/kebijakan-peminjaman');
 
   try {
     await page.goto('/admin/kebijakan-peminjaman');
@@ -27,31 +31,31 @@ test('admin menyimpan policy, melihat audit, dan menghitung ulang', async ({ pag
       max_dates_per_room: original.max_dates_per_room,
       max_rooms_per_date: original.max_rooms_per_date,
       max_total_room_hours: original.max_total_room_hours,
-      tiers: original.tiers.map((tier: { min_days_before: number; deadline_offset: number; label: string | null }) => ({
+      tiers: original.tiers.map((tier) => ({
         min_days_before: tier.min_days_before,
         deadline_offset: tier.deadline_offset,
         label: tier.label,
       })),
     };
-    const restore = await request.put(`${API_BASE}/admin/booking-policy`, { headers, data: payload });
-    expect(restore.ok()).toBeTruthy();
+    const restore = await webSubmit(page.request, 'PUT', 'admin/kebijakan-peminjaman', { data: payload });
+    expect(restore.status()).toBe(302);
+    // Validasi gagal juga 302 (back()); flash success membuktikan kebijakan benar-benar tersimpan.
+    const { flash } = await inertiaProps<{ flash: { success: string | null } }>(page.request, 'admin/kebijakan-peminjaman');
+    expect(flash.success).toBe('Kebijakan berlaku untuk reservasi baru.');
   }
 });
 
-test('admin menambah, mengubah, lalu menghapus ruang uji', async ({ page, request }) => {
-  const auth = await loginAs(page, 'admin');
-  const headers = { Authorization: `Bearer ${auth.token}` };
+test('admin menambah, mengubah, lalu menghapus ruang uji', async ({ page }) => {
+  await loginAs(page, 'admin');
   const code = `E2E-01-${test.info().retry}`;
 
   const findRoom = async () => {
-    const response = await request.get(`${API_BASE}/rooms?search=${code}&per_page=100`, { headers });
-    expect(response.ok()).toBeTruthy();
-    const rooms = (await response.json()).data.data as Array<{ id: number; code: string }>;
+    const { rooms } = await inertiaProps<{ rooms: Array<{ id: number; code: string }> }>(page.request, 'admin/rooms');
     return rooms.find((item) => item.code === code);
   };
 
   const stale = await findRoom();
-  if (stale) await request.delete(`${API_BASE}/rooms/${stale.id}`, { headers });
+  if (stale) await webSubmit(page.request, 'DELETE', `admin/rooms/${stale.id}`);
 
   try {
     await page.goto('/admin/rooms');
@@ -83,7 +87,7 @@ test('admin menambah, mengubah, lalu menghapus ruang uji', async ({ page, reques
     await expect(page.getByRole('cell', { name: code, exact: true })).toHaveCount(0);
   } finally {
     const created = await findRoom();
-    if (created) await request.delete(`${API_BASE}/rooms/${created.id}`, { headers });
+    if (created) await webSubmit(page.request, 'DELETE', `admin/rooms/${created.id}`);
   }
 });
 

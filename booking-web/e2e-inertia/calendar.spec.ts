@@ -3,13 +3,13 @@ import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
 import { createTwoSlotDraft } from './helpers/reservation';
 
-test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async ({ page, request }) => {
+test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async ({ page }) => {
   const dates = bookingDates(test.info().retry);
   const suffix = test.info().retry ? ` #${test.info().retry}` : '';
   const purpose = `Calendar Test${suffix}`;
-  const auth = await loginAs(page, 'peminjam');
+  await loginAs(page, 'peminjam');
 
-  await createTwoSlotDraft(request, auth.token, {
+  await createTwoSlotDraft(page.request, {
     purpose,
     date: dates.g,
     secondDate: dates.o,

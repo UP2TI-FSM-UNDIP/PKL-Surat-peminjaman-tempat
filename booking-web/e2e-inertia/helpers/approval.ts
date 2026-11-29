@@ -1,7 +1,6 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { loginAs } from './auth';
-
-const API_BASE = 'http://127.0.0.1:18100/api';
+import { inertiaProps } from './web';
 
 export type ApproverRole = 'spv-sumberdaya' | 'manajer-tata-usaha' | 'wadek2';
 
@@ -27,11 +26,8 @@ export async function approveAs(page: Page, role: ApproverRole, purpose: string)
   await expect(page).toHaveURL(new RegExp(`/${role}$`), { timeout: 15_000 });
 }
 
-/** Status dokumen dibaca lewat API lama dengan token dev pemiliknya. */
-export async function documentStatus(request: APIRequestContext, token: string, documentId: number): Promise<string> {
-  const response = await request.get(`${API_BASE}/documents/${documentId}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-  });
-  expect(response.ok()).toBeTruthy();
-  return (await response.json()).data.status;
+/** Status dokumen dari props halaman detail milik peminjam (context `request` milik pemilik). */
+export async function documentStatus(request: APIRequestContext, key: string): Promise<string> {
+  const { document } = await inertiaProps<{ document: { status: string } }>(request, `peminjam/pinjam/${key}`);
+  return document.status;
 }

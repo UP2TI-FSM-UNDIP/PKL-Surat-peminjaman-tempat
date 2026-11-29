@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
 import { createDraftReservation, submitReservation } from './helpers/reservation';
@@ -9,16 +9,17 @@ function label(base: string) {
   return retry ? `${base} #${retry}` : base;
 }
 
-async function submittedReservation(page: Parameters<typeof loginAs>[0], request: Parameters<typeof createDraftReservation>[0], purpose: string, date: string) {
-  const auth = await loginAs(page, 'peminjam');
-  const document = await createDraftReservation(request, auth.token, { purpose, date });
-  await submitReservation(request, auth.token, document.id, purpose);
-  return { token: auth.token, id: document.id };
+/** Setup sebagai peminjam lewat context `request`, sehingga `page` bebas berganti user. */
+async function submittedReservation(request: APIRequestContext, purpose: string, date: string) {
+  await loginAs(request, 'peminjam');
+  const document = await createDraftReservation(request, { purpose, date });
+  await submitReservation(request, document.key, purpose);
+  return document;
 }
 
 test('SPV mengembalikan pengajuan untuk revisi', async ({ page, request }) => {
   const purpose = label('Revisi Test');
-  const doc = await submittedReservation(page, request, purpose, bookingDates(test.info().retry).l);
+  const doc = await submittedReservation(request, purpose, bookingDates(test.info().retry).l);
 
   await switchTo(page, 'spv-sumberdaya');
   await openFromQueue(page, 'spv-sumberdaya', purpose);
@@ -27,12 +28,12 @@ test('SPV mengembalikan pengajuan untuk revisi', async ({ page, request }) => {
   await page.getByRole('button', { name: 'Kirim revisi' }).click();
   await expect(page).toHaveURL(/\/spv-sumberdaya$/);
 
-  expect(await documentStatus(request, doc.token, doc.id)).toBe('REVISION');
+  expect(await documentStatus(request, doc.key)).toBe('REVISION');
 });
 
 test('SPV menolak pengajuan dengan catatan minimal', async ({ page, request }) => {
   const purpose = label('Tolak Test');
-  const doc = await submittedReservation(page, request, purpose, bookingDates(test.info().retry).m);
+  const doc = await submittedReservation(request, purpose, bookingDates(test.info().retry).m);
 
   await switchTo(page, 'spv-sumberdaya');
   await openFromQueue(page, 'spv-sumberdaya', purpose);
@@ -43,12 +44,12 @@ test('SPV menolak pengajuan dengan catatan minimal', async ({ page, request }) =
   await page.getByRole('button', { name: 'Ya, tolak' }).click();
   await expect(page).toHaveURL(/\/spv-sumberdaya$/);
 
-  expect(await documentStatus(request, doc.token, doc.id)).toBe('REJECTED');
+  expect(await documentStatus(request, doc.key)).toBe('REJECTED');
 });
 
 test('approver di luar giliran tidak melihat tombol Tinjau', async ({ page, request }) => {
   const purpose = label('Out Of Turn');
-  await submittedReservation(page, request, purpose, bookingDates(test.info().retry).n);
+  await submittedReservation(request, purpose, bookingDates(test.info().retry).n);
 
   await switchTo(page, 'manajer-tata-usaha');
   await page.goto('/manajer-tata-usaha');
@@ -59,7 +60,7 @@ test('approver di luar giliran tidak melihat tombol Tinjau', async ({ page, requ
 
 test('TU mengembalikan pengajuan untuk revisi setelah SPV menyetujui', async ({ page, request }) => {
   const purpose = label('TU Revisi Test');
-  const doc = await submittedReservation(page, request, purpose, bookingDates(test.info().retry).q);
+  const doc = await submittedReservation(request, purpose, bookingDates(test.info().retry).q);
   await approveAs(page, 'spv-sumberdaya', purpose);
 
   await switchTo(page, 'manajer-tata-usaha');
@@ -69,12 +70,12 @@ test('TU mengembalikan pengajuan untuk revisi setelah SPV menyetujui', async ({ 
   await page.getByRole('button', { name: 'Kirim revisi' }).click();
   await expect(page).toHaveURL(/\/manajer-tata-usaha$/);
 
-  expect(await documentStatus(request, doc.token, doc.id)).toBe('REVISION');
+  expect(await documentStatus(request, doc.key)).toBe('REVISION');
 });
 
 test('TU menolak pengajuan setelah SPV menyetujui', async ({ page, request }) => {
   const purpose = label('TU Tolak Test');
-  const doc = await submittedReservation(page, request, purpose, bookingDates(test.info().retry).r);
+  const doc = await submittedReservation(request, purpose, bookingDates(test.info().retry).r);
   await approveAs(page, 'spv-sumberdaya', purpose);
 
   await switchTo(page, 'manajer-tata-usaha');
@@ -84,7 +85,7 @@ test('TU menolak pengajuan setelah SPV menyetujui', async ({ page, request }) =>
   await page.getByRole('button', { name: 'Ya, tolak' }).click();
   await expect(page).toHaveURL(/\/manajer-tata-usaha$/);
 
-  expect(await documentStatus(request, doc.token, doc.id)).toBe('REJECTED');
+  expect(await documentStatus(request, doc.key)).toBe('REJECTED');
 
   // Riwayat SPV tetap memuat pengajuan dan detailnya masih dapat dibuka.
   await switchTo(page, 'spv-sumberdaya');

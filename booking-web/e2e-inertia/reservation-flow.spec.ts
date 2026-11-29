@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
-const API_BASE = 'http://127.0.0.1:18100/api';
 import { bookingDates } from './helpers/date';
 import { createDraftReservation } from './helpers/reservation';
+import { inertiaProps } from './helpers/web';
 
 test.describe('reservasi multi-slot', () => {
-  test.beforeEach(async ({ page, request }) => {
+  test.beforeEach(async ({ page }) => {
     await loginAs(page, 'peminjam');
   });
 
@@ -41,7 +41,7 @@ test.describe('reservasi multi-slot', () => {
     await expect(page.getByLabel('Buka Sekat')).toBeVisible();
   });
 
-  test('membuat satu tanggal banyak ruang sampai submit', async ({ page, request }) => {
+  test('membuat satu tanggal banyak ruang sampai submit', async ({ page }) => {
     const dates = bookingDates(test.info().retry);
     const suffix = test.info().retry ? ` #${test.info().retry}` : '';
     const purpose = `Multi Ruang${suffix}`;
@@ -86,7 +86,7 @@ test.describe('reservasi multi-slot', () => {
     await expect(page.getByText('Diproses', { exact: true })).toBeVisible();
   });
 
-  test('step 1 read-only dan proposal menolak non-PDF', async ({ page, request }) => {
+  test('step 1 read-only dan proposal menolak non-PDF', async ({ page }) => {
     const dates = bookingDates(test.info().retry);
     await loginAs(page, 'peminjam');
     await page.goto('/peminjam/pinjam/baru');
@@ -117,12 +117,12 @@ test.describe('reservasi multi-slot', () => {
     await expect(page.getByText(/Gagal menyimpan proposal|pdf/i).first()).toBeVisible();
   });
 
-  test('slot yang sudah dipesan ditolak dan tidak membuat booking kedua', async ({ page, request }) => {
+  test('slot yang sudah dipesan ditolak dan tidak membuat booking kedua', async ({ page }) => {
     const dates = bookingDates(test.info().retry);
     const suffix = test.info().retry ? ` #${test.info().retry}` : '';
-    const auth = await loginAs(page, 'peminjam');
+    await loginAs(page, 'peminjam');
 
-    await createDraftReservation(request, auth.token, {
+    await createDraftReservation(page.request, {
       purpose: `Konflik Pertama${suffix}`,
       date: dates.k,
     });
@@ -138,14 +138,12 @@ test.describe('reservasi multi-slot', () => {
     await page.getByLabel('Tanggal').nth(0).fill(dates.k);
     await expect(page.getByText(/bentrok/i).first()).toBeVisible();
 
-    const bookingsResponse = await request.get(
-      `${API_BASE}/room-bookings?date_from=${dates.k}&date_to=${dates.k}`,
-      { headers: { Authorization: `Bearer ${auth.token}` } },
-    );
-    expect(bookingsResponse.ok()).toBeTruthy();
-    const bookings = (await bookingsResponse.json()).data.data as Array<{ booking_date: string; status: string }>;
-    expect(
-      bookings.filter((booking) => booking.booking_date === dates.k && booking.status !== 'CANCELLED'),
-    ).toHaveLength(1);
+    // Purpose disimpan di documents.title (ReservationService.php:61). Prop dipaginasi
+    // 10 per halaman dengan latest(); dokumen tes ini dibuat barusan sehingga ada di halaman 1.
+    // Booking dan dokumen dibuat dalam satu transaksi (ReservationService.php:37), jadi
+    // dokumen berjudul "Konflik Kedua" tidak ada berarti booking kedua juga tidak ada.
+    const { documents } = await inertiaProps<{ documents: Array<{ title: string | null }> }>(page.request, 'peminjam/pinjam');
+    expect(documents.filter((item) => item.title === `Konflik Pertama${suffix}`)).toHaveLength(1);
+    expect(documents.filter((item) => item.title === `Konflik Kedua${suffix}`)).toHaveLength(0);
   });
 });

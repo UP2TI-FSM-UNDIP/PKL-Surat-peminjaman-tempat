@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
 
-test('dosen menyelesaikan reservasi dan proposal dengan NIP 18 digit', async ({ page, request }) => {
+test('dosen menyelesaikan reservasi dan proposal dengan NIP 18 digit', async ({ page }) => {
   const dates = bookingDates(test.info().retry);
 
   await loginAs(page, 'dosen');

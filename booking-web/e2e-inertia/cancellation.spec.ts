@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
 
-test('pembatalan reservasi mengubah status dan membatalkan booking', async ({ page, request }) => {
+test('pembatalan reservasi mengubah status dan membatalkan booking', async ({ page }) => {
   const dates = bookingDates(test.info().retry);
   await loginAs(page, 'peminjam');
   await page.goto('/peminjam/pinjam/baru');
