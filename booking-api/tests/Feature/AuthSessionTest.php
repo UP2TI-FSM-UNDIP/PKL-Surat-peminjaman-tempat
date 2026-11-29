@@ -6,7 +6,7 @@ use App\Models\Role;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class AuthSessionTest extends TestCase
@@ -25,34 +25,34 @@ class AuthSessionTest extends TestCase
         ]);
     }
 
-    public function test_logout_revokes_bearer_token(): void
+    public function test_logout_session_mengakhiri_akses_halaman_admin(): void
     {
-        $user = $this->userWithRole('peminjam');
-        $token = $user->createToken('test')->plainTextToken;
+        config(['auth.local_login' => 'all']);
+        $user = $this->userWithRole('admin');
 
-        $this->withHeader('Authorization', 'Bearer ' . $token)
-            ->postJson('/api/logout')
-            ->assertOk();
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect('/admin');
 
-        $this->assertDatabaseCount('personal_access_tokens', 0);
-
-        // Sanctum memakai RequestGuard yang menyimpan user hasil resolve.
-        // Tanpa ini, request berikutnya masih dianggap terautentikasi.
         $this->app['auth']->forgetGuards();
+        $this->get('/admin')->assertOk();
 
-        $this->withHeader('Authorization', 'Bearer ' . $token)
-            ->getJson('/api/user')
-            ->assertUnauthorized();
+        $this->post('/logout')->assertRedirect('/');
+
+        $this->app['auth']->forgetGuards();
+        $this->assertGuest('web');
+
+        // Setelah logout, tamu yang membuka halaman admin dikembalikan ke landing.
+        $this->get('/admin')->assertRedirect('/');
     }
 
     public function test_authenticated_user_can_read_own_profile(): void
     {
         $user = $this->userWithRole('peminjam');
-        Sanctum::actingAs($user);
 
-        $this->getJson('/api/user')
+        $this->actingAs($user)
+            ->get('/peminjam')
             ->assertOk()
-            ->assertJsonPath('email', $user->email);
+            ->assertInertia(fn (Assert $page) => $page->where('auth.user.email', $user->email));
     }
 
     public function test_session_logout_tidak_menyentuh_token_lain(): void

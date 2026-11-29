@@ -19,5 +19,8 @@ class RegistrationTest extends TestCase
             'role_id' => 1,
             'unit_id' => 1,
         ])->assertNotFound();
+
+        // Jalur web juga tidak punya registrasi: tidak ada route /register.
+        $this->post('/register')->assertNotFound();
     }
 }

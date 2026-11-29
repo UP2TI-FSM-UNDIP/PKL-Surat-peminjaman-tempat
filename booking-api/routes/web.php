@@ -43,6 +43,25 @@ Route::middleware('auth')->group(function () {
         ->name('profile.update');
 });
 
+// Pemulihan password dan verifikasi email, dipindah dari grup api dengan nama
+// dan throttle per route yang sama. Grup web menambah session dan CSRF; throttle
+// global grup api (60/menit) tidak ikut. Respons sukses forgot/reset tetap JSON; verifikasi tetap redirect.
+Route::middleware('guest')->group(function () {
+    Route::post('/forgot-password', [App\Http\Controllers\Auth\PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:3,1')
+        ->name('password.email');
+    Route::post('/reset-password', [App\Http\Controllers\Auth\NewPasswordController::class, 'store'])
+        ->middleware('throttle:3,1')
+        ->name('password.store');
+});
+
+Route::get('/verify-email/{id}/{hash}', App\Http\Controllers\Auth\VerifyEmailController::class)
+    ->middleware(['auth', 'signed', 'throttle:6,1'])
+    ->name('verification.verify');
+Route::post('/email/verification-notification', [App\Http\Controllers\Auth\EmailVerificationNotificationController::class, 'store'])
+    ->middleware(['auth', 'throttle:6,1'])
+    ->name('verification.send');
+
 // Halaman admin. /admin/rooms ada di grup terpisah (di bawah) agar tidak
 // mewarisi role:admin; middleware grup Laravel bersifat menumpuk.
 Route::middleware(['auth', 'role.assigned', 'role:admin'])

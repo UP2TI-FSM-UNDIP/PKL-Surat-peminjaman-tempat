@@ -5,11 +5,12 @@ namespace Tests\Feature;
 use App\Models\Role;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\RoleHome;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\UnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use Laravel\Sanctum\Sanctum;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class AuthSecurityTest extends TestCase
@@ -75,9 +76,12 @@ class AuthSecurityTest extends TestCase
         config(['auth.local_login' => 'off']);
         $this->makeUser('admin@fsm.undip.ac.id', 'admin');
 
-        $this->postJson('/api/login', ['email' => 'admin@fsm.undip.ac.id', 'password' => 'password'])
-            ->assertForbidden()
-            ->assertJsonPath('message', 'Login hanya melalui SSO FSM.');
+        // Halaman error Inertia hanya membawa status (bootstrap/app.php), jadi pesan
+        // 403 tidak diasertasi. Yang diuji: status 403 dan tidak ada sesi terbentuk.
+        $this->post('/login', ['email' => 'admin@fsm.undip.ac.id', 'password' => 'password'])
+            ->assertForbidden();
+
+        $this->assertGuest('web');
     }
 
     public function test_mode_admin_hanya_menerima_akun_admin(): void
@@ -86,27 +90,34 @@ class AuthSecurityTest extends TestCase
         $this->makeUser('admin@fsm.undip.ac.id', 'admin');
         $this->makeUser('mahasiswa@student.undip.ac.id', 'peminjam');
 
-        $this->postJson('/api/login', ['email' => 'mahasiswa@student.undip.ac.id', 'password' => 'password'])
-            ->assertStatus(422)
-            ->assertJsonPath('errors.email.0', trans('auth.failed'));
+        $this->post('/login', ['email' => 'mahasiswa@student.undip.ac.id', 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => trans('auth.failed')]);
 
-        $this->postJson('/api/login', ['email' => 'admin@fsm.undip.ac.id', 'password' => 'password'])
-            ->assertOk()
-            ->assertJsonStructure(['token']);
+        $this->app['auth']->forgetGuards();
+        $this->assertGuest('web');
+
+        $this->post('/login', ['email' => 'admin@fsm.undip.ac.id', 'password' => 'password'])
+            ->assertRedirect(RoleHome::path('admin'));
+
+        $this->app['auth']->forgetGuards();
+        $this->assertAuthenticated('web');
     }
 
     public function test_update_profil_tidak_bisa_mengubah_role_atau_unit(): void
     {
         $user = $this->makeUser('mahasiswa@student.undip.ac.id', 'peminjam');
         $originalUnit = $user->unit_id;
-        Sanctum::actingAs($user);
+        $this->actingAs($user);
 
-        $this->patchJson('/api/user/profile', [
-            'name' => 'Nama Baru',
-            'nim_nip' => '24060199990001',
-            'role_id' => $this->role('admin'),
-            'unit_id' => $this->unit('HMIF'),
-        ])->assertOk();
+        $this->from('/peminjam')
+            ->patch('/profile', [
+                'name' => 'Nama Baru',
+                'nim_nip' => '24060199990001',
+                'role_id' => $this->role('admin'),
+                'unit_id' => $this->unit('HMIF'),
+            ])
+            ->assertRedirect('/peminjam')
+            ->assertSessionHas('success', 'Profil berhasil dilengkapi.');
 
         $user->refresh();
         $this->assertSame('peminjam', $user->role?->slug, 'role_id dari client harus diabaikan');
@@ -141,23 +152,37 @@ class AuthSecurityTest extends TestCase
     public function test_akun_tanpa_role_tidak_punya_akses_fitur(): void
     {
         $user = $this->makeUser('pending@student.undip.ac.id', null);
-        Sanctum::actingAs($user);
+        $this->actingAs($user);
 
-        $this->getJson('/api/user')->assertOk();
-        $this->getJson('/api/units')->assertOk();
-        $this->patchJson('/api/user/profile', [
-            'name' => 'Akun Baru SSO',
-            'nim_nip' => '24060199990003',
-        ])->assertOk();
-        $this->assertNull($user->fresh()->role_id, 'Melengkapi profil tidak mengubah role');
+        // Modal Lengkapi Profil hanya memakai nama dan NIM/NIP (unit ditetapkan admin),
+        // jadi daftar unit tidak perlu dijangkau akun tanpa role.
+        $this->get('/menunggu-role')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('menunggu-role'));
 
-        foreach (['/api/documents', '/api/rooms', '/api/room-bookings', '/api/workflows', '/api/users', '/api/booking-rules'] as $url) {
-            $this->getJson($url)->assertForbidden()->assertJsonPath('message', 'Akun Anda menunggu penetapan role oleh admin.');
+        $this->from('/menunggu-role')
+            ->patch('/profile', [
+                'name' => 'Akun Baru SSO',
+                'nim_nip' => '24060199990003',
+            ])
+            ->assertRedirect('/menunggu-role')
+            ->assertSessionHas('success', 'Profil berhasil dilengkapi.');
+
+        $user->refresh();
+        $this->assertSame('Akun Baru SSO', $user->name, 'Data profil tersimpan');
+        $this->assertNull($user->role_id, 'Melengkapi profil tidak mengubah role');
+
+        foreach (['/peminjam', '/peminjam/pinjam', '/admin/rooms', '/admin/users', '/admin/workflows', '/booking-rules'] as $url) {
+            $this->get($url)->assertForbidden();
         }
 
         $user->forceFill(['role_id' => $this->role('peminjam')])->save();
-        Sanctum::actingAs($user->fresh());
-        $this->getJson('/api/rooms')->assertOk();
+        $this->actingAs($user->fresh())->get('/peminjam')->assertOk();
+    }
+
+    public function test_tamu_diarahkan_ke_landing_dari_halaman_peminjam(): void
+    {
+        $this->get('/peminjam')->assertRedirect('/');
     }
 
     public function test_sso_admin_menaikkan_akun_lama_tapi_tidak_menurunkan(): void
