@@ -53,6 +53,15 @@ class AdminPagesTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('calendar.from', '2026-01-01')
                 ->where('calendar.to', '2026-01-31'));
+
+        // Batas rentang kalender (ResolvesCalendarRange) juga berlaku di dashboard admin:
+        // selisih lebih dari 365 hari jatuh ke bulan berjalan.
+        $today = CarbonImmutable::today('Asia/Jakarta');
+        $this->actingAs($this->userWithRole('admin'))
+            ->get('/admin?from=2026-01-01&to=2027-01-02')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('calendar.from', $today->startOfMonth()->toDateString())
+                ->where('calendar.to', $today->endOfMonth()->toDateString()));
     }
 
     public function test_halaman_admin_hanya_untuk_admin(): void
