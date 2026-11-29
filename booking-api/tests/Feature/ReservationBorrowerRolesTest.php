@@ -10,7 +10,7 @@ use Carbon\Carbon;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ReservationBorrowerRolesTest extends TestCase
@@ -57,8 +57,10 @@ class ReservationBorrowerRolesTest extends TestCase
         $dates = ['spv-sumberdaya' => '2026-12-01', 'manajer-tata-usaha' => '2026-12-02', 'wadek2' => '2026-12-03', 'admin' => '2026-12-04'];
 
         foreach ($dates as $slug => $date) {
-            Sanctum::actingAs($this->userWithRole($slug));
-            $this->postJson('/api/reservations', $this->payload($room, $date))->assertCreated();
+            $this->actingAs($this->userWithRole($slug));
+            $this->post('/peminjam/pinjam', $this->payload($room, $date))
+                ->assertRedirect()
+                ->assertSessionHasNoErrors();
         }
 
         $this->assertDatabaseCount('room_bookings', 4);
@@ -68,17 +70,24 @@ class ReservationBorrowerRolesTest extends TestCase
     {
         $room = Room::create(['name' => 'F107', 'code' => 'F107', 'status' => 'ACTIVE', 'is_bookable_weekday' => true, 'weekday_max_end_time' => '16:30']);
 
-        Sanctum::actingAs($this->userWithRole('peminjam'));
-        $this->postJson('/api/reservations', $this->payload($room, '2026-12-01'))->assertCreated();
+        $this->actingAs($this->userWithRole('peminjam'));
+        $this->post('/peminjam/pinjam', $this->payload($room, '2026-12-01'))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
 
         $admin = $this->userWithRole('admin');
-        Sanctum::actingAs($admin);
-        $this->postJson('/api/reservations', $this->payload($room, '2026-12-02'))->assertCreated();
+        $this->actingAs($admin);
+        $this->post('/peminjam/pinjam', $this->payload($room, '2026-12-02'))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
 
-        $this->getJson('/api/documents')->assertOk()->assertJsonPath('data.my_documents.total', 2);
-        $this->getJson('/api/documents?mine=1')
+        // Daftar pengajuan selalu memakai filter "milik sendiri" (SubmissionController).
+        $this->get('/peminjam/pinjam')
             ->assertOk()
-            ->assertJsonPath('data.my_documents.total', 1)
-            ->assertJsonPath('data.my_documents.data.0.creator_id', $admin->id);
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('peminjam/pinjam/index')
+                ->has('documents', 1)
+                ->where('documents.0.creator_id', $admin->id)
+                ->where('pagination.total', 1));
     }
 }

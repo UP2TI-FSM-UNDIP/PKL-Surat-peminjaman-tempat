@@ -83,6 +83,7 @@ class WebFileRoutesTest extends TestCase
 
         $response->assertOk();
         $this->assertStringStartsWith('image/', $response->headers->get('Content-Type'));
+        $this->assertNotEmpty($response->getContent());
     }
 
     public function test_receipt_memakai_url_web(): void

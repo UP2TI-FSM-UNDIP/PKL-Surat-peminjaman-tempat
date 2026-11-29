@@ -6,7 +6,6 @@ use App\Models\Document;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
 use Tests\Feature\Concerns\CreatesReservationFixtures;
 use Tests\TestCase;
 
@@ -27,12 +26,20 @@ class SelfApprovalSkipTest extends TestCase
         }
     }
 
+    private function key(Document $document): string
+    {
+        return $document->public_id ?: (string) $document->id;
+    }
+
     private function submitAs(string $slug): Document
     {
         $document = $this->makeCompleteDraftReservation();
         $document->update(['creator_id' => $this->approvers[$slug]->id]);
-        Sanctum::actingAs($this->approvers[$slug]);
-        $this->postJson("/api/documents/{$document->id}/submit")->assertOk();
+
+        $this->actingAs($this->approvers[$slug])
+            ->post("/peminjam/pinjam/{$this->key($document)}/submit")
+            ->assertRedirect("/peminjam/pinjam/{$this->key($document)}")
+            ->assertSessionHas('success', 'Peminjaman diajukan.');
 
         return $document->fresh();
     }
@@ -51,8 +58,10 @@ class SelfApprovalSkipTest extends TestCase
         $document = $this->submitAs('manajer-tata-usaha');
         $this->assertSame($this->approvers['spv-sumberdaya']->id, $document->current_holder_id);
 
-        Sanctum::actingAs($this->approvers['spv-sumberdaya']);
-        $this->postJson("/api/documents/{$document->id}/approve", ['note' => 'OK'])->assertOk();
+        $this->actingAs($this->approvers['spv-sumberdaya'])
+            ->post("/spv-sumberdaya/{$this->key($document)}/approve", ['note' => 'OK'])
+            ->assertRedirect('/spv-sumberdaya')
+            ->assertSessionHas('success', 'Keputusan tersimpan.');
 
         $document->refresh();
         $this->assertSame($this->approvers['wadek2']->id, $document->current_holder_id);
@@ -64,8 +73,9 @@ class SelfApprovalSkipTest extends TestCase
         $document = $this->submitAs('wadek2');
 
         foreach (['spv-sumberdaya', 'manajer-tata-usaha'] as $slug) {
-            Sanctum::actingAs($this->approvers[$slug]);
-            $this->postJson("/api/documents/{$document->id}/approve", ['note' => 'OK'])->assertOk();
+            $this->actingAs($this->approvers[$slug])
+                ->post("/{$slug}/{$this->key($document)}/approve", ['note' => 'OK'])
+                ->assertRedirect("/{$slug}");
         }
 
         $document->refresh();

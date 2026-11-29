@@ -22,13 +22,28 @@ trait ResolvesCalendarRange
         ]);
 
         if ($validator->fails()) {
-            $today = CarbonImmutable::today('Asia/Jakarta');
-
-            return [$today->startOfMonth()->toDateString(), $today->endOfMonth()->toDateString(), null];
+            return $this->currentMonthRange();
         }
 
         $valid = $validator->validated();
 
+        // Batas yang sama dengan API kalender lama (CalendarRangeRequest):
+        // selisih maksimal 365 hari, agar satu request tidak memuat event
+        // bertahun-tahun.
+        $from = CarbonImmutable::parse($valid['from'], 'Asia/Jakarta');
+        $to = CarbonImmutable::parse($valid['to'], 'Asia/Jakarta');
+        if ($from->diffInDays($to) > 365) {
+            return $this->currentMonthRange();
+        }
+
         return [$valid['from'], $valid['to'], isset($valid['room_id']) ? (int) $valid['room_id'] : null];
+    }
+
+    /** @return array{0: string, 1: string, 2: null} */
+    private function currentMonthRange(): array
+    {
+        $today = CarbonImmutable::today('Asia/Jakarta');
+
+        return [$today->startOfMonth()->toDateString(), $today->endOfMonth()->toDateString(), null];
     }
 }

@@ -11,7 +11,7 @@ use Carbon\Carbon;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DocumentPublicIdTest extends TestCase
@@ -31,15 +31,15 @@ class DocumentPublicIdTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_document_gets_random_public_id_usable_in_api(): void
+    public function test_document_gets_random_public_id_usable_in_pages(): void
     {
         $role = Role::create(['name' => 'Mahasiswa', 'slug' => 'peminjam']);
         $unit = Unit::create(['name' => 'FSM', 'code' => 'FSM', 'category' => 'FAKULTAS']);
         $user = User::factory()->create(['role_id' => $role->id, 'unit_id' => $unit->id, 'is_profile_completed' => true]);
-        Sanctum::actingAs($user);
+        $this->actingAs($user);
         $room = Room::create(['name' => 'F107', 'code' => 'F107', 'status' => 'ACTIVE', 'is_bookable_weekday' => true, 'weekday_max_end_time' => '16:30']);
 
-        $publicId = $this->postJson('/api/reservations', [
+        $response = $this->post('/peminjam/pinjam', [
             'mode' => 'one_room_many_dates',
             'slots' => [['room_id' => $room->id, 'booking_date' => '2026-12-01', 'start_time' => '09:00', 'end_time' => '12:00']],
             'purpose' => 'Rapat',
@@ -47,13 +47,22 @@ class DocumentPublicIdTest extends TestCase
             'ketua_pelaksana_identitas' => '24060121120001',
             'ketua_pelaksana_hp' => '081234567890',
             'intent' => 'reservation',
-        ])->assertCreated()->json('data.public_id');
+        ]);
 
+        $document = Document::latest('id')->firstOrFail();
+        $publicId = $document->public_id;
+
+        // Public id dari respons create (redirect ke halaman proposal) dipakai untuk membuka dokumen.
+        $response->assertRedirect(route('peminjam.pinjam.proposal', $publicId))->assertSessionHasNoErrors();
         $this->assertMatchesRegularExpression('/^[0-9a-z]{26}$/', $publicId);
-        $document = Document::where('public_id', $publicId)->firstOrFail();
 
-        $this->getJson("/api/documents/{$publicId}")->assertOk()->assertJsonPath('data.id', $document->id);
-        $this->getJson("/api/reservations/{$publicId}/summary")->assertOk();
-        $this->getJson('/api/documents/zzzzzzzzzzzzzzzzzzzzzzzzzz')->assertStatus(404);
+        $this->get("/peminjam/pinjam/{$publicId}")
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('peminjam/pinjam/show')
+                ->where('document.id', $document->id)
+                ->has('summary.slots', 1));
+
+        $this->get('/peminjam/pinjam/zzzzzzzzzzzzzzzzzzzzzzzzzz')->assertNotFound();
     }
 }

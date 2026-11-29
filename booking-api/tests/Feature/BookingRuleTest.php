@@ -11,7 +11,6 @@ use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\UnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class BookingRuleTest extends TestCase
@@ -23,7 +22,7 @@ class BookingRuleTest extends TestCase
         parent::setUp();
         Carbon::setTestNow(Carbon::parse('2026-11-20 10:00:00', 'Asia/Jakarta'));
         $this->seed([RoleSeeder::class, UnitSeeder::class, BookingPolicySeeder::class]);
-        Sanctum::actingAs($this->userWithRole('peminjam'));
+        $this->actingAs($this->userWithRole('peminjam'));
     }
 
     protected function tearDown(): void
@@ -50,7 +49,7 @@ class BookingRuleTest extends TestCase
         Room::create(['name' => 'Aula', 'code' => 'AU-01', 'status' => 'ACTIVE', 'is_bookable_weekday' => false]);
         Room::create(['name' => 'Studio', 'code' => 'STUDIO', 'status' => 'ACTIVE', 'is_bookable_weekday' => true, 'weekday_max_end_time' => '18:00']);
 
-        $response = $this->getJson('/api/booking-rules?date=2026-11-23')->assertOk();
+        $response = $this->getJson('/booking-rules?date=2026-11-23')->assertOk();
 
         $response->assertJsonPath('data.day_type', 'weekday')
             ->assertJsonPath('data.is_bookable', true)
@@ -64,7 +63,7 @@ class BookingRuleTest extends TestCase
         Room::create(['name' => 'F107', 'code' => 'F107', 'status' => 'ACTIVE', 'is_bookable_weekday' => true]);
         Room::create(['name' => 'A101', 'code' => 'A101', 'status' => 'ACTIVE', 'is_bookable_weekday' => false]);
 
-        $this->getJson('/api/booking-rules?date=2026-11-22')
+        $this->getJson('/booking-rules?date=2026-11-22')
             ->assertOk()
             ->assertJsonPath('data.day_type', 'sunday')
             ->assertJsonPath('data.is_bookable', true)
@@ -74,7 +73,7 @@ class BookingRuleTest extends TestCase
 
     public function test_past_date_is_not_bookable_with_past_message(): void
     {
-        $this->getJson('/api/booking-rules?date=2026-11-18')
+        $this->getJson('/booking-rules?date=2026-11-18')
             ->assertOk()
             ->assertJsonPath('data.day_type', 'past')
             ->assertJsonPath('data.is_bookable', false)
@@ -86,7 +85,7 @@ class BookingRuleTest extends TestCase
     {
         Room::create(['name' => 'F107', 'code' => 'F107', 'status' => 'ACTIVE', 'is_bookable_weekday' => true, 'weekday_max_end_time' => '16:30']);
 
-        $this->getJson('/api/booking-rules?date=2026-11-20')
+        $this->getJson('/booking-rules?date=2026-11-20')
             ->assertOk()
             ->assertJsonPath('data.day_type', 'weekday')
             ->assertJsonPath('data.is_bookable', true)
@@ -94,7 +93,7 @@ class BookingRuleTest extends TestCase
             ->assertJsonPath('data.min_start_time', '10:00')
             ->assertJsonPath('data.message', 'Hari ini hanya bisa lewat Ajukan Pinjam (proposal sudah lengkap).');
 
-        $this->getJson('/api/booking-rules?date=2026-11-23')
+        $this->getJson('/booking-rules?date=2026-11-23')
             ->assertOk()
             ->assertJsonPath('data.same_day', false)
             ->assertJsonPath('data.min_start_time', null);

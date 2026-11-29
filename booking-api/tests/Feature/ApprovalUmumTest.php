@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
 use Tests\Feature\Concerns\CreatesReservationFixtures;
 use Tests\TestCase;
 
@@ -29,20 +28,24 @@ class ApprovalUmumTest extends TestCase
     public function test_umum_flow_reaches_approved_without_signature(): void
     {
         $document = $this->makeCompleteDraftReservation();
-        Sanctum::actingAs($document->creator);
-        $this->postJson("/api/documents/{$document->id}/submit")->assertOk();
+        $key = $document->public_id ?: (string) $document->id;
+
+        $this->actingAs($document->creator)
+            ->post("/peminjam/pinjam/{$key}/submit")
+            ->assertRedirect("/peminjam/pinjam/{$key}")
+            ->assertSessionHas('success', 'Peminjaman diajukan.');
         $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'IN_PROGRESS']);
 
-        foreach ($this->approvers as $approver) {
-            Sanctum::actingAs($approver);
-            $this->postJson("/api/documents/{$document->id}/approve", ['note' => 'OK'])->assertOk();
+        foreach ($this->approvers as $slug => $approver) {
+            $this->actingAs($approver)
+                ->post("/{$slug}/{$key}/approve", ['note' => 'OK'])
+                ->assertRedirect("/{$slug}");
         }
 
         $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'APPROVED']);
         $this->assertDatabaseHas('room_bookings', ['document_id' => $document->id, 'status' => 'APPROVED']);
 
         $booking = $document->roomBookings()->first();
-        Sanctum::actingAs($document->creator);
-        $this->getJson("/api/room-bookings/{$booking->id}/receipt")->assertOk();
+        $this->actingAs($document->creator)->getJson("/room-bookings/{$booking->id}/receipt")->assertOk();
     }
 }

@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
 use Tests\Feature\Concerns\CreatesReservationFixtures;
 use Tests\TestCase;
 
@@ -22,10 +21,14 @@ class ReadOnlyReservationTest extends TestCase
     public function test_reservation_fields_cannot_change(): void
     {
         $document = $this->makeDraftReservation();
-        Sanctum::actingAs($document->creator);
-        $this->putJson("/api/reservations/{$document->id}/proposal", [
+        $key = $document->public_id ?: (string) $document->id;
+
+        $this->actingAs($document->creator)
+            ->from("/peminjam/pinjam/{$key}/proposal")
+            ->put("/peminjam/pinjam/{$key}/proposal", [
                 'content' => ['start_time' => '10:00'],
             ])
-            ->assertStatus(422);
+            ->assertRedirect("/peminjam/pinjam/{$key}/proposal")
+            ->assertSessionHasErrors(['content' => 'Field start_time tidak dapat diubah.']);
     }
 }

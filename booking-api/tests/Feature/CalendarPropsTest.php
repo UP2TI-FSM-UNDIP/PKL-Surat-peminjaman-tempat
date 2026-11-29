@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Document;
 use App\Models\Room;
 use App\Models\User;
@@ -9,11 +10,16 @@ use Carbon\Carbon;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
+use Illuminate\Testing\TestResponse;
 use Tests\Feature\Concerns\CreatesReservationFixtures;
 use Tests\TestCase;
 
-class CalendarApiTest extends TestCase
+/**
+ * Kalender dulu dibaca dari endpoint JSON agregat. Sekarang berupa prop `calendar`
+ * di halaman peminjam (Web/Peminjam/DashboardController). Permintaan ber-header
+ * X-Inertia mengembalikan JSON props, sehingga path assertion tetap `props.calendar.*`.
+ */
+class CalendarPropsTest extends TestCase
 {
     use RefreshDatabase, CreatesReservationFixtures;
 
@@ -53,32 +59,52 @@ class CalendarApiTest extends TestCase
         ]);
     }
 
+    /**
+     * Halaman peminjam dalam bentuk JSON Inertia; props kalender ada di `props.calendar`.
+     * Versi aset wajib dikirim: tanpanya Inertia menjawab 409 (public/build/manifest.json ada).
+     */
+    private function calendarPage(string $query): TestResponse
+    {
+        return $this->withHeaders([
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => (string) app(HandleInertiaRequests::class)->version(request()),
+        ])->get("/peminjam?{$query}");
+    }
+
+    /** Query tidak valid jatuh ke bulan berjalan (ResolvesCalendarRange), bukan 422. */
+    private function assertBulanBerjalan(TestResponse $response): void
+    {
+        $response->assertOk()
+            ->assertJsonPath('props.calendar.from', now('Asia/Jakarta')->startOfMonth()->toDateString())
+            ->assertJsonPath('props.calendar.to', now('Asia/Jakarta')->endOfMonth()->toDateString());
+    }
+
     public function test_calendar_contract_and_range_filter(): void
     {
         $inside = $this->reservationOn('2026-12-01');
         $outside = $this->reservationOn('2027-02-01');
 
-        Sanctum::actingAs($inside->creator);
+        $this->actingAs($inside->creator);
 
-        $response = $this->getJson('/api/calendar?from=2026-12-01&to=2026-12-31');
+        $response = $this->calendarPage('from=2026-12-01&to=2026-12-31');
 
         $response->assertOk()
-            ->assertJsonPath('success', true)
-            ->assertJsonCount(1, 'data.events')
-            ->assertJsonPath('data.events.0.document_id', $inside->id)
-            ->assertJsonPath('data.events.0.room.code', 'F107')
-            ->assertJsonPath('data.events.0.start_time', '09:00')
-            ->assertJsonPath('data.events.0.end_time', '12:00')
-            ->assertJsonPath('data.events.0.display_status', 'reservation');
+            ->assertJsonPath('component', 'peminjam/index')
+            ->assertJsonCount(1, 'props.calendar.events')
+            ->assertJsonPath('props.calendar.events.0.document_id', $inside->id)
+            ->assertJsonPath('props.calendar.events.0.room.code', 'F107')
+            ->assertJsonPath('props.calendar.events.0.start_time', '09:00')
+            ->assertJsonPath('props.calendar.events.0.end_time', '12:00')
+            ->assertJsonPath('props.calendar.events.0.display_status', 'reservation');
 
-        $this->assertSame($inside->id, $response->json('data.events.0.document_id'));
-        $this->assertNotSame($outside->id, $response->json('data.events.0.document_id'));
-        $this->assertMatchesRegularExpression('/^\d{2}:\d{2}$/', $response->json('data.events.0.start_time'));
+        $this->assertSame($inside->id, $response->json('props.calendar.events.0.document_id'));
+        $this->assertNotSame($outside->id, $response->json('props.calendar.events.0.document_id'));
+        $this->assertMatchesRegularExpression('/^\d{2}:\d{2}$/', $response->json('props.calendar.events.0.start_time'));
 
         $raw = json_decode($response->getContent());
-        $this->assertInstanceOf(\stdClass::class, $raw->data->documents);
+        $this->assertInstanceOf(\stdClass::class, $raw->props->calendar->documents);
 
-        $documents = $response->json('data.documents');
+        $documents = $response->json('props.calendar.documents');
         $this->assertArrayHasKey($inside->id, $documents);
         $this->assertArrayNotHasKey('ketua_pelaksana_identitas', $documents[$inside->id]);
         $this->assertArrayNotHasKey('ketua_pelaksana_hp', $documents[$inside->id]);
@@ -94,17 +120,17 @@ class CalendarApiTest extends TestCase
             ],
         ]);
 
-        Sanctum::actingAs($document->creator);
+        $this->actingAs($document->creator);
 
-        $response = $this->getJson('/api/calendar?from=2026-12-01&to=2026-12-31');
+        $response = $this->calendarPage('from=2026-12-01&to=2026-12-31');
 
-        $response->assertOk()->assertJsonCount(2, 'data.events');
+        $response->assertOk()->assertJsonCount(2, 'props.calendar.events');
         $this->assertSame(
             [$document->id, $document->id],
-            collect($response->json('data.events'))->pluck('document_id')->all(),
+            collect($response->json('props.calendar.events'))->pluck('document_id')->all(),
         );
-        $this->assertCount(1, $response->json('data.documents'));
-        $this->assertCount(2, $response->json('data.documents')[$document->id]['slots']);
+        $this->assertCount(1, $response->json('props.calendar.documents'));
+        $this->assertCount(2, $response->json('props.calendar.documents')[$document->id]['slots']);
     }
 
     public function test_calendar_derives_display_status_and_reason(): void
@@ -138,12 +164,12 @@ class CalendarApiTest extends TestCase
         $completed->update(['status' => 'APPROVED']);
         $completed->roomBookings()->update(['status' => 'COMPLETED']);
 
-        Sanctum::actingAs($draft->creator);
+        $this->actingAs($draft->creator);
 
-        $response = $this->getJson('/api/calendar?from=2026-12-01&to=2026-12-10');
+        $response = $this->calendarPage('from=2026-12-01&to=2026-12-10');
         $response->assertOk();
 
-        $events = collect($response->json('data.events'))->keyBy('document_id');
+        $events = collect($response->json('props.calendar.events'))->keyBy('document_id');
 
         $this->assertSame('reservation', $events[$draft->id]['display_status']);
         $this->assertSame('Reservasi', $events[$draft->id]['status_label']);
@@ -169,17 +195,17 @@ class CalendarApiTest extends TestCase
     public function test_calendar_excludes_soft_deleted_documents(): void
     {
         $document = $this->reservationOn('2026-12-01');
-        Sanctum::actingAs($document->creator);
+        $this->actingAs($document->creator);
 
         $document->delete();
 
-        $response = $this->getJson('/api/calendar?from=2026-12-01&to=2026-12-31');
+        $response = $this->calendarPage('from=2026-12-01&to=2026-12-31');
 
-        $response->assertOk()->assertJsonCount(0, 'data.events');
+        $response->assertOk()->assertJsonCount(0, 'props.calendar.events');
 
         $raw = json_decode($response->getContent());
-        $this->assertInstanceOf(\stdClass::class, $raw->data->documents);
-        $this->assertCount(0, (array) $raw->data->documents);
+        $this->assertInstanceOf(\stdClass::class, $raw->props->calendar->documents);
+        $this->assertCount(0, (array) $raw->props->calendar->documents);
     }
 
     public function test_calendar_keeps_completed_booking_when_room_is_soft_deleted(): void
@@ -191,14 +217,13 @@ class CalendarApiTest extends TestCase
 
         $room->delete();
 
-        Sanctum::actingAs($document->creator);
+        $this->actingAs($document->creator);
 
-        $response = $this->getJson('/api/calendar?from=2026-12-01&to=2026-12-31');
-
-        $response->assertOk()
-            ->assertJsonPath('data.events.0.room.code', 'F107')
-            ->assertJsonPath('data.events.0.room.name', 'F107')
-            ->assertJsonPath('data.events.0.display_status', 'completed');
+        $this->calendarPage('from=2026-12-01&to=2026-12-31')
+            ->assertOk()
+            ->assertJsonPath('props.calendar.events.0.room.code', 'F107')
+            ->assertJsonPath('props.calendar.events.0.room.name', 'F107')
+            ->assertJsonPath('props.calendar.events.0.display_status', 'completed');
     }
 
     public function test_calendar_filters_by_room_and_validates_range(): void
@@ -222,30 +247,38 @@ class CalendarApiTest extends TestCase
             ]],
         ]);
 
-        Sanctum::actingAs($documentA->creator);
+        $this->actingAs($documentA->creator);
 
-        $this->getJson("/api/calendar?from=2026-12-01&to=2026-12-31&room_id={$roomB->id}")
+        $this->calendarPage("from=2026-12-01&to=2026-12-31&room_id={$roomB->id}")
             ->assertOk()
-            ->assertJsonCount(1, 'data.events')
-            ->assertJsonPath('data.events.0.document_id', $documentB->id)
-            ->assertJsonPath('data.events.0.room.id', $roomB->id);
+            ->assertJsonCount(1, 'props.calendar.events')
+            ->assertJsonPath('props.calendar.events.0.document_id', $documentB->id)
+            ->assertJsonPath('props.calendar.events.0.room.id', $roomB->id);
 
-        $this->getJson('/api/calendar?from=2026-12-31&to=2026-12-01')->assertStatus(422);
-        $this->getJson('/api/calendar?from=2026-01-01&to=2027-01-02')->assertStatus(422);
-        $this->getJson('/api/calendar?from=2026-12-01&to=2026-12-31&room_id=999999')->assertStatus(422);
+        // Validasi API (422) diterjemahkan menjadi bulan berjalan.
+        $this->assertBulanBerjalan($this->calendarPage('from=2026-12-31&to=2026-12-01'));
+        $this->assertBulanBerjalan($this->calendarPage('from=2026-12-01&to=2026-12-31&room_id=999999'));
+
+        // Aturan API: selisih maksimal 365 hari (CalendarRangeRequest::withValidator).
+        // Tepat di batas diterima apa adanya; lewat satu hari jatuh ke bulan berjalan.
+        $this->calendarPage('from=2026-01-01&to=2027-01-01')
+            ->assertOk()
+            ->assertJsonPath('props.calendar.from', '2026-01-01')
+            ->assertJsonPath('props.calendar.to', '2027-01-01');
+        $this->assertBulanBerjalan($this->calendarPage('from=2026-01-01&to=2027-01-02'));
     }
 
     public function test_calendar_requires_authentication_and_assigned_role(): void
     {
-        $this->getJson('/api/calendar?from=2026-12-01&to=2026-12-31')->assertUnauthorized();
+        $this->get('/peminjam?from=2026-12-01&to=2026-12-31')->assertRedirect('/');
 
         $userWithoutRole = User::factory()->create([
             'role_id' => null,
             'is_profile_completed' => true,
         ]);
 
-        Sanctum::actingAs($userWithoutRole);
-
-        $this->getJson('/api/calendar?from=2026-12-01&to=2026-12-31')->assertForbidden();
+        $this->actingAs($userWithoutRole)
+            ->get('/peminjam?from=2026-12-01&to=2026-12-31')
+            ->assertForbidden();
     }
 }
