@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import react from '@vitejs/plugin-react-swc';
@@ -16,4 +17,8 @@ export default defineConfig({
     tailwindcss(),
     tsconfigPaths(),
   ],
+  test: {
+    // Spec Playwright di e2e/ dijalankan lewat `npm run test:e2e`, bukan Vitest.
+    include: ['resources/js/**/*.test.{ts,tsx}'],
+  },
 });
