@@ -29,7 +29,16 @@ class AdminUserUnitPagesTest extends TestCase
             $this->actingAs($user)->get('/admin/units')->assertForbidden();
             $this->actingAs($user)->delete("/admin/users/{$target->id}")->assertForbidden();
             $this->actingAs($user)->post('/admin/units', ['name' => 'X', 'code' => 'X', 'category' => 'HMD'])->assertForbidden();
+            $this->actingAs($user)->post('/admin/users', [
+                'name' => 'User Baru',
+                'email' => 'user.baru@example.test',
+                'password' => 'password123',
+                'role_id' => $target->role_id,
+                'unit_id' => $target->unit_id,
+            ])->assertForbidden();
         }
+
+        $this->assertDatabaseMissing('users', ['email' => 'user.baru@example.test']);
     }
 
     public function test_daftar_user_dipaginasi_dan_difilter(): void
@@ -160,7 +169,9 @@ class AdminUserUnitPagesTest extends TestCase
         $this->actingAs($admin)
             ->from('/admin/units')
             ->delete("/admin/units/{$admin->unit_id}")
+            ->assertRedirect('/admin/units')
             ->assertSessionHas('error', 'Tidak dapat menghapus unit yang masih memiliki user');
+        $this->assertDatabaseHas('units', ['id' => $admin->unit_id]);
 
         $this->actingAs($admin)->from('/admin/units')->delete("/admin/units/{$unit->id}")->assertRedirect('/admin/units');
         $this->assertModelMissing($unit);

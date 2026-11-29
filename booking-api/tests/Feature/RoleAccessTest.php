@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Support\RoleHome;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class RoleAccessTest extends TestCase
@@ -59,7 +58,7 @@ class RoleAccessTest extends TestCase
         $this->actingAs($this->userWithRole('wadek2'))->get('/__probe/admin')->assertForbidden();
     }
 
-    public function test_role_pending_mendapat_403_html_di_web_dan_json_di_api(): void
+    public function test_role_pending_mendapat_403_html_dan_json(): void
     {
         Route::middleware(['web', 'auth', 'role.assigned'])->get('/__probe/page', fn () => 'ok');
 
@@ -69,11 +68,13 @@ class RoleAccessTest extends TestCase
             ->assertForbidden()
             ->assertHeader('Content-Type', 'text/html; charset=UTF-8');
 
-        Sanctum::actingAs($user);
-
-        $this->getJson('/api/rooms')
+        // Cabang JSON: request ber-Accept JSON ke halaman admin mendapat 403 dengan pesan.
+        $this->actingAs($user)->getJson('/admin/rooms')
             ->assertForbidden()
             ->assertJsonPath('message', 'Akun Anda menunggu penetapan role oleh admin.');
+
+        // Cabang HTML di halaman sungguhan: beranda peminjam tetap 403.
+        $this->actingAs($user)->get('/peminjam')->assertForbidden();
     }
 
     public function test_semua_role_peminjam_boleh_membuka_beranda_peminjam(): void

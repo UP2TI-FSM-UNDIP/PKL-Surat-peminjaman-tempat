@@ -81,6 +81,7 @@ class AdminWorkflowPolicyPagesTest extends TestCase
             ])
             ->assertRedirect('/admin/workflows');
         $step = $workflow->steps()->where('step_name', 'Cek Admin')->firstOrFail();
+        $this->assertDatabaseHas('workflow_steps', ['id' => $step->id, 'step_order' => 4]);
 
         $this->actingAs($admin)
             ->from('/admin/workflows')

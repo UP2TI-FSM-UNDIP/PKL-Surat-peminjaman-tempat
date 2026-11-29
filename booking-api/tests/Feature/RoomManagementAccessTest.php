@@ -7,7 +7,6 @@ use App\Models\Room;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class RoomManagementAccessTest extends TestCase
@@ -29,20 +28,37 @@ class RoomManagementAccessTest extends TestCase
     public function test_allowed_roles_can_update_room(): void
     {
         foreach (['admin', 'wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'] as $slug) {
-            Sanctum::actingAs($this->userWithRole($slug));
+            $this->actingAs($this->userWithRole($slug));
             $room = Room::create(['name' => 'Ruang ' . $slug, 'code' => 'R-' . $slug, 'status' => 'ACTIVE']);
 
-            $this->putJson("/api/rooms/{$room->id}", ['name' => 'Diubah'])->assertOk();
+            $this->from('/admin/rooms')
+                ->put("/admin/rooms/{$room->id}", ['name' => 'Diubah'])
+                ->assertRedirect('/admin/rooms')
+                ->assertSessionHasNoErrors();
+            $this->assertSame('Diubah', $room->fresh()->name);
+        }
+    }
+
+    public function test_allowed_roles_can_delete_room(): void
+    {
+        foreach (['admin', 'wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'] as $slug) {
+            $this->actingAs($this->userWithRole($slug));
+            $room = Room::create(['name' => 'Ruang ' . $slug, 'code' => 'R-' . $slug, 'status' => 'ACTIVE']);
+
+            $this->from('/admin/rooms')
+                ->delete("/admin/rooms/{$room->id}")
+                ->assertRedirect('/admin/rooms');
+            $this->assertSoftDeleted($room);
         }
     }
 
     public function test_borrowers_cannot_update_room(): void
     {
         foreach (['peminjam', 'dosen'] as $slug) {
-            Sanctum::actingAs($this->userWithRole($slug));
+            $this->actingAs($this->userWithRole($slug));
             $room = Room::create(['name' => 'Ruang ' . $slug, 'code' => 'R-' . $slug, 'status' => 'ACTIVE']);
 
-            $this->putJson("/api/rooms/{$room->id}", ['name' => 'Diubah'])->assertForbidden();
+            $this->put("/admin/rooms/{$room->id}", ['name' => 'Diubah'])->assertForbidden();
         }
     }
 }

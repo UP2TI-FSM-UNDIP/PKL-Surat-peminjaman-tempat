@@ -9,7 +9,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class RoomImageTest extends TestCase
@@ -37,26 +36,35 @@ class RoomImageTest extends TestCase
         ]);
     }
 
+    /**
+     * Unggah lewat route web ber-session. Respons berupa redirect, jadi path
+     * gambar dibaca dari kolom `images`.
+     */
     private function upload(Room $room): \Illuminate\Testing\TestResponse
     {
-        return $this->post(
-            "/api/rooms/{$room->id}/upload-image",
+        return $this->from('/admin/rooms')->post(
+            "/admin/rooms/{$room->id}/images",
             ['image' => UploadedFile::fake()->image('room.jpg', 100, 100)],
-            ['Accept' => 'application/json'],
         );
+    }
+
+    private function uploadedPath(Room $room): string
+    {
+        $images = $room->fresh()->images;
+        $this->assertCount(1, $images);
+
+        return $images[0];
     }
 
     public function test_admin_can_upload_room_image(): void
     {
         Storage::fake('private');
         $room = $this->room();
-        Sanctum::actingAs($this->userWithRole('admin'));
+        $this->actingAs($this->userWithRole('admin'));
 
-        $response = $this->upload($room);
+        $this->upload($room)->assertRedirect('/admin/rooms')->assertSessionHasNoErrors();
 
-        $response->assertOk()->assertJsonPath('success', true);
-        $path = $response->json('data.path');
-
+        $path = $this->uploadedPath($room);
         $this->assertNotEmpty($path);
         Storage::disk('private')->assertExists($path);
         $this->assertContains($path, $room->fresh()->images);
@@ -66,16 +74,17 @@ class RoomImageTest extends TestCase
     {
         Storage::fake('private');
         $room = $this->room();
-        Sanctum::actingAs($this->userWithRole('spv-sumberdaya'));
+        $this->actingAs($this->userWithRole('spv-sumberdaya'));
 
-        $this->upload($room)->assertOk();
+        $this->upload($room)->assertRedirect('/admin/rooms');
+        $this->assertCount(1, $room->fresh()->images);
     }
 
     public function test_borrower_cannot_upload_room_image(): void
     {
         Storage::fake('private');
         $room = $this->room();
-        Sanctum::actingAs($this->userWithRole('peminjam'));
+        $this->actingAs($this->userWithRole('peminjam'));
 
         $this->upload($room)->assertForbidden();
     }
@@ -84,34 +93,24 @@ class RoomImageTest extends TestCase
     {
         Storage::fake('private');
         $room = $this->room();
-        Sanctum::actingAs($this->userWithRole('admin'));
+        $this->actingAs($this->userWithRole('admin'));
 
-        $this->post(
-            "/api/rooms/{$room->id}/upload-image",
+        $this->from('/admin/rooms')->post(
+            "/admin/rooms/{$room->id}/images",
             ['image' => UploadedFile::fake()->create('dokumen.pdf', 10, 'application/pdf')],
-            ['Accept' => 'application/json'],
-        )->assertStatus(422)->assertJsonValidationErrors('image');
-    }
-
-    public function test_delete_rejects_path_not_owned_by_room(): void
-    {
-        Storage::fake('private');
-        $room = $this->room();
-        Sanctum::actingAs($this->userWithRole('admin'));
-
-        $this->deleteJson("/api/rooms/{$room->id}/images", [
-            'path' => 'rooms/missing.jpg',
-        ])->assertStatus(400);
+        )->assertRedirect('/admin/rooms')->assertSessionHasErrors('image');
     }
 
     public function test_image_can_be_served(): void
     {
         Storage::fake('private');
         $room = $this->room();
-        Sanctum::actingAs($this->userWithRole('admin'));
+        $this->actingAs($this->userWithRole('admin'));
 
-        $path = $this->upload($room)->assertOk()->json('data.path');
+        $this->upload($room)->assertRedirect('/admin/rooms');
+        $path = $this->uploadedPath($room);
 
+        // Endpoint mesin publik untuk tag <img>; tidak memakai session web.
         $this->get("/api/rooms/{$room->id}/image?path=" . urlencode($path))
             ->assertOk()
             ->assertHeader('Content-Type', 'image/jpeg');
