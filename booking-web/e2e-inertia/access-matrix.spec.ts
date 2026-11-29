@@ -3,12 +3,21 @@ import { loginAs, loginWithoutRole, type DevRole } from './helpers/auth';
 
 const APPROVERS = ['wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'] as const;
 
-// Halaman admin masih placeholder sampai fase 3; yang diuji di sini hanya
-// penolakan strict (403) untuk role yang tidak berhak.
+const ADMIN_ONLY = [
+  '/admin',
+  '/admin/peminjaman',
+  '/admin/peminjaman/baru',
+  '/admin/users',
+  '/admin/units',
+  '/admin/workflows',
+  '/admin/kebijakan-peminjaman',
+];
+
+// Role salah → 403 strict (EnsureHasRole), bukan redirect seperti SPA.
 for (const role of ['peminjam', 'dosen'] as DevRole[]) {
   test(`${role} ditolak dari halaman admin dan approval`, async ({ page }) => {
     await loginAs(page, role);
-    for (const path of ['/admin', '/admin/rooms', ...APPROVERS.map((slug) => `/${slug}`)]) {
+    for (const path of [...ADMIN_ONLY, '/admin/rooms', ...APPROVERS.map((slug) => `/${slug}`)]) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(403);
       await expect(page.getByRole('heading', { name: 'Akses Ditolak' })).toBeVisible();
@@ -28,10 +37,23 @@ for (const role of APPROVERS) {
       const response = await page.goto(`/${other}`);
       expect(response?.status(), other).toBe(403);
     }
-    const admin = await page.goto('/admin');
-    expect(admin?.status()).toBe(403);
+    // Approver boleh manajemen ruang, tetapi tidak halaman admin lain.
+    await page.goto('/admin/rooms');
+    await expect(page.getByRole('heading', { name: 'Manajemen Ruang' })).toBeVisible();
+    for (const path of ADMIN_ONLY) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(403);
+    }
   });
 }
+
+test('admin boleh kebijakan dan ruang', async ({ page }) => {
+  await loginAs(page, 'admin');
+  await page.goto('/admin/kebijakan-peminjaman');
+  await expect(page.getByRole('heading', { name: 'Kebijakan Peminjaman' })).toBeVisible();
+  await page.goto('/admin/rooms');
+  await expect(page.getByRole('heading', { name: 'Manajemen Ruang' })).toBeVisible();
+});
 
 test('admin tidak masuk halaman approval', async ({ page }) => {
   await loginAs(page, 'admin');

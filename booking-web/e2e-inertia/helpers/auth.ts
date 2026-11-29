@@ -46,21 +46,22 @@ export async function loginAs(page: Page, role: DevRole): Promise<LoginResponse>
 }
 
 /**
- * Login sebagai akun seed tanpa role. ID dicari lewat API user (token admin),
- * lalu masuk lewat dev login. `POST /login` tidak dipakai karena throttle
- * tamu berbagi kunci per IP dengan dev login sehingga cepat kena 429.
+ * Login sebagai akun seed berdasarkan email (mis. tanpa role, profil belum
+ * lengkap). ID dicari lewat API user (token admin), lalu masuk lewat dev
+ * login. `POST /login` tidak dipakai karena throttle tamu berbagi kunci per
+ * IP dengan dev login sehingga cepat kena 429.
  */
-export async function loginWithoutRole(page: Page): Promise<void> {
+export async function loginAsEmail(page: Page, email: string): Promise<void> {
   const admin = await loginAs(page, 'admin');
   const users = await page.request.get('api/users', {
-    params: { search: 'norole@example.test' },
+    params: { search: email },
     headers: { Authorization: `Bearer ${admin.token}`, Accept: 'application/json' },
   });
   expect(users.ok()).toBeTruthy();
   const body = await users.json();
   const list = (body.data?.data ?? body.data) as Array<{ id: number; email: string }>;
-  const user = list.find((item) => item.email === 'norole@example.test');
-  if (!user) throw new Error('Akun seed tanpa role tidak ditemukan');
+  const user = list.find((item) => item.email === email);
+  if (!user) throw new Error(`Akun seed ${email} tidak ditemukan`);
 
   await page.context().clearCookies();
   const login = await page.request.post('api/dev/login', {
@@ -68,4 +69,14 @@ export async function loginWithoutRole(page: Page): Promise<void> {
     headers: { Accept: 'application/json' },
   });
   expect(login.ok()).toBeTruthy();
+}
+
+/** Login sebagai akun seed tanpa role. */
+export async function loginWithoutRole(page: Page): Promise<void> {
+  await loginAsEmail(page, 'norole@example.test');
+}
+
+/** Login sebagai akun seed yang profilnya belum lengkap. */
+export async function loginAsProfile(page: Page): Promise<void> {
+  await loginAsEmail(page, 'profile@example.test');
 }
