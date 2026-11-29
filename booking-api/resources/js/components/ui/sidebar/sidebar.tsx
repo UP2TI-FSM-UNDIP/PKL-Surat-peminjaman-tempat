@@ -9,13 +9,6 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Tooltip,
@@ -24,7 +17,8 @@ import {
 } from '@/components/ui/tooltip';
 import { useSidebar } from './sidebarContext';
 
-const SIDEBAR_WIDTH_MOBILE = '16rem';
+// Sidebar mobile (Sheet) dimuat lazy, supaya Radix Dialog-nya tidak ikut di bundle bersama.
+const SidebarMobile = React.lazy(() => import('./sidebarMobile'));
 
 function Sidebar({
   side = 'left',
@@ -57,26 +51,11 @@ function Sidebar({
 
   if (isMobile) {
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
-        <SheetContent
-          data-sidebar='sidebar'
-          data-slot='sidebar'
-          data-mobile='true'
-          className='m-3 bottom-auto h-auto max-h-[calc(100svh-1.5rem)] w-(--sidebar-width) overflow-y-auto rounded-[28px] border border-black/[0.06] bg-white/95 p-0 text-sidebar-foreground shadow-[0_20px_60px_-15px_rgb(0_0_0/0.3)] backdrop-blur-xl [&>button]:hidden'
-          style={
-            {
-              '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
-            } as React.CSSProperties
-          }
-          side={side}
-        >
-          <SheetHeader className='sr-only'>
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
-          </SheetHeader>
-          <div className='flex h-full w-full flex-col'>{children}</div>
-        </SheetContent>
-      </Sheet>
+      <React.Suspense fallback={null}>
+        <SidebarMobile side={side} open={openMobile} onOpenChange={setOpenMobile} {...props}>
+          {children}
+        </SidebarMobile>
+      </React.Suspense>
     );
   }
 

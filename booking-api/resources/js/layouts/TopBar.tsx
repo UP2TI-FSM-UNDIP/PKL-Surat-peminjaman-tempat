@@ -1,9 +1,14 @@
+import { lazy, Suspense } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { UserCog } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar/sidebar';
 import { useSidebar } from '@/components/ui/sidebar/sidebarContext';
 import { Button } from '@/components/ui/button/button';
-import { DevAccountSwitcher } from '@/components/dev/DevAccountSwitcher';
+
+// Alat dev. Dimuat hanya saat app.devLogin aktif, supaya Radix Dialog-nya tidak ikut di bundle awal.
+const DevAccountSwitcher = lazy(() =>
+  import('@/components/dev/DevAccountSwitcher').then((m) => ({ default: m.DevAccountSwitcher })),
+);
 
 type PageProps = {
   auth: { user: { id: number; name: string; role: { name: string } | null } | null };
@@ -61,7 +66,11 @@ export function TopBar({ onLoginClick, actionLabel = 'Login' }: TopBarProps) {
       <div className='flex items-center gap-2 sm:gap-4'>
         {user ? (
           <>
-            {app?.devLogin && <DevAccountSwitcher currentUserId={user.id} />}
+            {app?.devLogin && (
+              <Suspense fallback={null}>
+                <DevAccountSwitcher currentUserId={user.id} />
+              </Suspense>
+            )}
             <div className='hidden text-right leading-tight sm:block'>
               <p className='text-[13px] font-semibold text-foreground'>{user.name}</p>
               <p className='text-xs text-muted-foreground'>{user.role?.name ?? 'User'}</p>
