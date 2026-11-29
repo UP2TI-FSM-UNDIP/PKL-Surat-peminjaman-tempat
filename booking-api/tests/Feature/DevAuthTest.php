@@ -208,6 +208,8 @@ class DevAuthTest extends TestCase
 
     public function test_dev_login_tidak_menghabiskan_jatah_login_lokal(): void
     {
+        config(['auth.local_login' => 'off']);
+
         for ($i = 0; $i < 5; $i++) {
             $this->postJson('/api/dev/login')->assertOk();
             $this->app['auth']->guard('web')->logout();
@@ -221,8 +223,9 @@ class DevAuthTest extends TestCase
         $this->withoutMiddleware(ValidateCsrfToken::class);
 
         // POST /login punya throttle:5,1. Sebelum perbaikan, kuncinya sama
-        // dengan dev login sehingga request ini langsung 429.
-        $response = $this->post('/login', ['email' => 'x@example.test', 'password' => 'salah']);
-        $this->assertNotSame(429, $response->getStatusCode());
+        // dengan dev login sehingga request ini langsung 429. 403 hanya datang
+        // dari storeWeb (login lokal mati), jadi request terbukti lolos throttle.
+        $this->post('/login', ['email' => 'x@example.test', 'password' => 'salah'])
+            ->assertForbidden();
     }
 }
