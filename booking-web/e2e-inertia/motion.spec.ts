@@ -24,10 +24,11 @@ test('segmented control menggeser indikator dan mengubah filter', async ({ page 
   await activeButton.click();
 
   await expect(activeButton).toHaveAttribute('aria-pressed', 'true');
-  await page.waitForTimeout(350);
 
-  const after = await indicator.evaluate((element) => getComputedStyle(element).transform);
-  expect(after).not.toBe(before);
+  // Indikator bergeser lewat transisi CSS; tunggu transform-nya berubah, bukan jeda tetap.
+  await expect
+    .poll(() => indicator.evaluate((element) => getComputedStyle(element).transform))
+    .not.toBe(before);
 });
 
 test('checkbox menampilkan animasi check-pop', async ({ page }) => {

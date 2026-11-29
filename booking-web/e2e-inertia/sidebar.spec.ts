@@ -52,15 +52,14 @@ test('menu aktif berpindah saat pindah menu', async ({ page }) => {
   const highlight = page.locator('[data-sidebar="menu-button"][data-active="true"]');
   await expect(highlight).toBeVisible();
   const before = await highlight.boundingBox();
+  if (!before) throw new Error('Highlight menu aktif belum tampil');
 
   await page.getByRole('link', { name: 'Daftar Pengajuan', exact: true }).click();
   await expect(page).toHaveURL(/\/peminjam\/pinjam(?:\?.*)?$/);
-  await page.waitForTimeout(600);
 
-  const after = await highlight.boundingBox();
-  expect(before).not.toBeNull();
-  expect(after).not.toBeNull();
-  expect(after?.y).not.toBe(before?.y);
+  // Tunggu highlight pindah ke menu tujuan, bukan jeda tetap. Selama highlight
+  // belum tampil, posisi lama dipakai agar polling tetap menunggu.
+  await expect.poll(async () => (await highlight.boundingBox())?.y ?? before.y).not.toBe(before.y);
 
   assertNoPageErrors();
 });
