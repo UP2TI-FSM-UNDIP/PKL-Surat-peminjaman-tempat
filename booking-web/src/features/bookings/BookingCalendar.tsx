@@ -9,6 +9,7 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { endOfMonth, format, startOfMonth, subDays } from 'date-fns';
 import { bookingService } from '@/services/booking.service';
+import { roomService } from '@/services/room.service';
 import type {
   CalendarDisplayStatus,
   CalendarDocument,
@@ -17,6 +18,8 @@ import type {
 import { CalendarEventModal } from './CalendarEventModal';
 import { DateSelectionModal } from './DateSelectionModal';
 import { DayBookingsModal } from './DayBookingsModal';
+import { RoomPicker } from './RoomPicker';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Callout } from '@/components/ui/callout';
 import {
   CALENDAR_STATUS_META,
@@ -58,6 +61,8 @@ export default function BookingCalendar() {
     from: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
     to: format(endOfMonth(new Date()), 'yyyy-MM-dd'),
   }));
+  const [viewMode, setViewMode] = useState<'date' | 'room'>('date');
+  const [roomId, setRoomId] = useState<number | undefined>(undefined);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [visibleStatuses, setVisibleStatuses] =
     useState<CalendarDisplayStatus[]>(DEFAULT_VISIBLE_STATUSES);
@@ -73,19 +78,24 @@ export default function BookingCalendar() {
   const calendarRef = useRef<FullCalendar>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Belum ada UI filter ruangan; parameter disiapkan agar penambahan nanti
-  // tidak mengubah bentuk query key.
-  const roomId: number | undefined = undefined;
+  const roomsQuery = useQuery({
+    queryKey: ['rooms', 'ACTIVE'],
+    queryFn: () => roomService.getRooms({ status: 'ACTIVE' }),
+    enabled: viewMode === 'room',
+  });
+  const rooms = roomsQuery.data ?? [];
+  const selectedRoomId = roomId ?? rooms[0]?.id;
+  const activeRoomId = viewMode === 'room' ? selectedRoomId : undefined;
 
   const { data, isError, isFetching } = useQuery({
-    queryKey: ['calendar', range.from, range.to, roomId ?? null],
+    queryKey: ['calendar', range.from, range.to, activeRoomId ?? null],
     queryFn: () =>
       bookingService.getCalendar({
         from: range.from,
         to: range.to,
-        room_id: roomId,
+        room_id: activeRoomId,
       }),
-    enabled: Boolean(range.from && range.to),
+    enabled: Boolean(range.from && range.to) && (viewMode === 'date' || activeRoomId !== undefined),
     placeholderData: keepPreviousData,
   });
 
@@ -205,6 +215,27 @@ export default function BookingCalendar() {
   return (
     <>
       <div className='bg-white rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)] p-4 sm:p-6 fc-responsive'>
+        <div className='mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+          <SegmentedControl
+            ariaLabel='Tampilan kalender'
+            value={viewMode}
+            onChange={setViewMode}
+            options={[
+              { value: 'date', label: 'Tanggal' },
+              { value: 'room', label: 'Ruang' },
+            ]}
+          />
+          {viewMode === 'room' && (
+            <div className='w-full sm:w-72'>
+              <RoomPicker
+                rooms={rooms}
+                value={selectedRoomId}
+                onChange={setRoomId}
+                placeholder='Pilih ruang'
+              />
+            </div>
+          )}
+        </div>
         <div className='mb-4 sm:mb-5'>
           <button
             type='button'
