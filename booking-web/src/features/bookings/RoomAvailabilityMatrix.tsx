@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from 'react';
+import { useMemo, useState, type MouseEvent, type PointerEvent } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
@@ -67,11 +67,11 @@ function occupancyStyle(status: OccupyingStatus) {
 
 function RoomLabel({ room }: { room: Room }) {
   return (
-    <span className='flex min-w-0 items-center gap-2'>
-      <span className='shrink-0 rounded-md bg-secondary px-1.5 py-0.5 text-xs font-semibold'>
+    <span className='flex min-w-0 flex-col items-start gap-0.5'>
+      <span className='rounded-md bg-secondary px-1.5 py-0.5 text-[0.6875rem] font-semibold'>
         {room.code}
       </span>
-      <span className='truncate text-[0.8125rem] font-medium' title={room.name}>
+      <span className='break-words text-[0.75rem] leading-4 font-medium [overflow-wrap:anywhere]'>
         {room.name}
       </span>
     </span>
@@ -277,7 +277,7 @@ export function RoomAvailabilityMatrix({
             >
               <SelectTrigger
                 aria-label='Filter tipe ruang'
-                className='h-9 w-[9.5rem] min-w-0 text-[0.8125rem]'
+                className='h-9 w-[9.5rem] min-w-0 text-[0.8125rem] data-[size=default]:h-9'
               >
                 <SelectValue placeholder='Semua tipe' />
               </SelectTrigger>
@@ -408,6 +408,46 @@ export function RoomAvailabilityMatrix({
   );
 }
 
+const ROOM_COL_WIDTH = 120;
+const DAY_COL_WIDTH = 104;
+const SUMMARY_COL_WIDTH = 88;
+const MIN_COL_WIDTH = 64;
+
+/** Pegangan di tepi kanan header untuk menggeser lebar kolom (mouse, sentuh, keyboard). */
+function ColumnResizer({ width, onResize }: { width: number; onResize: (width: number) => void }) {
+  const startDrag = (event: PointerEvent<HTMLSpanElement>) => {
+    event.preventDefault();
+    const handle = event.currentTarget;
+    const startX = event.clientX;
+    handle.setPointerCapture(event.pointerId);
+    const move = (e: globalThis.PointerEvent) =>
+      onResize(Math.max(MIN_COL_WIDTH, Math.round(width + e.clientX - startX)));
+    const stop = () => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', stop);
+      handle.removeEventListener('pointercancel', stop);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', stop);
+    handle.addEventListener('pointercancel', stop);
+  };
+  return (
+    <span
+      role='separator'
+      aria-orientation='vertical'
+      aria-label='Ubah lebar kolom'
+      aria-valuenow={width}
+      tabIndex={0}
+      onPointerDown={startDrag}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowLeft') onResize(Math.max(MIN_COL_WIDTH, width - 16));
+        if (event.key === 'ArrowRight') onResize(width + 16);
+      }}
+      className='absolute inset-y-0 -right-1.5 z-30 w-3 cursor-col-resize touch-none after:absolute after:inset-y-1.5 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:bg-transparent hover:after:bg-[#0071e3]/50 focus-visible:outline-none focus-visible:after:bg-[#0071e3]'
+    />
+  );
+}
+
 function RangeMatrixTable({
   rows,
   dates,
@@ -421,33 +461,60 @@ function RangeMatrixTable({
   onOpenDayList: (roomId: number, date: string) => void;
   onSelectDate: (date: string) => void;
 }) {
+  const [widths, setWidths] = useState<Record<string, number>>({});
+  const widthOf = (key: string, fallback: number) => widths[key] ?? fallback;
+  const roomWidth = widthOf('room', ROOM_COL_WIDTH);
+  const totalWidth =
+    roomWidth +
+    dates.reduce((sum, date) => sum + widthOf(date, DAY_COL_WIDTH), 0) +
+    widthOf('summary', SUMMARY_COL_WIDTH);
+  const resizer = (key: string, fallback: number) => (
+    <ColumnResizer
+      width={widthOf(key, fallback)}
+      onResize={(width) => setWidths((prev) => ({ ...prev, [key]: width }))}
+    />
+  );
+
   return (
     <div className='max-w-full overflow-x-auto rounded-xl border border-border'>
-      <table className='w-full min-w-max border-separate border-spacing-0 text-[0.8125rem]'>
+      <table
+        className='table-fixed border-separate border-spacing-0 text-[0.8125rem]'
+        style={{ width: `${totalWidth}px` }}
+      >
+        <colgroup>
+          <col style={{ width: `${roomWidth}px` }} />
+          {dates.map((date) => (
+            <col key={date} style={{ width: `${widthOf(date, DAY_COL_WIDTH)}px` }} />
+          ))}
+          <col style={{ width: `${widthOf('summary', SUMMARY_COL_WIDTH)}px` }} />
+        </colgroup>
         <thead>
           <tr>
             <th
               scope='col'
-              className={`${thBase} sticky left-0 z-20 w-60 min-w-60`}
+              className={`${thBase} sticky left-0 z-20`}
             >
               Ruang
+              {resizer('room', ROOM_COL_WIDTH)}
             </th>
             {dates.map((date) => (
               <th
                 key={date}
                 scope='col'
-                className={`${thBase} min-w-[6.75rem] text-center ${
+                className={`${thBase} relative text-center ${
                   date === today ? 'text-foreground' : ''
                 }`}
               >
                 {format(parseISO(date), 'EEE d', { locale: localeId })}
+                {resizer(date, DAY_COL_WIDTH)}
               </th>
             ))}
             <th
               scope='col'
-              className='min-w-[7rem] border-b border-border bg-[#f5f5f7] px-3 py-2 text-center font-medium text-muted-foreground'
+              className='relative border-b border-border bg-[#f5f5f7] px-3 py-2 text-center font-medium text-muted-foreground'
             >
               Hari kosong
+              {resizer('summary', SUMMARY_COL_WIDTH)}
             </th>
           </tr>
         </thead>
@@ -456,7 +523,7 @@ function RangeMatrixTable({
             <tr key={row.room.id}>
               <th
                 scope='row'
-                className={`sticky left-0 z-10 w-60 min-w-60 border-b border-r border-border px-3 py-2 text-left font-normal ${
+                className={`sticky left-0 z-10 border-b border-r border-border px-2 py-2 text-left font-normal ${
                   rowIndex % 2 ? 'bg-[#fafafb]' : 'bg-white'
                 }`}
               >
@@ -513,7 +580,7 @@ function RangeMatrixTable({
               })}
               <td className='border-b border-border px-3 py-2 text-center'>
                 <span
-                  className='inline-flex min-w-14 items-center justify-center rounded-full px-2 py-0.5 text-[0.75rem] font-medium tabular-nums'
+                  className='inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[0.75rem] font-medium tabular-nums'
                   style={
                     row.emptyDays === dates.length
                       ? EMPTY_CELL_STYLE
@@ -571,7 +638,7 @@ function SingleDayTimeline({
       <div className='min-w-max'>
         <div className='flex border-b border-border bg-[#f5f5f7]'>
           <div
-            className={`${thBase} sticky left-0 z-20 w-56 min-w-56 border-b-0 bg-[#f5f5f7]`}
+            className={`${thBase} sticky left-0 z-20 w-28 min-w-28 border-b-0 sm:w-40 sm:min-w-40 bg-[#f5f5f7]`}
           >
             Ruang
           </div>
@@ -604,7 +671,7 @@ function SingleDayTimeline({
               key={row.room.id}
               className='flex border-b border-border last:border-b-0'
             >
-              <div className='sticky left-0 z-10 flex w-56 min-w-56 items-start border-r border-border bg-white px-3 py-2'>
+              <div className='sticky left-0 z-10 flex w-28 min-w-28 items-start sm:w-40 sm:min-w-40 border-r border-border bg-white px-3 py-2'>
                 <RoomLabel room={row.room} />
               </div>
               <div
