@@ -74,12 +74,12 @@ export function UserTable({ users, offset, filtered, expandedUserId, onToggle, o
     <Table className="table-fixed">
       <TableHeader>
         <TableRow>
-          <TableHead className={`${SHOW_FROM[COLUMN_BREAKPOINT.no].column} w-12 text-center`}>No</TableHead>
+          <TableHead className={`${SHOW_FROM[COLUMN_BREAKPOINT.no].column} w-12 px-2 text-center`}>No</TableHead>
           <TableHead>Nama</TableHead>
           <TableHead className={SHOW_FROM[COLUMN_BREAKPOINT.email].column}>Email</TableHead>
           <TableHead className={SHOW_FROM[COLUMN_BREAKPOINT.role].column}>Role</TableHead>
           <TableHead className={SHOW_FROM[COLUMN_BREAKPOINT.unit].column}>Unit</TableHead>
-          <TableHead className={`${SHOW_FROM[COLUMN_BREAKPOINT.status].column} w-24`}>Status</TableHead>
+          <TableHead className={`${SHOW_FROM[COLUMN_BREAKPOINT.status].column} w-24 px-2`}>Status</TableHead>
           <TableHead className="w-32 text-center">Aksi</TableHead>
         </TableRow>
       </TableHeader>
