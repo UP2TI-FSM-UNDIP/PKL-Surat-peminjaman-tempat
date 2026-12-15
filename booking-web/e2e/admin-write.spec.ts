@@ -62,12 +62,13 @@ test('admin menambah ruang uji lalu membersihkannya via API', async ({ page, req
     await page.goto('./admin/rooms');
     await page.getByRole('button', { name: 'Tambah Ruang' }).click();
     const dialog = page.getByRole('dialog');
-    await dialog.getByLabel('Kode Ruangan').fill(code);
-    await dialog.getByLabel('Nama Ruangan').fill('Ruang E2E');
-    await dialog.getByLabel('Kapasitas Ruangan (opsional)').fill('30');
-    await dialog.getByLabel('Boleh dibooking Senin–Jumat').check();
-    await dialog.getByLabel('Grup sekat').fill('E2E');
-    await dialog.getByLabel('Posisi sekat').fill('1');
+    await dialog.getByLabel('Kode ruangan').fill(code);
+    await dialog.getByLabel('Nama ruangan').fill('Ruang E2E');
+    await dialog.getByLabel('Kapasitas', { exact: true }).fill('30');
+    await dialog.getByLabel('Boleh dipinjam Senin–Jumat').check();
+    await dialog.getByLabel('Grup sekat').click();
+    await page.getByRole('option', { name: /Buat grup baru/ }).click();
+    await dialog.getByLabel('Nama grup baru').fill('E2E');
     await dialog.getByRole('button', { name: 'Tambah', exact: true }).click();
 
     await expect(page.getByRole('cell', { name: code, exact: true })).toBeVisible();
