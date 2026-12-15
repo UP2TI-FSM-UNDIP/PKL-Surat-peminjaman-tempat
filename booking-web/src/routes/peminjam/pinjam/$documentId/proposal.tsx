@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { ReactNode } from 'react';
+import type { DragEvent, ReactNode } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
@@ -24,6 +24,17 @@ import { documentKey } from '@/types/document';
 import type { ProposalFormValues } from '@/features/bookings/proposalForm.types';
 
 export const Route = createFileRoute('/peminjam/pinjam/$documentId/proposal')({ component: ProposalPage });
+
+const PROPOSAL_MAX_BYTES = 20 * 1024 * 1024;
+
+function validateProposalFile(candidate: File): string | null {
+  const isPdf =
+    candidate.type === 'application/pdf' ||
+    (!candidate.type && candidate.name.toLowerCase().endsWith('.pdf'));
+  if (!isPdf) return 'Hanya file PDF yang diperbolehkan.';
+  if (candidate.size > PROPOSAL_MAX_BYTES) return 'Ukuran file maksimal 20 MB.';
+  return null;
+}
 
 function formatFileSize(bytes?: number | null): string | null {
   if (!bytes || bytes <= 0) return null;
@@ -42,6 +53,8 @@ function ProposalPage() {
   const [open, setOpen] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [slotConflicts, setSlotConflicts] = useState<AvailabilityBatchSlot[]>([]);
+  const [dragOver, setDragOver] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
   const hydratedDocumentId = useRef<number | null>(null);
 
   const documentQuery = useQuery({ queryKey: ['document', id], queryFn: () => documentService.getDocument(id) });
@@ -51,6 +64,38 @@ function ProposalPage() {
   const editable = document?.status === 'DRAFT' || document?.status === 'REVISION';
   const savedProposalName = (document?.content as ReservationContent | undefined)?.proposal_filename ?? null;
   const savedProposalSize = formatFileSize((document?.content as ReservationContent | undefined)?.proposal_size);
+
+  const handleProposalFile = (candidate: File | null) => {
+    if (!candidate) return;
+    const error = validateProposalFile(candidate);
+    if (error) {
+      setFileError(error);
+      return;
+    }
+    setFileError(null);
+    setFile(candidate);
+    setDirty(true);
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLLabelElement>) => {
+    if (!editable) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+    setDragOver(true);
+  };
+
+  const handleDragLeave = (event: DragEvent<HTMLLabelElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+    setDragOver(false);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLLabelElement>) => {
+    if (!editable) return;
+    event.preventDefault();
+    setDragOver(false);
+    const dropped = event.dataTransfer.files?.[0] ?? null;
+    handleProposalFile(dropped);
+  };
 
   const openProposal = async () => {
     if (!document) return;
@@ -223,27 +268,34 @@ function ProposalPage() {
             <SectionTitle step={3} title="Proposal PDF" description="PDF, maks. 20 MB." />
             <label
               htmlFor="proposal"
-              className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-black/15 bg-muted/50 p-4 transition-colors hover:bg-muted"
+              onDragOver={handleDragOver}
+              onDragEnter={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border border-dashed p-4 transition-colors ${dragOver ? 'border-primary bg-[color-mix(in_srgb,var(--primary)_8%,white)] ring-2 ring-primary/30' : 'border-black/15 bg-muted/50 hover:bg-muted'}`}
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#ff3b30] text-[0.625rem] font-bold text-white">PDF</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[0.875rem] font-semibold">
-                  {file ? file.name : document.file_proposal ? (savedProposalName || 'Proposal PDF tersimpan') : 'Pilih file proposal'}
+                  {dragOver ? 'Lepaskan file di sini' : file ? file.name : document.file_proposal ? (savedProposalName || 'Proposal PDF tersimpan') : 'Pilih file proposal'}
                 </span>
                 <span className="block text-[0.8125rem] text-muted-foreground">
-                  {file ? (
+                  {dragOver ? (
+                    'File PDF, maks. 20 MB'
+                  ) : file ? (
                     `${(file.size / 1024 / 1024).toFixed(2)} MB · akan diunggah saat disimpan`
                   ) : document.file_proposal ? (
                     <>
                       {savedProposalSize ? `${savedProposalSize} · ` : ''}
                       <span className="font-medium text-[var(--status-approved-text)]">Terunggah</span>
                     </>
-                  ) : 'Klik untuk memilih file PDF'}
+                  ) : 'Klik untuk memilih file PDF, atau seret file ke sini'}
                 </span>
               </span>
               <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[0.8125rem] font-medium ring-1 ring-black/[0.08]">{file || document.file_proposal ? 'Ganti' : 'Pilih'}</span>
             </label>
-            <input id="proposal" aria-label="Proposal PDF (maks. 20 MB)" type="file" accept="application/pdf" className="sr-only" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setDirty(true); }} />
+            <input id="proposal" aria-label="Proposal PDF (maks. 20 MB)" type="file" accept="application/pdf" className="sr-only" onChange={(event) => handleProposalFile(event.target.files?.[0] ?? null)} />
+            {fileError && <p className="text-xs text-destructive">{fileError}</p>}
             {!file && document.file_proposal && (
               <div className="flex justify-end">
                 <button type="button" onClick={openProposal} className="text-xs font-medium text-primary underline underline-offset-2">Lihat</button>
