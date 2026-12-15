@@ -167,9 +167,53 @@ class ReservationService
     /** Batalkan dokumen APPROVED yang belum dimulai beserta seluruh booking-nya. */
     public function cancelApprovedDocument(Document $document, User $user, string $reason): Document
     {
-        $this->markCancelled($document, $user, $reason, $reason, ['PENDING', 'APPROVED']);
+        $cancelled = DB::transaction(function () use ($document, $user, $reason) {
+            $locked = Document::whereKey($document->getKey())->lockForUpdate()->firstOrFail();
+            $bookings = $locked->roomBookings()->lockForUpdate()->get();
 
-        return $document->fresh(['roomBookings', 'logs']);
+            if ($locked->status !== 'APPROVED') {
+                throw ValidationException::withMessages([
+                    'status' => ['Hanya peminjaman berstatus Disetujui yang dapat dibatalkan.'],
+                ]);
+            }
+
+            if ($bookings->contains(fn (RoomBooking $booking) => $booking->status === 'COMPLETED')) {
+                throw ValidationException::withMessages([
+                    'status' => ['Peminjaman yang sudah selesai tidak dapat dibatalkan.'],
+                ]);
+            }
+
+            $start = $this->earliestStartFromBookings($bookings->whereIn('status', ['PENDING', 'APPROVED']));
+
+            if (!$start || !CarbonImmutable::now('Asia/Jakarta')->lt($start)) {
+                throw ValidationException::withMessages([
+                    'status' => ['Peminjaman sudah dimulai atau tidak memiliki jadwal.'],
+                ]);
+            }
+
+            $locked->update([
+                'status' => 'CANCELLED',
+                'cancelled_at' => now(),
+                'cancelled_by' => $user->id,
+                'current_holder_id' => null,
+            ]);
+            $locked->roomBookings()->whereIn('status', ['PENDING', 'APPROVED'])->update([
+                'status' => 'CANCELLED',
+                'cancelled_at' => now(),
+                'cancelled_by' => $user->id,
+                'rejection_reason' => $reason,
+            ]);
+            DocumentLog::create([
+                'document_id' => $locked->id,
+                'user_id' => $user->id,
+                'action' => 'CANCELLED',
+                'note' => $reason,
+            ]);
+
+            return $locked;
+        });
+
+        return $cancelled->fresh(['roomBookings', 'logs']);
     }
 
     /** Daftar dokumen APPROVED yang booking pertamanya belum dimulai. */
@@ -189,7 +233,13 @@ class ReservationService
             ->orderBy('id')
             ->get()
             ->filter(function (Document $document) use ($now) {
-                $start = $this->earliestBookingStart($document);
+                if ($document->roomBookings->contains(fn (RoomBooking $booking) => $booking->status === 'COMPLETED')) {
+                    return false;
+                }
+
+                $start = $this->earliestStartFromBookings(
+                    $document->roomBookings->whereIn('status', ['PENDING', 'APPROVED'])
+                );
 
                 return $start !== null && $now->lt($start);
             })
@@ -200,16 +250,27 @@ class ReservationService
     public function earliestBookingStart(Document $document): ?CarbonImmutable
     {
         $first = $document->roomBookings()
+            ->whereIn('status', ['PENDING', 'APPROVED'])
             ->orderBy('booking_date')
             ->orderBy('start_time')
             ->first();
 
-        if (!$first) {
-            return null;
-        }
+        return $first ? $this->bookingStart($first) : null;
+    }
 
+    private function earliestStartFromBookings(\Illuminate\Support\Collection $bookings): ?CarbonImmutable
+    {
+        $first = $bookings
+            ->sortBy(fn (RoomBooking $booking) => $booking->booking_date->format('Y-m-d') . ' ' . substr($booking->start_time, 0, 5))
+            ->first();
+
+        return $first ? $this->bookingStart($first) : null;
+    }
+
+    private function bookingStart(RoomBooking $booking): CarbonImmutable
+    {
         return CarbonImmutable::parse(
-            $first->booking_date->format('Y-m-d') . ' ' . substr($first->start_time, 0, 5),
+            $booking->booking_date->format('Y-m-d') . ' ' . substr($booking->start_time, 0, 5),
             'Asia/Jakarta'
         );
     }
