@@ -169,31 +169,52 @@ export function minutesToTime(total: number): string {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
+export interface TimelineWindow {
+  startMin: number;
+  endMin: number;
+}
+
+/** Jendela linimasa: minimal 07:00–18:00, diperluas ke jam bulat terdekat bila ada booking di luar itu. */
+export function getTimelineWindow(events: CalendarEvent[]): TimelineWindow {
+  let startMin = TIMELINE_START_MINUTES;
+  let endMin = TIMELINE_END_MINUTES;
+  for (const event of getOccupyingEvents(events)) {
+    const start = timeToMinutes(event.start_time);
+    const end = timeToMinutes(event.end_time);
+    const roundedStart = Math.floor(start / 60) * 60;
+    const roundedEnd = Math.ceil(end / 60) * 60;
+    if (roundedStart < startMin) startMin = roundedStart;
+    if (roundedEnd > endMin) endMin = roundedEnd;
+  }
+  return { startMin, endMin };
+}
+
 export interface TimelineBlock {
   event: CalendarEvent;
   startMin: number;
   endMin: number;
-  /** Posisi relatif dalam persen terhadap rentang 07:00–18:00. */
+  /** Posisi relatif dalam persen terhadap jendela linimasa. */
   leftPct: number;
   widthPct: number;
   lane: number;
 }
 
 /** Susun blok peminjaman pada linimasa harian, termasuk lajur untuk yang tumpang tindih. */
-export function layoutTimelineBlocks(events: CalendarEvent[]): {
+export function layoutTimelineBlocks(
+  events: CalendarEvent[],
+  window: TimelineWindow = getTimelineWindow(events),
+): {
   blocks: TimelineBlock[];
   lanes: number;
 } {
+  const totalMinutes = Math.max(1, window.endMin - window.startMin);
   const candidates = getOccupyingEvents(events)
     .map((event) => {
       const startMin = Math.max(
-        TIMELINE_START_MINUTES,
+        window.startMin,
         timeToMinutes(event.start_time),
       );
-      const endMin = Math.min(
-        TIMELINE_END_MINUTES,
-        timeToMinutes(event.end_time),
-      );
+      const endMin = Math.min(window.endMin, timeToMinutes(event.end_time));
       return { event, startMin, endMin };
     })
     .filter((item) => item.endMin > item.startMin)
@@ -217,10 +238,8 @@ export function layoutTimelineBlocks(events: CalendarEvent[]): {
       ...item,
       lane,
       leftPct:
-        ((item.startMin - TIMELINE_START_MINUTES) / TIMELINE_TOTAL_MINUTES) *
-        100,
-      widthPct:
-        ((item.endMin - item.startMin) / TIMELINE_TOTAL_MINUTES) * 100,
+        ((item.startMin - window.startMin) / totalMinutes) * 100,
+      widthPct: ((item.endMin - item.startMin) / totalMinutes) * 100,
     };
   });
 

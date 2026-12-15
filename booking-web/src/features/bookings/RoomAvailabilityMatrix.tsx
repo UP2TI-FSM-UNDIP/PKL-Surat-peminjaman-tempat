@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
@@ -26,11 +26,10 @@ import { DayBookingsModal } from './DayBookingsModal';
 import {
   buildRoomAvailability,
   eachDate,
+  getTimelineWindow,
   layoutTimelineBlocks,
   minutesToTime,
   OCCUPYING_STATUSES,
-  TIMELINE_END_MINUTES,
-  TIMELINE_START_MINUTES,
   TIMELINE_STEP_MINUTES,
   type OccupyingStatus,
   type RoomAvailabilityRow,
@@ -185,6 +184,15 @@ export function RoomAvailabilityMatrix({
     onSelectDate(date);
   };
 
+  const handleFromChange = (next: string) => {
+    setFrom(next);
+    if (!next) return;
+    const start = parseISO(next);
+    if (Number.isNaN(start.getTime())) return;
+    const limit = format(addDays(start, MAX_RANGE_DAYS - 1), 'yyyy-MM-dd');
+    if (to && (to < next || to > limit)) setTo(next);
+  };
+
   const openDayList = (roomId: number, date: string) => {
     setDayList({ roomId, date });
   };
@@ -203,8 +211,7 @@ export function RoomAvailabilityMatrix({
             <DateInput
               id='availability-from'
               value={from}
-              onChange={setFrom}
-              max={maxTo}
+              onChange={handleFromChange}
               aria-label='Tanggal Dari'
             />
           </div>
@@ -366,8 +373,10 @@ export function RoomAvailabilityMatrix({
             <SingleDayTimeline
               rows={visibleRows}
               date={dates[0]}
+              today={today}
               events={events}
               onOpenDayList={openDayList}
+              onSelectDate={openDate}
             />
           ) : (
             <RangeMatrixTable
@@ -525,24 +534,37 @@ function RangeMatrixTable({
 function SingleDayTimeline({
   rows,
   date,
+  today,
   events,
   onOpenDayList,
+  onSelectDate,
 }: {
   rows: RoomAvailabilityRow<Room>[];
   date: string;
+  today: string;
   events: CalendarEvent[];
   onOpenDayList: (roomId: number, date: string) => void;
+  onSelectDate: (date: string) => void;
 }) {
-  const slotCount =
-    (TIMELINE_END_MINUTES - TIMELINE_START_MINUTES) / TIMELINE_STEP_MINUTES;
+  const dayEvents = events.filter((event) => event.booking_date === date);
+  const window = getTimelineWindow(dayEvents);
+  const totalMinutes = Math.max(1, window.endMin - window.startMin);
+  const slotCount = Math.max(
+    1,
+    Math.ceil(totalMinutes / TIMELINE_STEP_MINUTES),
+  );
+  const timelineMinWidth = Math.max(660, slotCount * 30);
   const hours: number[] = [];
-  for (
-    let minute = TIMELINE_START_MINUTES;
-    minute < TIMELINE_END_MINUTES;
-    minute += 60
-  ) {
+  for (let minute = window.startMin; minute < window.endMin; minute += 60) {
     hours.push(minute);
   }
+  const dateSelectable = date >= today;
+
+  const handleTrackClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!dateSelectable) return;
+    if ((event.target as HTMLElement).closest('button')) return;
+    onSelectDate(date);
+  };
 
   return (
     <div className='max-w-full overflow-x-auto rounded-xl border border-border'>
@@ -553,13 +575,16 @@ function SingleDayTimeline({
           >
             Ruang
           </div>
-          <div className='relative h-9 min-w-[660px] flex-1'>
+          <div
+            className='relative h-9 flex-1'
+            style={{ minWidth: `${timelineMinWidth}px` }}
+          >
             {hours.map((minute) => (
               <span
                 key={minute}
                 className='absolute top-1/2 -translate-y-1/2 pl-1 text-[0.6875rem] tabular-nums text-muted-foreground'
                 style={{
-                  left: `${((minute - TIMELINE_START_MINUTES) / (TIMELINE_END_MINUTES - TIMELINE_START_MINUTES)) * 100}%`,
+                  left: `${((minute - window.startMin) / totalMinutes) * 100}%`,
                 }}
               >
                 {minutesToTime(minute)}
@@ -569,11 +594,10 @@ function SingleDayTimeline({
         </div>
 
         {rows.map((row) => {
-          const roomEvents = events.filter(
-            (event) =>
-              event.booking_date === date && event.room.id === row.room.id,
+          const roomEvents = dayEvents.filter(
+            (event) => event.room.id === row.room.id,
           );
-          const { blocks, lanes } = layoutTimelineBlocks(roomEvents);
+          const { blocks, lanes } = layoutTimelineBlocks(roomEvents, window);
           const trackHeight = Math.max(52, lanes * 28 + 12);
           return (
             <div
@@ -584,14 +608,24 @@ function SingleDayTimeline({
                 <RoomLabel room={row.room} />
               </div>
               <div
-                className='relative min-w-[660px] flex-1'
+                className={`relative flex-1 ${dateSelectable ? 'cursor-pointer' : ''}`}
                 style={{
+                  minWidth: `${timelineMinWidth}px`,
                   height: `${trackHeight}px`,
                   backgroundColor:
                     'color-mix(in srgb, var(--status-approved) 6%, white)',
                 }}
+                onClick={handleTrackClick}
+                title={
+                  dateSelectable
+                    ? 'Klik area kosong untuk mengajukan peminjaman'
+                    : undefined
+                }
               >
-                <div aria-hidden='true' className='absolute inset-0 flex'>
+                <div
+                  aria-hidden='true'
+                  className='pointer-events-none absolute inset-0 flex'
+                >
                   {Array.from({ length: slotCount }, (_, index) => (
                     <div
                       key={index}
@@ -602,14 +636,16 @@ function SingleDayTimeline({
                 {blocks.map((block) => {
                   const meta =
                     CALENDAR_STATUS_META[block.event.display_status];
+                  const startLabel = block.event.start_time.slice(0, 5);
+                  const endLabel = block.event.end_time.slice(0, 5);
                   const label =
-                    block.event.title || `${minutesToTime(block.startMin)}–${minutesToTime(block.endMin)}`;
+                    block.event.title || `${startLabel}–${endLabel}`;
                   return (
                     <button
                       key={block.event.id}
                       type='button'
                       onClick={() => onOpenDayList(row.room.id, date)}
-                      title={`${minutesToTime(block.startMin)}–${minutesToTime(block.endMin)} · ${label} · ${meta.label}`}
+                      title={`${startLabel}–${endLabel} · ${label} · ${meta.label}`}
                       className='absolute overflow-hidden rounded-md px-1.5 text-left text-[0.6875rem] font-medium leading-none text-foreground shadow-sm transition-shadow hover:ring-2 hover:ring-black/10'
                       style={{
                         left: `${block.leftPct}%`,

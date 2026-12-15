@@ -3,6 +3,7 @@ import {
   buildRoomAvailability,
   eachDate,
   getOccupyingEvents,
+  getTimelineWindow,
   highestOccupyingStatus,
   isOccupyingStatus,
   layoutTimelineBlocks,
@@ -170,7 +171,7 @@ describe('ketersediaan ruang', () => {
       event('1', 'active', { start_time: '08:00', end_time: '10:00' }),
       event('2', 'process', { start_time: '09:00', end_time: '11:00' }),
       event('3', 'cancelled', { start_time: '07:00', end_time: '08:00' }),
-      event('4', 'completed', { start_time: '06:00', end_time: '07:00' }),
+      event('4', 'cancelled', { start_time: '06:00', end_time: '07:00' }),
       event('5', 'reservation', { start_time: '12:00', end_time: '13:00' }),
     ]);
 
@@ -186,11 +187,49 @@ describe('ketersediaan ruang', () => {
     expect(blocks[1]).toMatchObject({ lane: 1 });
     expect(blocks[2]).toMatchObject({ lane: 0, startMin: 720, endMin: 780 });
 
-    const clamped = layoutTimelineBlocks([
+    const outside = layoutTimelineBlocks([
       event('6', 'active', { start_time: '06:00', end_time: '07:30' }),
       event('7', 'active', { start_time: '17:30', end_time: '19:00' }),
     ]).blocks;
-    expect(clamped[0]).toMatchObject({ startMin: 420, endMin: 450 });
-    expect(clamped[1]).toMatchObject({ startMin: 1050, endMin: 1080 });
+    expect(outside[0]).toMatchObject({
+      startMin: 360,
+      endMin: 450,
+      leftPct: 0,
+      widthPct: (90 / 780) * 100,
+    });
+    expect(outside[1]).toMatchObject({
+      startMin: 1050,
+      endMin: 1140,
+      leftPct: (690 / 780) * 100,
+      widthPct: (90 / 780) * 100,
+    });
+  });
+
+  it('memperluas jendela linimasa untuk peminjaman 18:00–20:00', () => {
+    const dayEvents = [
+      event('1', 'active', { start_time: '18:00', end_time: '20:00' }),
+    ];
+    expect(getTimelineWindow(dayEvents)).toEqual({
+      startMin: 420,
+      endMin: 1200,
+    });
+
+    const { blocks, lanes } = layoutTimelineBlocks(dayEvents);
+    expect(lanes).toBe(1);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]).toMatchObject({
+      startMin: 1080,
+      endMin: 1200,
+      leftPct: (660 / 780) * 100,
+      widthPct: (120 / 780) * 100,
+    });
+  });
+
+  it('membulatkan jendela linimasa ke jam terdekat', () => {
+    expect(
+      getTimelineWindow([
+        event('1', 'active', { start_time: '06:20', end_time: '07:10' }),
+      ]),
+    ).toEqual({ startMin: 360, endMin: 1080 });
   });
 });

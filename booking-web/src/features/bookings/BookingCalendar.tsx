@@ -192,6 +192,7 @@ export default function BookingCalendar() {
       | undefined;
 
     if (!event) return;
+    setModalSource(null);
     openEvent(event);
   };
 
@@ -225,7 +226,10 @@ export default function BookingCalendar() {
           <SegmentedControl
             ariaLabel='Tampilan kalender'
             value={viewMode}
-            onChange={setViewMode}
+            onChange={(mode) => {
+              setViewMode(mode);
+              setModalSource(null);
+            }}
             options={[
               { value: 'date', label: 'Tanggal' },
               { value: 'room', label: 'Ruang' },
@@ -349,6 +353,7 @@ export default function BookingCalendar() {
             moreLinkContent={(arg) => `+${arg.num} lainnya`}
             moreLinkClick={(arg) => {
               // Ganti popover bawaan (berantakan bila event banyak) dengan tabel semua peminjaman hari itu.
+              setModalSource(null);
               setDayListMode('all');
               setDayListDate(format(arg.date, 'yyyy-MM-dd'));
               setIsDayListOpen(true);
@@ -386,7 +391,7 @@ export default function BookingCalendar() {
         documents={modalDocuments}
         onSelect={(event) => {
           setIsDayListOpen(false);
-          openEvent(event);
+          openEvent(event, modalSource ?? undefined);
         }}
       />
 

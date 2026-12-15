@@ -294,7 +294,11 @@ function ProposalPage() {
               </span>
               <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[0.8125rem] font-medium ring-1 ring-black/[0.08]">{file || document.file_proposal ? 'Ganti' : 'Pilih'}</span>
             </label>
-            <input id="proposal" aria-label="Proposal PDF (maks. 20 MB)" type="file" accept="application/pdf" className="sr-only" onChange={(event) => handleProposalFile(event.target.files?.[0] ?? null)} />
+            <input id="proposal" aria-label="Proposal PDF (maks. 20 MB)" type="file" accept="application/pdf" className="sr-only" onChange={(event) => {
+                event.stopPropagation();
+                handleProposalFile(event.target.files?.[0] ?? null);
+                event.target.value = '';
+              }} />
             {fileError && <p className="text-xs text-destructive">{fileError}</p>}
             {!file && document.file_proposal && (
               <div className="flex justify-end">
