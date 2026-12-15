@@ -66,15 +66,15 @@ export function TopBar({ onLoginClick, actionLabel = 'Login' }: TopBarProps) {
       <div className='flex items-center gap-2 sm:gap-4'>
         {user ? (
           <>
+            <div className='hidden text-right leading-tight sm:block'>
+              <p className='text-[13px] font-semibold text-foreground'>{user.name}</p>
+              <p className='text-xs text-muted-foreground'>{user.role?.name ?? 'User'}</p>
+            </div>
             {app?.devLogin && (
               <Suspense fallback={null}>
                 <DevAccountSwitcher currentUserId={user.id} />
               </Suspense>
             )}
-            <div className='hidden text-right leading-tight sm:block'>
-              <p className='text-[13px] font-semibold text-foreground'>{user.name}</p>
-              <p className='text-xs text-muted-foreground'>{user.role?.name ?? 'User'}</p>
-            </div>
             <button
               onClick={logout}
               className='inline-flex h-8 items-center gap-2 rounded-full bg-secondary px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-[#e3e3e8] active:scale-[0.98]'
