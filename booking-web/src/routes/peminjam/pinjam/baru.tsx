@@ -1,5 +1,6 @@
 import { documentKey } from '@/types/document';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { toast } from 'sonner';
 import { ReservationWizardForm } from '@/features/bookings/ReservationWizardForm';
 
 export type JenisPengajuan = 'reservasi' | 'pinjam';
@@ -38,7 +39,17 @@ function NewReservationPage() {
         intent={isPinjam ? 'submit' : 'reservation'}
         submitLabel={isPinjam ? 'Lanjut ke Proposal' : 'Simpan Reservasi'}
         initialDate={tanggal}
-        onSuccess={(document) => navigate({ to: '/peminjam/pinjam/$documentId/proposal', params: { documentId: documentKey(document) } })}
+        onSuccess={(document) => {
+          const documentId = documentKey(document);
+          navigate({ to: '/peminjam/pinjam', search: { status: '' } });
+          toast.success('Reservasi berhasil disimpan.', {
+            duration: 10000,
+            action: {
+              label: 'Lengkapi proposal',
+              onClick: () => navigate({ to: '/peminjam/pinjam/$documentId/proposal', params: { documentId } }),
+            },
+          });
+        }}
       />
     </div>
   );
