@@ -8,14 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { DragEvent, ReactNode } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { AxiosError } from 'axios';
 import { documentService } from '@/services/document.service';
 import { reservationService } from '@/services/reservation.service';
 import { buildProposalFormData } from '@/lib/proposalForm';
-import { missingLabels } from '@/lib/completeness';
 import { getErrorMessage, getErrorStatus } from '@/lib/errors';
 import { EquipmentEditor } from '@/features/bookings/EquipmentEditor';
 import { ReservationSummaryCard } from '@/features/bookings/ReservationSummaryCard';
@@ -116,6 +115,8 @@ function ProposalPage() {
   };
 
   const { register, control, handleSubmit, reset, formState: { errors } } = useForm<ProposalFormValues>({
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
     defaultValues: { event_name: '', event_nature: '', event_form: '', objectives: '', benefits: '', target_audience: '', equipment_items: [] },
   });
   const equipment = useWatch({ control, name: 'equipment_items' }) ?? [];
@@ -239,22 +240,22 @@ function ProposalPage() {
             <SectionTitle step={1} title="Detail kegiatan" description="Sesuai proposal kegiatan." />
             <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
               <ProposalField id="event_name" label="Nama kegiatan" error={errors.event_name?.message} className="md:col-span-2">
-                <Input id="event_name" placeholder="Contoh: Seminar Nasional Matematika 2026" {...register('event_name', { required: 'Wajib diisi' })} />
+                <Input id="event_name" placeholder="Contoh: Seminar Nasional Matematika 2026" {...register('event_name', { validate: (value) => value.trim().length > 0 || 'Wajib diisi' })} />
               </ProposalField>
-              <ProposalField id="event_nature" label="Sifat kegiatan" hint="Mis. akademik, non-akademik, internal">
-                <Input id="event_nature" placeholder="Contoh: Akademik" {...register('event_nature')} />
+              <ProposalField id="event_nature" label="Sifat kegiatan" hint="Mis. akademik, non-akademik, internal" error={errors.event_nature?.message}>
+                <Input id="event_nature" placeholder="Contoh: Akademik" {...register('event_nature', { validate: (value) => value.trim().length > 0 || 'Wajib diisi' })} />
               </ProposalField>
-              <ProposalField id="event_form" label="Bentuk kegiatan" hint="Mis. seminar, rapat, lomba, workshop">
-                <Input id="event_form" placeholder="Contoh: Seminar" {...register('event_form')} />
+              <ProposalField id="event_form" label="Bentuk kegiatan" hint="Mis. seminar, rapat, lomba, workshop" error={errors.event_form?.message}>
+                <Input id="event_form" placeholder="Contoh: Seminar" {...register('event_form', { validate: (value) => value.trim().length > 0 || 'Wajib diisi' })} />
               </ProposalField>
-              <ProposalField id="target_audience" label="Sasaran peserta" className="md:col-span-2">
-                <Input id="target_audience" placeholder="Contoh: Mahasiswa FSM angkatan 2024" {...register('target_audience')} />
+              <ProposalField id="target_audience" label="Sasaran peserta" className="md:col-span-2" error={errors.target_audience?.message}>
+                <Input id="target_audience" placeholder="Contoh: Mahasiswa FSM angkatan 2024" {...register('target_audience', { validate: (value) => value.trim().length > 0 || 'Wajib diisi' })} />
               </ProposalField>
               <ProposalField id="objectives" label="Tujuan kegiatan" error={errors.objectives?.message}>
-                <Textarea id="objectives" rows={3} placeholder="Apa yang ingin dicapai dari kegiatan ini" {...register('objectives', { required: 'Wajib diisi' })} />
+                <Textarea id="objectives" rows={3} placeholder="Apa yang ingin dicapai dari kegiatan ini" {...register('objectives', { validate: (value) => value.trim().length > 0 || 'Wajib diisi' })} />
               </ProposalField>
-              <ProposalField id="benefits" label="Manfaat">
-                <Textarea id="benefits" rows={3} placeholder="Manfaat bagi peserta" {...register('benefits')} />
+              <ProposalField id="benefits" label="Manfaat" error={errors.benefits?.message}>
+                <Textarea id="benefits" rows={3} placeholder="Manfaat bagi peserta" {...register('benefits', { validate: (value) => value.trim().length > 0 || 'Wajib diisi' })} />
               </ProposalField>
             </div>
           </section>
@@ -308,21 +309,6 @@ function ProposalPage() {
           </section>
 
           <ReservationSummaryCard document={document} summary={summary} />
-
-          {summary && (
-            <Card>
-              <CardHeader><CardTitle className="text-base">Kelengkapan proposal</CardTitle></CardHeader>
-              <CardContent>
-                {summary.completeness.is_complete ? (
-                  <p className="text-sm text-green-700">Proposal lengkap.</p>
-                ) : (
-                  <ul className="list-disc pl-5 text-sm text-destructive">
-                    {missingLabels(summary.completeness.missing_fields).map((label) => <li key={label}>{label}</li>)}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
-          )}
 
           {submitError && <p className="text-sm text-destructive">{submitError}</p>}
           {slotConflicts.length > 0 && (
