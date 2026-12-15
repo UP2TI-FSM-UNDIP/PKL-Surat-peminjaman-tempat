@@ -1,6 +1,6 @@
 import api from '@/lib/axios';
 
-export type RoomType = 'KELAS' | 'SIDANG' | 'PENDOPO' | 'STUDIO' | 'LAB' | 'AULA' | 'LAINNYA';
+export type RoomType = 'KELAS' | 'SIDANG' | 'PENDOPO' | 'STUDIO' | 'LAB' | 'AULA' | 'LAPANGAN' | 'LAINNYA';
 
 export const ROOM_TYPES: RoomType[] = [
   'KELAS',
@@ -9,6 +9,7 @@ export const ROOM_TYPES: RoomType[] = [
   'STUDIO',
   'LAB',
   'AULA',
+  'LAPANGAN',
   'LAINNYA',
 ];
 

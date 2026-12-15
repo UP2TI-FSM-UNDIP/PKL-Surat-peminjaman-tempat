@@ -20,6 +20,7 @@ class Room extends Model
         'STUDIO',
         'LAB',
         'AULA',
+        'LAPANGAN',
         'LAINNYA',
     ];
 

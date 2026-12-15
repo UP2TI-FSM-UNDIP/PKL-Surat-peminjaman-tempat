@@ -75,6 +75,14 @@ class SpecialRoomsSeeder extends Seeder
             'max_end' => '18:00',
             'description' => 'Venue fakultas; kapasitas dan foto menunggu data FSM.',
         ],
+        [
+            'code' => 'LAP-BV',
+            'name' => 'Lapangan Basket/Voli',
+            'capacity' => null,
+            'type' => 'LAPANGAN',
+            'max_end' => '18:00',
+            'description' => 'Venue fakultas; kapasitas menunggu data FSM.',
+        ],
     ];
 
     public function run(): void
