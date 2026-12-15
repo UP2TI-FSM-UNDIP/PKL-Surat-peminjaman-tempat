@@ -134,20 +134,18 @@ export default function UsersPage({ users, pagination, filters: initial, roles, 
         </div>
 
         <div className="relative overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
-          <div className="overflow-x-auto">
-            <UserTable
-              users={users}
-              offset={(pagination.current_page - 1) * pagination.per_page}
-              filtered={isFiltered}
-              expandedUserId={expandedUserId}
-              onToggle={(id) => setExpandedUserId((current) => (current === id ? null : id))}
-              onEdit={handleEdit}
-              onDelete={(user) => {
-                setSelectedUser(user);
-                setDialog('delete');
-              }}
-            />
-          </div>
+          <UserTable
+            users={users}
+            offset={(pagination.current_page - 1) * pagination.per_page}
+            filtered={isFiltered}
+            expandedUserId={expandedUserId}
+            onToggle={(id) => setExpandedUserId((current) => (current === id ? null : id))}
+            onEdit={handleEdit}
+            onDelete={(user) => {
+              setSelectedUser(user);
+              setDialog('delete');
+            }}
+          />
         </div>
 
         <UserPagination
