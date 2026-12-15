@@ -120,15 +120,15 @@ export function DateInput({
               months: 'flex flex-col',
               month: 'space-y-2',
               month_caption: 'flex h-8 items-center px-1',
-              caption_label: 'text-[14px] font-semibold capitalize',
+              caption_label: 'text-[0.875rem] font-semibold capitalize',
               nav: 'absolute right-0 top-0 flex items-center gap-1',
               button_previous: 'inline-flex size-8 items-center justify-center rounded-full text-foreground hover:bg-muted disabled:opacity-30',
               button_next: 'inline-flex size-8 items-center justify-center rounded-full text-foreground hover:bg-muted disabled:opacity-30',
               month_grid: 'w-full border-collapse',
               weekdays: 'flex',
-              weekday: 'w-9 text-center text-[11px] font-medium uppercase text-muted-foreground',
+              weekday: 'w-9 text-center text-[0.6875rem] font-medium uppercase text-muted-foreground',
               week: 'mt-1 flex w-full',
-              day: 'size-9 p-0 text-center text-[13px]',
+              day: 'size-9 p-0 text-center text-[0.8125rem]',
               day_button:
                 'inline-flex size-9 items-center justify-center rounded-full tabular-nums transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
               selected: '[&>button]:bg-primary [&>button]:font-semibold [&>button]:text-white [&>button]:hover:bg-primary',
@@ -141,7 +141,7 @@ export function DateInput({
           <div className='mt-2 flex justify-between border-t border-border pt-2'>
             <button
               type='button'
-              className='rounded-full px-2.5 py-1 text-[13px] font-medium text-muted-foreground hover:bg-muted'
+              className='rounded-full px-2.5 py-1 text-[0.8125rem] font-medium text-muted-foreground hover:bg-muted'
               onClick={() => {
                 onChange('');
                 setOpen(false);
@@ -151,7 +151,7 @@ export function DateInput({
             </button>
             <button
               type='button'
-              className='rounded-full px-2.5 py-1 text-[13px] font-medium text-primary hover:bg-primary/10'
+              className='rounded-full px-2.5 py-1 text-[0.8125rem] font-medium text-primary hover:bg-primary/10'
               onClick={() => {
                 onChange(format(new Date(), 'yyyy-MM-dd'));
                 setOpen(false);

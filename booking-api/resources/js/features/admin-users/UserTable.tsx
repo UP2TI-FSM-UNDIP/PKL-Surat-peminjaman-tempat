@@ -20,18 +20,18 @@ interface Props {
   onDelete: (user: User) => void;
 }
 
-const cell = 'py-2 text-xs sm:py-3 sm:text-sm';
+const cell = 'py-2 sm:py-3 text-sm';
 
 export function UserTable({ users, offset, filtered, expandedUserId, onToggle, onEdit, onDelete }: Props) {
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="w-8 text-center text-xs sm:w-12.5 sm:text-sm">No</TableHead>
-          <TableHead className="text-xs sm:text-sm">Nama</TableHead>
-          <TableHead className="hidden text-xs sm:table-cell sm:text-sm">Email</TableHead>
-          <TableHead className="text-xs sm:text-sm">Role</TableHead>
-          <TableHead className="w-20 text-center text-xs sm:w-auto sm:text-sm">Aksi</TableHead>
+          <TableHead className="w-8 text-center sm:w-12.5 text-sm">No</TableHead>
+          <TableHead className="text-sm">Nama</TableHead>
+          <TableHead className="hidden sm:table-cell text-sm">Email</TableHead>
+          <TableHead className="text-sm">Role</TableHead>
+          <TableHead className="w-20 text-center sm:w-auto text-sm">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -50,11 +50,11 @@ export function UserTable({ users, offset, filtered, expandedUserId, onToggle, o
                   <TableCell className={`text-center font-medium ${cell}`}>{offset + index + 1}</TableCell>
                   <TableCell className={`font-medium text-gray-900 ${cell}`}>
                     <div>{user.name}</div>
-                    <div className="mt-0.5 text-[10px] text-gray-500 sm:hidden">{user.email}</div>
+                    <div className="mt-0.5 text-[0.625rem] text-gray-500 sm:hidden">{user.email}</div>
                   </TableCell>
                   <TableCell className={`hidden text-gray-500 sm:table-cell ${cell}`}>{user.email}</TableCell>
                   <TableCell className={`text-gray-500 ${cell}`}>
-                    <span className="inline-flex items-center rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 sm:px-2.5 sm:text-xs">
+                    <span className="inline-flex items-center rounded-full bg-blue-100 px-1.5 py-0.5 font-medium text-blue-700 sm:px-2.5 text-xs">
                       {user.role?.name || '-'}
                     </span>
                   </TableCell>

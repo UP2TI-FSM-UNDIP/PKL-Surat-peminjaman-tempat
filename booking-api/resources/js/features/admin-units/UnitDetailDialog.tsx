@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function UnitDetailDialog({ open, onOpenChange, unit, members, isLoading }: Props) {
-  const heading = 'mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground';
+  const heading = 'mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground';
 
   return (
     <FormDialog
@@ -29,7 +29,7 @@ export function UnitDetailDialog({ open, onOpenChange, unit, members, isLoading 
         <div className="space-y-4">
           <DetailGrid
             items={[
-              ['Kode', <code className="rounded bg-muted px-1.5 py-0.5 text-[13px]">{unit.code}</code>],
+              ['Kode', <code className="rounded bg-muted px-1.5 py-0.5 text-[0.8125rem]">{unit.code}</code>],
               ['Kategori', <CategoryBadge category={unit.category} />],
               ['Unit induk', unit.parent ? `${unit.parent.name} (${unit.parent.code})` : null, true],
               ['Deskripsi', unit.description, true],
@@ -50,18 +50,18 @@ export function UnitDetailDialog({ open, onOpenChange, unit, members, isLoading 
           <div className="border-t border-black/[0.06] pt-4">
             <h3 className={heading}>Pengguna di unit ini{members.length > 0 ? ` (${members.length})` : ''}</h3>
             {isLoading ? (
-              <p className="text-[13px] text-muted-foreground">Memuat…</p>
+              <p className="text-[0.8125rem] text-muted-foreground">Memuat…</p>
             ) : members.length > 0 ? (
               <ul className="divide-y divide-black/[0.05] overflow-hidden rounded-xl bg-muted/60">
                 {members.map((user) => (
                   <li key={user.id} className="flex min-w-0 items-center justify-between gap-3 px-3 py-2">
-                    <span className="truncate text-[13px] font-medium">{user.name}</span>
+                    <span className="truncate text-[0.8125rem] font-medium">{user.name}</span>
                     <span className="truncate text-xs text-muted-foreground">{user.email}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-[13px] text-muted-foreground">Belum ada pengguna.</p>
+              <p className="text-[0.8125rem] text-muted-foreground">Belum ada pengguna.</p>
             )}
           </div>
         </div>

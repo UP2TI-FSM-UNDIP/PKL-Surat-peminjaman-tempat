@@ -23,7 +23,7 @@ export function OverdueBookings({ bookings }: { bookings: AdminBooking[] }) {
       <ul className="space-y-2">
         {bookings.map((booking) => (
           <li key={booking.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-white px-3 py-2">
-            <span className="text-xs text-gray-700 sm:text-sm">
+            <span className="text-gray-700 text-sm">
               {booking.room?.code || booking.room?.name || '-'} ·{' '}
               {new Date(booking.booking_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })} ·{' '}
               {booking.booked_by_user?.name || '-'}

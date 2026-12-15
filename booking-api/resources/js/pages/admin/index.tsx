@@ -46,7 +46,7 @@ export default function AdminDashboard({ stats, calendar }: Props) {
     <RoleLayout>
       <div className="mb-4">
         <h1 className="text-xl font-semibold tracking-tight text-gray-900">Dashboard</h1>
-        <p className="text-[13px] text-gray-500">Ringkasan sistem peminjaman ruang FSM</p>
+        <p className="text-[0.8125rem] text-gray-500">Ringkasan sistem peminjaman ruang FSM</p>
       </div>
 
       <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">

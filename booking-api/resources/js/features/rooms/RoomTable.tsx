@@ -18,21 +18,21 @@ const STATUS = {
   INACTIVE: ['Nonaktif', 'bg-gray-100 text-gray-800'],
 } as const;
 
-const cell = 'py-2 text-xs sm:py-3 sm:text-sm';
+const cell = 'py-2 sm:py-3 text-sm';
 
 export function RoomTable({ rooms, emptyMessage, onDetail, onEdit, onDelete }: Props) {
   return (
     <Table className="w-full min-w-[640px]">
       <TableHeader>
         <TableRow>
-          <TableHead className="w-12 px-2 text-center text-xs sm:text-sm">No</TableHead>
-          <TableHead className="min-w-20 px-2 text-xs sm:text-sm">Kode</TableHead>
-          <TableHead className="min-w-30 px-2 text-xs sm:text-sm">Nama Ruangan</TableHead>
-          <TableHead className="w-20 px-2 text-xs sm:text-sm">Kapasitas</TableHead>
-          <TableHead className="hidden min-w-25 px-2 text-xs sm:text-sm lg:table-cell">Fasilitas</TableHead>
-          <TableHead className="w-24 px-2 text-xs sm:text-sm">Status</TableHead>
-          <TableHead className="w-28 px-2 text-xs sm:text-sm">Weekday</TableHead>
-          <TableHead className="w-24 px-2 text-center text-xs sm:text-sm">Aksi</TableHead>
+          <TableHead className="w-12 px-2 text-center text-sm">No</TableHead>
+          <TableHead className="min-w-20 px-2 text-sm">Kode</TableHead>
+          <TableHead className="min-w-30 px-2 text-sm">Nama Ruangan</TableHead>
+          <TableHead className="w-20 px-2 text-sm">Kapasitas</TableHead>
+          <TableHead className="hidden min-w-25 px-2 text-sm lg:table-cell">Fasilitas</TableHead>
+          <TableHead className="w-24 px-2 text-sm">Status</TableHead>
+          <TableHead className="w-28 px-2 text-sm">Weekday</TableHead>
+          <TableHead className="w-24 px-2 text-center text-sm">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -55,7 +55,7 @@ export function RoomTable({ rooms, emptyMessage, onDetail, onEdit, onDelete }: P
                   {Array.isArray(room.facilities) && room.facilities.length > 0 ? room.facilities.join(', ') : '-'}
                 </TableCell>
                 <TableCell className={cell}>
-                  <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium sm:px-2.5 sm:text-xs ${badge}`}>{label}</span>
+                  <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 font-medium sm:px-2.5 text-xs ${badge}`}>{label}</span>
                 </TableCell>
                 <TableCell className={cell}>
                   {room.status !== 'ACTIVE' ? (

@@ -53,7 +53,7 @@ export function DevAccountSwitcher({ currentUserId }: { currentUserId: number })
         type='button'
         onClick={() => void openDialog()}
         title='Ganti akun (dev)'
-        className='inline-flex h-8 items-center gap-2 rounded-full bg-secondary px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-[#e3e3e8] active:scale-[0.98]'
+        className='inline-flex h-8 items-center gap-2 rounded-full bg-secondary px-3.5 text-[0.8125rem] font-medium text-foreground transition-colors hover:bg-[#e3e3e8] active:scale-[0.98]'
       >
         <UserCog className='h-4 w-4' />
         <span className='hidden sm:inline'>Ganti akun</span>

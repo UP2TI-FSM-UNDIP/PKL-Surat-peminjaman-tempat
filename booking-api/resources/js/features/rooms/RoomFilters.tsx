@@ -18,7 +18,7 @@ interface Props {
   onChange: (patch: Partial<RoomFilterState>) => void;
 }
 
-const triggerClass = 'h-[38px]! rounded-lg border-gray-200 bg-white text-xs shadow-sm sm:text-sm';
+const triggerClass = 'h-[38px]! rounded-lg border-gray-200 bg-white shadow-sm text-sm';
 
 export function RoomFilters({ filters, onChange }: Props) {
   return (

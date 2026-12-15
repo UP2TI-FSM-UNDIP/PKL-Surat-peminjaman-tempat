@@ -17,7 +17,7 @@ export function UserPagination({ currentPage, totalPages, totalItems, perPage, s
 
   return (
     <div className="mt-4 flex flex-col items-center justify-between gap-4 rounded-2xl border border-black/[0.06] bg-white px-4 py-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:flex-row">
-      <div className="text-xs font-medium text-gray-600 sm:text-sm">
+      <div className="font-medium text-gray-600 text-sm">
         Menampilkan <span className="font-bold text-blue-600">{shown > 0 ? (currentPage - 1) * perPage + 1 : 0}</span> -{' '}
         <span className="font-bold text-blue-600">{Math.min(currentPage * perPage, totalItems)}</span> dari{' '}
         <span className="font-bold text-blue-600">{totalItems}</span> entri
@@ -28,7 +28,7 @@ export function UserPagination({ currentPage, totalPages, totalItems, perPage, s
           size="sm"
           onClick={() => onPage(Math.max(currentPage - 1, 1))}
           disabled={currentPage === 1}
-          className="h-8 border-gray-200 px-2 text-xs hover:bg-gray-50 sm:px-3 sm:text-sm"
+          className="h-8 border-gray-200 px-2 hover:bg-gray-50 sm:px-3 text-sm"
         >
           <ChevronLeft className="mr-1 h-4 w-4 sm:mr-2" />
           Prev
@@ -53,7 +53,7 @@ export function UserPagination({ currentPage, totalPages, totalItems, perPage, s
           size="sm"
           onClick={() => onPage(Math.min(currentPage + 1, totalPages))}
           disabled={currentPage === totalPages}
-          className="h-8 border-gray-200 px-2 text-xs hover:bg-gray-50 sm:px-3 sm:text-sm"
+          className="h-8 border-gray-200 px-2 hover:bg-gray-50 sm:px-3 text-sm"
         >
           Next
           <ChevronRight className="ml-1 h-4 w-4 sm:ml-2" />

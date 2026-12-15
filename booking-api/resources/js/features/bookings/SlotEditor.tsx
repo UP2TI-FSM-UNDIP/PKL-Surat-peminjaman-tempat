@@ -70,7 +70,7 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
 
   return (
     <div className="space-y-2">
-      <div className="hidden gap-3 px-3 text-[13px] font-medium text-foreground md:grid md:grid-cols-[28px_minmax(0,1fr)_140px_140px_36px]">
+      <div className="hidden gap-3 px-3 text-[0.8125rem] font-medium text-foreground md:grid md:grid-cols-[28px_minmax(0,1fr)_140px_140px_36px]">
         <span className="text-center text-muted-foreground">No</span>
         <span>{mode === 'one_room_many_dates' ? 'Tanggal' : 'Ruang'}</span>
         <span>Jam mulai</span>
@@ -89,7 +89,7 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
         return (
           <div key={field.id} className={`space-y-2 rounded-xl p-3 ${conflict || rowErrors[index]?.length ? 'bg-[#fdeeee]/70 ring-1 ring-destructive/20' : 'bg-muted/70'}`}>
             <div className="grid grid-cols-[1fr_1fr_36px] gap-2 md:grid-cols-[28px_minmax(0,1fr)_140px_140px_36px] md:items-center md:gap-3">
-              <span className="hidden text-center text-[13px] font-medium text-muted-foreground tabular-nums md:block">{index + 1}</span>
+              <span className="hidden text-center text-[0.8125rem] font-medium text-muted-foreground tabular-nums md:block">{index + 1}</span>
               <div className="col-span-3 md:col-span-1">
                 {mode === 'one_room_many_dates' ? (
                   <Controller
@@ -143,15 +143,15 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
               </Button>
             </div>
             {(hint || ok) && (
-              <div className="flex flex-wrap items-center gap-2 text-[12px] md:pl-[40px]">
+              <div className="flex flex-wrap items-center gap-2 text-[0.75rem] md:pl-[40px]">
                 {hint && <span className="rounded-full bg-white px-2 py-0.5 text-muted-foreground ring-1 ring-black/[0.06]">{hint}</span>}
                 {ok && <span className="rounded-full bg-[#ecf8ef] px-2 py-0.5 font-medium text-[#248a3d]">Tersedia</span>}
               </div>
             )}
             {rowErrors[index]?.map((error) => (
-              <p key={error} className="text-[13px] text-destructive md:pl-[40px]">{error}</p>
+              <p key={error} className="text-[0.8125rem] text-destructive md:pl-[40px]">{error}</p>
             ))}
-            {conflict && <p className="text-[13px] text-destructive md:pl-[40px]">Slot ini bentrok dengan booking lain.</p>}
+            {conflict && <p className="text-[0.8125rem] text-destructive md:pl-[40px]">Slot ini bentrok dengan booking lain.</p>}
           </div>
         );
       })}

@@ -21,7 +21,7 @@ export function WorkflowSteps({
 }: WorkflowStepsProps) {
   return (
     <div>
-      <h4 className='font-semibold mb-2 sm:mb-3 text-sm sm:text-base'>
+      <h4 className='font-semibold mb-2 sm:mb-3 text-base'>
         Workflow Steps:
       </h4>
       {steps && steps.length > 0 ? (
@@ -35,11 +35,11 @@ export function WorkflowSteps({
                       <Badge variant='outline' className='text-xs'>
                         Step {step.step_order}
                       </Badge>
-                      <span className='font-medium text-sm sm:text-base'>
+                      <span className='font-medium text-base'>
                         {step.step_name}
                       </span>
                     </div>
-                    <div className='text-xs sm:text-sm text-gray-600 space-y-0.5 sm:space-y-1'>
+                    <div className='text-sm text-gray-600 space-y-0.5 sm:space-y-1'>
                       <div className='break-words'>
                         <span className='font-medium'>Role:</span>{' '}
                         {step.target_role_slug}

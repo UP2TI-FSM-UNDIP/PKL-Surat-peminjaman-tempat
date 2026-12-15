@@ -83,8 +83,8 @@ export default function UnitsPage({ units }: { units: Unit[] }) {
     <RoleLayout>
       <div className="container mx-auto px-2 py-2 sm:px-4 sm:py-4">
         <div className="mb-4 sm:mb-6">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-[28px]">Manajemen Unit</h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">Kelola unit organisasi dalam sistem</p>
+          <h1 className="font-semibold tracking-tight text-foreground text-[1.75rem]">Manajemen Unit</h1>
+          <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">Kelola unit organisasi dalam sistem</p>
         </div>
 
         <div className="mb-6 space-y-4">

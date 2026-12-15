@@ -50,7 +50,7 @@ export function DocumentTimeline({ document }: { document: Document }) {
     })),
   ];
 
-  if (items.length === 0) return <p className='text-[13px] text-muted-foreground'>Belum ada riwayat.</p>;
+  if (items.length === 0) return <p className='text-[0.8125rem] text-muted-foreground'>Belum ada riwayat.</p>;
 
   return (
     <ol className='relative'>
@@ -68,16 +68,16 @@ export function DocumentTimeline({ document }: { document: Document }) {
               </span>
               <div className='min-w-0 flex-1 pt-0.5'>
                 <div className='flex flex-wrap items-baseline justify-between gap-x-3'>
-                  <p className='text-[14px] font-semibold text-foreground'>{tone.label}</p>
+                  <p className='text-[0.875rem] font-semibold text-foreground'>{tone.label}</p>
                   <time className='text-xs tabular-nums text-muted-foreground'>{formatWhen(item.log.created_at)}</time>
                 </div>
                 {(who || role) && (
-                  <p className='text-[13px] text-muted-foreground'>
+                  <p className='text-[0.8125rem] text-muted-foreground'>
                     {who}{role && who ? ' · ' : ''}{role}
                   </p>
                 )}
                 {item.log.note && !AUTO_NOTES.has(item.log.note.trim().toLowerCase()) && (
-                  <p className='mt-1.5 rounded-xl bg-muted/70 px-3 py-2 text-[13px] leading-5 text-foreground/90'>{item.log.note}</p>
+                  <p className='mt-1.5 rounded-xl bg-muted/70 px-3 py-2 text-[0.8125rem] leading-5 text-foreground/90'>{item.log.note}</p>
                 )}
               </div>
             </li>
@@ -96,8 +96,8 @@ export function DocumentTimeline({ document }: { document: Document }) {
               <Clock3 className='size-3.5' />
             </span>
             <div className='min-w-0 flex-1 pt-0.5'>
-              <p className={cn('text-[14px] font-semibold', item.current ? 'text-foreground' : 'text-muted-foreground')}>{item.name}</p>
-              <p className='text-[13px] text-muted-foreground'>
+              <p className={cn('text-[0.875rem] font-semibold', item.current ? 'text-foreground' : 'text-muted-foreground')}>{item.name}</p>
+              <p className='text-[0.8125rem] text-muted-foreground'>
                 {item.current ? `Menunggu${item.holder ? ` ${item.holder}` : ''}` : 'Belum dimulai'}
               </p>
             </div>

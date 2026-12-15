@@ -81,7 +81,7 @@ export default function BookingPolicyPage({ policy, audits, recalc: recalcProp }
   return (
     <RoleLayout>
       <form className="space-y-6" onSubmit={handleSubmit(save)} onChange={() => setRecalc(null)}>
-        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-[28px]">Kebijakan Peminjaman</h1>
+        <h1 className="font-semibold tracking-tight text-foreground text-[1.75rem]">Kebijakan Peminjaman</h1>
         <Card>
           <CardHeader><CardTitle>Parameter</CardTitle></CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">

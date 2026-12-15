@@ -134,7 +134,7 @@ function WorkflowRow({
         </TableCell>
         <TableCell className='font-medium py-2 sm:py-4'>
           <div>
-            <div className='text-sm sm:text-base'>{workflow.name}</div>
+            <div className='text-base'>{workflow.name}</div>
             <div className='sm:hidden text-xs text-gray-500 mt-1 space-y-0.5'>
               <div>
                 <Badge variant='secondary' className='text-xs'>

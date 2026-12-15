@@ -9,7 +9,7 @@ const STATUS_CONFIG: Record<string, { bg: string; text: string; label: string }>
 export function BookingStatusBadge({ status }: { status: string }) {
   const config = STATUS_CONFIG[status] || STATUS_CONFIG.PENDING;
   return (
-    <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium sm:px-2.5 sm:text-xs ${config.bg} ${config.text}`}>
+    <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 font-medium sm:px-2.5 text-xs ${config.bg} ${config.text}`}>
       {config.label}
     </span>
   );

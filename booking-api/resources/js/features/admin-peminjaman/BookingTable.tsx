@@ -12,7 +12,7 @@ interface Props {
   statusFilter: string;
 }
 
-const cell = 'px-1 py-1.5 text-[10px] sm:px-4 sm:py-3 md:text-sm';
+const cell = 'px-1 py-1.5 sm:px-4 sm:py-3 text-sm';
 
 export function BookingTable({ bookings, onDetail, search, statusFilter }: Props) {
   return (
@@ -45,7 +45,7 @@ export function BookingTable({ bookings, onDetail, search, statusFilter }: Props
                 <TableCell className={`text-gray-500 ${cell}`}>{item.booked_by_user?.unit_code || '-'}</TableCell>
                 <TableCell className={`font-medium text-gray-900 ${cell}`}>
                   <div>{item.booked_by_user?.name || '-'}</div>
-                  <div className="mt-0.5 line-clamp-1 text-[10px] text-gray-500 sm:hidden">{room}</div>
+                  <div className="mt-0.5 line-clamp-1 text-[0.625rem] text-gray-500 sm:hidden">{room}</div>
                 </TableCell>
                 <TableCell className={`hidden text-gray-500 sm:table-cell ${cell}`}>{room}</TableCell>
                 <TableCell className={`hidden text-gray-500 md:table-cell ${cell}`}>

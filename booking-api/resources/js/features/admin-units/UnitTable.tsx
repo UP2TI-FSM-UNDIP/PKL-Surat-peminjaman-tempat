@@ -12,20 +12,20 @@ interface Props {
   onDelete: (unit: Unit) => void;
 }
 
-const cell = 'py-2 text-xs sm:py-3 sm:text-sm';
+const cell = 'py-2 sm:py-3 text-sm';
 
 export function UnitTable({ units, searching, onDetail, onEdit, onDelete }: Props) {
   return (
     <Table className="w-full min-w-[640px]">
       <TableHeader>
         <TableRow>
-          <TableHead className="hidden w-8 text-center text-xs sm:table-cell sm:w-12 sm:text-sm">ID</TableHead>
-          <TableHead className="w-[25%] text-xs sm:text-sm">Nama Unit</TableHead>
-          <TableHead className="hidden w-[15%] text-xs sm:text-sm md:table-cell">Kode</TableHead>
-          <TableHead className="hidden w-[15%] text-xs sm:text-sm lg:table-cell">Kategori</TableHead>
-          <TableHead className="hidden w-[20%] text-xs sm:text-sm xl:table-cell">Parent Unit</TableHead>
-          <TableHead className="hidden w-[12%] text-xs sm:text-sm lg:table-cell">Dibuat</TableHead>
-          <TableHead className="w-20 text-center text-xs sm:w-auto sm:text-sm">Aksi</TableHead>
+          <TableHead className="hidden w-8 text-center sm:table-cell sm:w-12 text-sm">ID</TableHead>
+          <TableHead className="w-[25%] text-sm">Nama Unit</TableHead>
+          <TableHead className="hidden w-[15%] text-sm md:table-cell">Kode</TableHead>
+          <TableHead className="hidden w-[15%] text-sm lg:table-cell">Kategori</TableHead>
+          <TableHead className="hidden w-[20%] text-sm xl:table-cell">Parent Unit</TableHead>
+          <TableHead className="hidden w-[12%] text-sm lg:table-cell">Dibuat</TableHead>
+          <TableHead className="w-20 text-center sm:w-auto text-sm">Aksi</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -41,8 +41,8 @@ export function UnitTable({ units, searching, onDetail, onEdit, onDelete }: Prop
               <TableCell className={`hidden text-center sm:table-cell ${cell}`}>{unit.id}</TableCell>
               <TableCell className={`font-medium text-gray-900 ${cell}`}>
                 <div>{unit.name}</div>
-                <div className="mt-0.5 text-[10px] text-gray-500 md:hidden">
-                  <code className="rounded bg-gray-100 px-1 py-0.5 text-[10px]">{unit.code}</code>
+                <div className="mt-0.5 text-[0.625rem] text-gray-500 md:hidden">
+                  <code className="rounded bg-gray-100 px-1 py-0.5 text-[0.625rem]">{unit.code}</code>
                 </div>
                 <div className="mt-1 lg:hidden">
                   <CategoryBadge category={unit.category} />

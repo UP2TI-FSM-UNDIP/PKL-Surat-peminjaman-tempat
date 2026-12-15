@@ -83,8 +83,8 @@ export default function UsersPage({ users, pagination, filters: initial, roles, 
     <RoleLayout>
       <div className="container mx-auto max-w-7xl px-2 py-2 sm:px-4 sm:py-4">
         <div className="mb-4 sm:mb-6">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-[28px]">Manajemen Pengguna</h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">Kelola pengguna sistem peminjaman ruang</p>
+          <h1 className="font-semibold tracking-tight text-foreground text-[1.75rem]">Manajemen Pengguna</h1>
+          <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">Kelola pengguna sistem peminjaman ruang</p>
         </div>
 
         <div className="mb-4 space-y-3 sm:mb-6">
@@ -109,7 +109,7 @@ export default function UsersPage({ users, pagination, filters: initial, roles, 
           </div>
           <div className="flex flex-row gap-2">
             <Select value={filters.role_id} onValueChange={(role_id) => changeFilter({ role_id })}>
-              <SelectTrigger className="h-9 text-xs sm:h-10 sm:text-sm">
+              <SelectTrigger className="h-9 sm:h-10 text-sm">
                 <SelectValue placeholder="Filter Role" />
               </SelectTrigger>
               <SelectContent>
@@ -120,7 +120,7 @@ export default function UsersPage({ users, pagination, filters: initial, roles, 
               </SelectContent>
             </Select>
             <Select value={filters.unit_id} onValueChange={(unit_id) => changeFilter({ unit_id })}>
-              <SelectTrigger className="h-9 text-xs sm:h-10 sm:text-sm">
+              <SelectTrigger className="h-9 sm:h-10 text-sm">
                 <SelectValue placeholder="Filter Unit" />
               </SelectTrigger>
               <SelectContent>
