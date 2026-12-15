@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
@@ -423,6 +423,7 @@ function ColumnResizer({
   width: number;
   onResize: (width: number) => void;
 }) {
+  const roundedWidth = Math.round(width);
   const startDrag = (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
@@ -430,7 +431,7 @@ function ColumnResizer({
     const startX = event.clientX;
     handle.setPointerCapture(event.pointerId);
     const move = (e: globalThis.PointerEvent) =>
-      onResize(Math.max(MIN_COL_WIDTH, Math.round(width + e.clientX - startX)));
+      onResize(Math.max(MIN_COL_WIDTH, Math.round(roundedWidth + e.clientX - startX)));
     const stop = () => {
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', stop);
@@ -447,14 +448,14 @@ function ColumnResizer({
       role='separator'
       aria-orientation='vertical'
       aria-label={`Ubah lebar kolom ${label}`}
-      aria-valuenow={width}
+      aria-valuenow={roundedWidth}
       aria-valuemin={MIN_COL_WIDTH}
       tabIndex={0}
       onPointerDown={startDrag}
       onKeyDown={(event) => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
         event.preventDefault();
-        onResize(event.key === 'ArrowLeft' ? Math.max(MIN_COL_WIDTH, width - 16) : width + 16);
+        onResize(event.key === 'ArrowLeft' ? Math.max(MIN_COL_WIDTH, roundedWidth - 16) : roundedWidth + 16);
       }}
       className='absolute inset-y-0 -right-1.5 z-30 w-3 cursor-col-resize touch-none after:absolute after:inset-y-1.5 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:bg-transparent hover:after:bg-[#0071e3]/50 focus-visible:outline-none focus-visible:after:bg-[#0071e3]'
     />
@@ -475,32 +476,83 @@ function RangeMatrixTable({
   onSelectDate: (date: string) => void;
 }) {
   const [widths, setWidths] = useState<Record<string, number>>({});
-  const widthOf = (key: string, fallback: number) => widths[key] ?? fallback;
-  const roomWidth = widthOf('room', ROOM_COL_WIDTH);
-  const totalWidth =
+  const observerRef = useRef<ResizeObserver | null>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
+  const containerRef = useCallback((node: HTMLDivElement | null) => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+    if (!node) return;
+    const update = () =>
+      setContainerWidth((previous) =>
+        previous === node.clientWidth ? previous : node.clientWidth,
+      );
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    observerRef.current = observer;
+  }, []);
+
+  const roomWidth = widths.room ?? ROOM_COL_WIDTH;
+  const summaryWidth = widths.summary ?? SUMMARY_COL_WIDTH;
+  const naturalDateWidth = (date: string) => widths[date] ?? DAY_COL_WIDTH;
+  const naturalWidth =
     roomWidth +
-    dates.reduce((sum, date) => sum + widthOf(date, DAY_COL_WIDTH), 0) +
-    widthOf('summary', SUMMARY_COL_WIDTH);
-  const resizer = (key: string, fallback: number, label: string) => (
+    summaryWidth +
+    dates.reduce((sum, date) => sum + naturalDateWidth(date), 0);
+  const extraWidth = Math.max(0, containerWidth - naturalWidth);
+  const unsetDates = dates.filter((date) => widths[date] === undefined);
+  const dateWidths = new Map<string, number>();
+  if (extraWidth > 0 && dates.length > 0) {
+    if (unsetDates.length > 0) {
+      const share = extraWidth / unsetDates.length;
+      dates.forEach((date) => {
+        dateWidths.set(
+          date,
+          widths[date] === undefined
+            ? DAY_COL_WIDTH + share
+            : naturalDateWidth(date),
+        );
+      });
+    } else {
+      const totalDateWidth = dates.reduce(
+        (sum, date) => sum + naturalDateWidth(date),
+        0,
+      );
+      dates.forEach((date) => {
+        const base = naturalDateWidth(date);
+        dateWidths.set(
+          date,
+          totalDateWidth > 0
+            ? base + (extraWidth * base) / totalDateWidth
+            : base + extraWidth / dates.length,
+        );
+      });
+    }
+  } else {
+    dates.forEach((date) => dateWidths.set(date, naturalDateWidth(date)));
+  }
+  const dateWidthOf = (date: string) => dateWidths.get(date) ?? DAY_COL_WIDTH;
+  const tableWidth = naturalWidth + extraWidth;
+  const resizer = (key: string, width: number, label: string) => (
     <ColumnResizer
       label={label}
-      width={widthOf(key, fallback)}
-      onResize={(width) => setWidths((prev) => ({ ...prev, [key]: width }))}
+      width={width}
+      onResize={(nextWidth) => setWidths((prev) => ({ ...prev, [key]: nextWidth }))}
     />
   );
 
   return (
-    <div className='max-w-full overflow-x-auto rounded-xl border border-border'>
+    <div ref={containerRef} className='max-w-full overflow-x-auto rounded-xl border border-border'>
       <table
         className='table-fixed border-separate border-spacing-0 text-[0.8125rem]'
-        style={{ width: `${totalWidth}px` }}
+        style={{ width: `${tableWidth}px`, minWidth: '100%' }}
       >
         <colgroup>
           <col style={{ width: `${roomWidth}px` }} />
           {dates.map((date) => (
-            <col key={date} style={{ width: `${widthOf(date, DAY_COL_WIDTH)}px` }} />
+            <col key={date} style={{ width: `${dateWidthOf(date)}px` }} />
           ))}
-          <col style={{ width: `${widthOf('summary', SUMMARY_COL_WIDTH)}px` }} />
+          <col style={{ width: `${summaryWidth}px` }} />
         </colgroup>
         <thead>
           <tr>
@@ -509,7 +561,7 @@ function RangeMatrixTable({
               className={`${thBase} sticky left-0 z-20`}
             >
               Ruang
-              {resizer('room', ROOM_COL_WIDTH, 'Ruang')}
+              {resizer('room', roomWidth, 'Ruang')}
             </th>
             {dates.map((date) => (
               <th
@@ -520,7 +572,7 @@ function RangeMatrixTable({
                 }`}
               >
                 {format(parseISO(date), 'EEE d', { locale: localeId })}
-                {resizer(date, DAY_COL_WIDTH, format(parseISO(date), 'EEEE d MMMM', { locale: localeId }))}
+                {resizer(date, dateWidthOf(date), format(parseISO(date), 'EEEE d MMMM', { locale: localeId }))}
               </th>
             ))}
             <th
@@ -528,7 +580,7 @@ function RangeMatrixTable({
               className='relative z-0 border-b border-border bg-[#f5f5f7] px-3 py-2 text-center font-medium text-muted-foreground'
             >
               Hari kosong
-              {resizer('summary', SUMMARY_COL_WIDTH, 'Hari kosong')}
+              {resizer('summary', summaryWidth, 'Hari kosong')}
             </th>
           </tr>
         </thead>
@@ -689,10 +741,10 @@ function SingleDayTimeline({
                 <RoomLabel room={row.room} />
               </div>
               <div
-                className={`relative flex-1 ${dateSelectable ? 'cursor-pointer' : ''}`}
+                className={`relative flex-1 self-stretch ${dateSelectable ? 'cursor-pointer' : ''}`}
                 style={{
                   minWidth: `${timelineMinWidth}px`,
-                  height: `${trackHeight}px`,
+                  minHeight: `${trackHeight}px`,
                   backgroundColor:
                     'color-mix(in srgb, var(--status-approved) 6%, white)',
                 }}
