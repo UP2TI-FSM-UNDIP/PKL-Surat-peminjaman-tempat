@@ -28,6 +28,20 @@ const approvalMenu = (base: string): MenuConfig => ({
   ],
 });
 
+const spvSumberdayaMenu: MenuConfig = {
+  menuSections: [
+    {
+      label: 'Pembatalan',
+      items: [
+        { title: 'Beranda', url: '/peminjam', icon: Home },
+        { title: 'Batalkan Peminjaman', url: '/spv-sumberdaya', icon: ClipboardList },
+        { title: 'Manajemen Ruang', url: '/admin/rooms', icon: Building2 },
+      ],
+    },
+    ownBookingSection,
+  ],
+};
+
 const borrowerMenu: MenuConfig = {
   menuSections: [
     {
@@ -73,7 +87,7 @@ export const menuConfigurations: Record<RoleSlug, MenuConfig> = {
   'staff-akademik': approvalMenu('/staff-akademik'),
   'spv-akademik': approvalMenu('/spv-akademik'),
   wadek1: approvalMenu('/wadek1'),
-  'spv-sumberdaya': approvalMenu('/spv-sumberdaya'),
+  'spv-sumberdaya': spvSumberdayaMenu,
   peminjam: borrowerMenu,
   dosen: borrowerMenu,
 };

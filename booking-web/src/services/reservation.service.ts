@@ -38,6 +38,21 @@ export const reservationService = {
     return response.data.data;
   },
 
+  async cancellableApproved(): Promise<Document<ReservationContent>[]> {
+    const response = await api.get<{ success: boolean; data: Document<ReservationContent>[] }>(
+      '/reservations/cancellable-approved',
+    );
+    return response.data.data;
+  },
+
+  async cancelApproved(documentId: DocumentKey, reason: string): Promise<Document<ReservationContent>> {
+    const response = await api.post<SingleResponse<Document<ReservationContent>>>(
+      `/reservations/${documentId}/cancel-approved`,
+      { reason },
+    );
+    return response.data.data;
+  },
+
   async summary(documentId: DocumentKey): Promise<ReservationSummary> {
     const response = await api.get<SingleResponse<ReservationSummary>>(`/reservations/${documentId}/summary`);
     return response.data.data;

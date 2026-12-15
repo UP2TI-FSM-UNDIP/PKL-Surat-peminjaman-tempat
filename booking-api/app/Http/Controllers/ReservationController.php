@@ -10,6 +10,8 @@ use App\Http\Requests\Reservation\StoreReservationRequest;
 use App\Http\Requests\Reservation\CheckAvailabilityBatchRequest;
 use App\Http\Requests\Reservation\UpdateReservationProposalRequest;
 use App\Http\Requests\Reservation\CancelReservationRequest;
+use App\Http\Requests\Reservation\CancelApprovedDocumentRequest;
+use Carbon\CarbonImmutable;
 
 class ReservationController extends Controller
 {
@@ -57,6 +59,37 @@ class ReservationController extends Controller
         $document = $service->cancel($document, $request->user(), $request->input('reason'));
 
         return response()->json(['success' => true, 'message' => 'Reservasi dibatalkan', 'data' => $document]);
+    }
+
+    public function cancellableApproved(ReservationService $service)
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $service->cancellableApprovedDocuments(),
+        ]);
+    }
+
+    public function cancelApproved(CancelApprovedDocumentRequest $request, Document $document, ReservationService $service)
+    {
+        if ($document->status !== 'APPROVED') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya peminjaman berstatus Disetujui yang dapat dibatalkan.',
+            ], 422);
+        }
+
+        $start = $service->earliestBookingStart($document);
+
+        if (!$start || !CarbonImmutable::now('Asia/Jakarta')->lt($start)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Peminjaman sudah dimulai atau tidak memiliki jadwal.',
+            ], 422);
+        }
+
+        $document = $service->cancelApprovedDocument($document, $request->user(), trim($request->validated('reason')));
+
+        return response()->json(['success' => true, 'message' => 'Peminjaman dibatalkan', 'data' => $document]);
     }
 
     public function summary(Request $request, Document $document, ReservationService $service)

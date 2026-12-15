@@ -23,8 +23,7 @@ const LEGACY_ROLE_NAMES: Record<string, RoleSlug> = {
 };
 
 /** Basis menu persetujuan tiap role approver. */
-export const APPROVAL_BASE: Partial<Record<RoleSlug, '/spv-sumberdaya' | '/staff-akademik' | '/spv-akademik' | '/wadek1'>> = {
-  'spv-sumberdaya': '/spv-sumberdaya',
+export const APPROVAL_BASE: Partial<Record<RoleSlug, '/staff-akademik' | '/spv-akademik' | '/wadek1'>> = {
   'staff-akademik': '/staff-akademik',
   'spv-akademik': '/spv-akademik',
   wadek1: '/wadek1',

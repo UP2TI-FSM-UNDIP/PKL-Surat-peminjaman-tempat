@@ -141,6 +141,10 @@ Route::middleware(['auth:sanctum', 'role.assigned'])->group(function () {
     Route::post('/reservations', [\App\Http\Controllers\ReservationController::class, 'store']);
     Route::put('/reservations/{document}/proposal', [\App\Http\Controllers\ReservationController::class, 'updateProposal']);
     Route::post('/reservations/{document}/cancel', [\App\Http\Controllers\ReservationController::class, 'cancel']);
+    Route::middleware('admin:spv-sumberdaya')->group(function () {
+        Route::get('/reservations/cancellable-approved', [\App\Http\Controllers\ReservationController::class, 'cancellableApproved']);
+        Route::post('/reservations/{document}/cancel-approved', [\App\Http\Controllers\ReservationController::class, 'cancelApproved']);
+    });
     Route::get('/reservations/{document}/summary', [\App\Http\Controllers\ReservationController::class, 'summary']);
     Route::post('/rooms/check-availability-batch', [\App\Http\Controllers\ReservationController::class, 'checkAvailability']);
 
