@@ -62,13 +62,24 @@ const COLUMN_BREAKPOINT: Record<'no' | 'email' | 'role' | 'unit' | 'status', Bre
   status: '2xl',
 };
 
-/** Lebar minimum (px) tiap breakpoint Tailwind; media query memakai px, tidak terpengaruh root 14px di mobile. */
-const BREAKPOINT_MIN_WIDTH: Record<Breakpoint, number> = { sm: 640, md: 768, lg: 1024, xl: 1280, '2xl': 1536 };
-
-const subscribeResize = (onChange: () => void) => {
-  window.addEventListener('resize', onChange);
-  return () => window.removeEventListener('resize', onChange);
+/** Media query breakpoint Tailwind (rem, sesuai skala bawaan Tailwind). */
+const BREAKPOINT_QUERY: Record<Breakpoint, string> = {
+  sm: '(min-width: 40rem)',
+  md: '(min-width: 48rem)',
+  lg: '(min-width: 64rem)',
+  xl: '(min-width: 80rem)',
+  '2xl': '(min-width: 96rem)',
 };
+
+const subscribeBreakpoints = (onChange: () => void) => {
+  if (typeof window.matchMedia !== 'function') return () => {};
+  const queries = Object.values(BREAKPOINT_QUERY).map((query) => window.matchMedia(query));
+  queries.forEach((query) => query.addEventListener('change', onChange));
+  return () => queries.forEach((query) => query.removeEventListener('change', onChange));
+};
+
+const getVisibleColumnCount = () =>
+  2 + Object.values(COLUMN_BREAKPOINT).filter((bp) => window.matchMedia(BREAKPOINT_QUERY[bp]).matches).length;
 
 /**
  * Jumlah kolom yang sedang terlihat (Nama + Aksi + kolom opsional yang sudah tampil).
@@ -76,9 +87,7 @@ const subscribeResize = (onChange: () => void) => {
  * kolom terlihat membuat kolom grid kosong yang ikut membagi lebar tabel.
  */
 const useVisibleColumnCount = () =>
-  useSyncExternalStore(subscribeResize, () =>
-    2 + Object.values(COLUMN_BREAKPOINT).filter((bp) => window.innerWidth >= BREAKPOINT_MIN_WIDTH[bp]).length,
-  );
+  useSyncExternalStore(subscribeBreakpoints, getVisibleColumnCount);
 
 const formatTanggal = (value: string) =>
   new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -457,12 +466,12 @@ function RouteComponent() {
         <Table className='table-fixed'>
           <TableHeader>
             <TableRow>
-              <TableHead className={`${SHOW_FROM[COLUMN_BREAKPOINT.no].column} w-12 text-center`}>No</TableHead>
+              <TableHead className={`${SHOW_FROM[COLUMN_BREAKPOINT.no].column} w-12 px-2 text-center`}>No</TableHead>
               <TableHead>Nama</TableHead>
               <TableHead className={SHOW_FROM[COLUMN_BREAKPOINT.email].column}>Email</TableHead>
               <TableHead className={SHOW_FROM[COLUMN_BREAKPOINT.role].column}>Role</TableHead>
               <TableHead className={SHOW_FROM[COLUMN_BREAKPOINT.unit].column}>Unit</TableHead>
-              <TableHead className={`${SHOW_FROM[COLUMN_BREAKPOINT.status].column} w-24`}>Status</TableHead>
+              <TableHead className={`${SHOW_FROM[COLUMN_BREAKPOINT.status].column} w-24 px-2`}>Status</TableHead>
               <TableHead className='w-32 text-center'>Aksi</TableHead>
             </TableRow>
           </TableHeader>
@@ -510,10 +519,13 @@ function RouteComponent() {
                 return (
                   <Fragment key={user.id}>
                     <TableRow
-                      onClick={() => toggleExpanded(user.id)}
+                      onClick={() => {
+                        if (window.getSelection()?.toString()) return;
+                        toggleExpanded(user.id);
+                      }}
                       className={`cursor-pointer ${isExpanded ? 'border-b-0 bg-muted/40 hover:bg-muted/40' : ''}`}
                     >
-                      <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.no].column} font-medium text-center text-sm`}>
+                      <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.no].column} px-2 font-medium text-center text-sm`}>
                         {(currentPage - 1) * 10 + index + 1}
                       </TableCell>
                       <TableCell className='whitespace-normal text-sm font-medium text-gray-900'>
@@ -531,7 +543,7 @@ function RouteComponent() {
                       <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.unit].column} whitespace-normal break-words text-sm text-gray-500`}>
                         {unitLabel || '—'}
                       </TableCell>
-                      <TableCell className={SHOW_FROM[COLUMN_BREAKPOINT.status].column}>{statusBadge}</TableCell>
+                      <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.status].column} px-2`}>{statusBadge}</TableCell>
                       <TableCell className='px-2'>
                         <div className='flex items-center justify-center gap-1'>
                           <Button
