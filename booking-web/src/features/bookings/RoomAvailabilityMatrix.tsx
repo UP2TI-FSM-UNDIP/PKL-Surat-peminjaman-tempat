@@ -423,6 +423,7 @@ function ColumnResizer({
   width: number;
   onResize: (width: number) => void;
 }) {
+  const roundedWidth = Math.round(width);
   const startDrag = (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
@@ -430,7 +431,7 @@ function ColumnResizer({
     const startX = event.clientX;
     handle.setPointerCapture(event.pointerId);
     const move = (e: globalThis.PointerEvent) =>
-      onResize(Math.max(MIN_COL_WIDTH, Math.round(width + e.clientX - startX)));
+      onResize(Math.max(MIN_COL_WIDTH, Math.round(roundedWidth + e.clientX - startX)));
     const stop = () => {
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', stop);
@@ -447,14 +448,14 @@ function ColumnResizer({
       role='separator'
       aria-orientation='vertical'
       aria-label={`Ubah lebar kolom ${label}`}
-      aria-valuenow={width}
+      aria-valuenow={roundedWidth}
       aria-valuemin={MIN_COL_WIDTH}
       tabIndex={0}
       onPointerDown={startDrag}
       onKeyDown={(event) => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
         event.preventDefault();
-        onResize(event.key === 'ArrowLeft' ? Math.max(MIN_COL_WIDTH, width - 16) : width + 16);
+        onResize(event.key === 'ArrowLeft' ? Math.max(MIN_COL_WIDTH, roundedWidth - 16) : roundedWidth + 16);
       }}
       className='absolute inset-y-0 -right-1.5 z-30 w-3 cursor-col-resize touch-none after:absolute after:inset-y-1.5 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:bg-transparent hover:after:bg-[#0071e3]/50 focus-visible:outline-none focus-visible:after:bg-[#0071e3]'
     />
