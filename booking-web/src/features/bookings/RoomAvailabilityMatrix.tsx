@@ -414,8 +414,17 @@ const SUMMARY_COL_WIDTH = 88;
 const MIN_COL_WIDTH = 64;
 
 /** Pegangan di tepi kanan header untuk menggeser lebar kolom (mouse, sentuh, keyboard). */
-function ColumnResizer({ width, onResize }: { width: number; onResize: (width: number) => void }) {
+function ColumnResizer({
+  label,
+  width,
+  onResize,
+}: {
+  label: string;
+  width: number;
+  onResize: (width: number) => void;
+}) {
   const startDrag = (event: PointerEvent<HTMLSpanElement>) => {
+    if (event.button !== 0) return;
     event.preventDefault();
     const handle = event.currentTarget;
     const startX = event.clientX;
@@ -426,22 +435,26 @@ function ColumnResizer({ width, onResize }: { width: number; onResize: (width: n
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', stop);
       handle.removeEventListener('pointercancel', stop);
+      handle.removeEventListener('lostpointercapture', stop);
     };
     handle.addEventListener('pointermove', move);
     handle.addEventListener('pointerup', stop);
     handle.addEventListener('pointercancel', stop);
+    handle.addEventListener('lostpointercapture', stop);
   };
   return (
     <span
       role='separator'
       aria-orientation='vertical'
-      aria-label='Ubah lebar kolom'
+      aria-label={`Ubah lebar kolom ${label}`}
       aria-valuenow={width}
+      aria-valuemin={MIN_COL_WIDTH}
       tabIndex={0}
       onPointerDown={startDrag}
       onKeyDown={(event) => {
-        if (event.key === 'ArrowLeft') onResize(Math.max(MIN_COL_WIDTH, width - 16));
-        if (event.key === 'ArrowRight') onResize(width + 16);
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        onResize(event.key === 'ArrowLeft' ? Math.max(MIN_COL_WIDTH, width - 16) : width + 16);
       }}
       className='absolute inset-y-0 -right-1.5 z-30 w-3 cursor-col-resize touch-none after:absolute after:inset-y-1.5 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:bg-transparent hover:after:bg-[#0071e3]/50 focus-visible:outline-none focus-visible:after:bg-[#0071e3]'
     />
@@ -468,8 +481,9 @@ function RangeMatrixTable({
     roomWidth +
     dates.reduce((sum, date) => sum + widthOf(date, DAY_COL_WIDTH), 0) +
     widthOf('summary', SUMMARY_COL_WIDTH);
-  const resizer = (key: string, fallback: number) => (
+  const resizer = (key: string, fallback: number, label: string) => (
     <ColumnResizer
+      label={label}
       width={widthOf(key, fallback)}
       onResize={(width) => setWidths((prev) => ({ ...prev, [key]: width }))}
     />
@@ -495,26 +509,26 @@ function RangeMatrixTable({
               className={`${thBase} sticky left-0 z-20`}
             >
               Ruang
-              {resizer('room', ROOM_COL_WIDTH)}
+              {resizer('room', ROOM_COL_WIDTH, 'Ruang')}
             </th>
             {dates.map((date) => (
               <th
                 key={date}
                 scope='col'
-                className={`${thBase} relative text-center ${
+                className={`${thBase} relative z-0 text-center ${
                   date === today ? 'text-foreground' : ''
                 }`}
               >
                 {format(parseISO(date), 'EEE d', { locale: localeId })}
-                {resizer(date, DAY_COL_WIDTH)}
+                {resizer(date, DAY_COL_WIDTH, format(parseISO(date), 'EEEE d MMMM', { locale: localeId }))}
               </th>
             ))}
             <th
               scope='col'
-              className='relative border-b border-border bg-[#f5f5f7] px-3 py-2 text-center font-medium text-muted-foreground'
+              className='relative z-0 border-b border-border bg-[#f5f5f7] px-3 py-2 text-center font-medium text-muted-foreground'
             >
               Hari kosong
-              {resizer('summary', SUMMARY_COL_WIDTH)}
+              {resizer('summary', SUMMARY_COL_WIDTH, 'Hari kosong')}
             </th>
           </tr>
         </thead>
