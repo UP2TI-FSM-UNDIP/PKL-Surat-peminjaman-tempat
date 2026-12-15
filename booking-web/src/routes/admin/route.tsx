@@ -10,7 +10,7 @@ export const Route = createFileRoute('/admin')({
     const slug = authService.getRoleSlug();
     const path = location.pathname;
     const isRooms = path === '/admin/rooms' || path.startsWith('/admin/rooms/');
-    const allowedRoomManagers = ['admin', 'wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'];
+    const allowedRoomManagers = ['admin', 'staff-akademik', 'spv-akademik', 'wadek1', 'spv-sumberdaya'];
     if (slug !== 'admin' && !(isRooms && slug && allowedRoomManagers.includes(slug))) {
       throw redirect({ to: authService.getRolePath(slug) });
     }

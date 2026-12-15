@@ -9,7 +9,8 @@ class RoleSeeder extends Seeder
 {
     /** Role dari alur lama yang tidak boleh tersisa di database. */
     private const LEGACY_SLUGS = [
-        'wadek1',
+        'manajer-tata-usaha',
+        'wadek2',
         'kemahasiswaan',
         'sumber-daya',
         'ketua-departemen',
@@ -24,8 +25,9 @@ class RoleSeeder extends Seeder
     {
         $roles = [
             ['name' => 'Admin', 'slug' => 'admin'],
-            ['name' => 'Wakil Dekan 2', 'slug' => 'wadek2'],
-            ['name' => 'Manajer Tata Usaha', 'slug' => 'manajer-tata-usaha'],
+            ['name' => 'Staff Akademik', 'slug' => 'staff-akademik'],
+            ['name' => 'Supervisor Akademik', 'slug' => 'spv-akademik'],
+            ['name' => 'Wakil Dekan 1', 'slug' => 'wadek1'],
             ['name' => 'Supervisor Sumberdaya', 'slug' => 'spv-sumberdaya'],
             ['name' => 'Mahasiswa', 'slug' => 'peminjam'],
             ['name' => 'Dosen', 'slug' => 'dosen'],
@@ -39,6 +41,6 @@ class RoleSeeder extends Seeder
         // sesuai kontrak clean cut: tidak ada role lama di database.
         Role::whereIn('slug', self::LEGACY_SLUGS)->delete();
 
-        $this->command?->info('Role seeder: 6 role bisnis, role legacy dibersihkan.');
+        $this->command?->info('Role seeder: 7 role bisnis, role legacy dibersihkan.');
     }
 }

@@ -99,6 +99,10 @@ ke dalam release, bukan ke `shared/storage`.
 6. `php artisan app:verify-environment`.
 7. `php artisan migrate --force`.
 8. `php artisan db:seed --class=ProductionSeeder --force`.
+   Setelah role baru (Staff Akademik, Supervisor Akademik, Wakil Dekan 1) memiliki
+   pengguna, alihkan dokumen IN_PROGRESS ke tahap 1 alur baru:
+   `php artisan workflow:reroute-in-progress --dry-run` lalu jalankan tanpa `--dry-run`.
+   Perintah ini idempoten dan mencatat log `UPDATED` pada tiap dokumen yang dialihkan.
 9. `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
 10. Upload `dist/` hasil build Node 24 dan jalankan `npm ci` di release
     (dev dependency diperlukan karena frontend staging memakai `vite preview`).

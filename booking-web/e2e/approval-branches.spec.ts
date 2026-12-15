@@ -14,7 +14,7 @@ async function documentStatus(request: APIRequestContext, token: string, documen
 async function approveAs(
   page: Page,
   request: APIRequestContext,
-  role: 'spv-sumberdaya' | 'manajer-tata-usaha' | 'wadek2',
+  role: 'staff-akademik' | 'spv-akademik' | 'wadek1',
   purpose: string,
 ): Promise<void> {
   await loginAs(page, request, role);
@@ -26,7 +26,7 @@ async function approveAs(
   await expect(page).toHaveURL(new RegExp(`/${role}/?$`));
 }
 
-test('SPV mengembalikan pengajuan untuk revisi', async ({ page, request }) => {
+test('Staff Akademik mengembalikan pengajuan untuk revisi', async ({ page, request }) => {
   const dates = bookingDates(test.info().retry);
   const suffix = test.info().retry ? ` #${test.info().retry}` : '';
   const purpose = `Revisi Test${suffix}`;
@@ -37,19 +37,19 @@ test('SPV mengembalikan pengajuan untuk revisi', async ({ page, request }) => {
   });
   await submitReservation(request, auth.token, documentId, purpose);
 
-  await loginAs(page, request, 'spv-sumberdaya');
-  await page.goto('./spv-sumberdaya');
+  await loginAs(page, request, 'staff-akademik');
+  await page.goto('./staff-akademik');
   const row = page.getByRole('row').filter({ hasText: purpose });
   await row.getByRole('button', { name: 'Tinjau' }).click();
   await page.getByRole('button', { name: 'Revisi' }).click();
   await page.getByLabel('Catatan').fill('Lengkapi susunan acara.');
   await page.getByRole('button', { name: 'Kirim revisi' }).click();
-  await expect(page).toHaveURL(/\/spv-sumberdaya\/?$/);
+  await expect(page).toHaveURL(/\/staff-akademik\/?$/);
 
   expect(await documentStatus(request, auth.token, documentId)).toBe('REVISION');
 });
 
-test('SPV menolak pengajuan dengan catatan minimal', async ({ page, request }) => {
+test('Staff Akademik menolak pengajuan dengan catatan minimal', async ({ page, request }) => {
   const dates = bookingDates(test.info().retry);
   const suffix = test.info().retry ? ` #${test.info().retry}` : '';
   const purpose = `Tolak Test${suffix}`;
@@ -60,14 +60,14 @@ test('SPV menolak pengajuan dengan catatan minimal', async ({ page, request }) =
   });
   await submitReservation(request, auth.token, documentId, purpose);
 
-  await loginAs(page, request, 'spv-sumberdaya');
-  await page.goto('./spv-sumberdaya');
+  await loginAs(page, request, 'staff-akademik');
+  await page.goto('./staff-akademik');
   const row = page.getByRole('row').filter({ hasText: purpose });
   await row.getByRole('button', { name: 'Tinjau' }).click();
   await page.getByRole('button', { name: 'Tolak' }).click();
   await page.getByLabel('Catatan').fill('Jadwal tidak sesuai.');
   await page.getByRole('button', { name: 'Ya, tolak' }).click();
-  await expect(page).toHaveURL(/\/spv-sumberdaya\/?$/);
+  await expect(page).toHaveURL(/\/staff-akademik\/?$/);
 
   expect(await documentStatus(request, auth.token, documentId)).toBe('REJECTED');
 });
@@ -83,13 +83,13 @@ test('approver di luar giliran tidak melihat tombol Tinjau', async ({ page, requ
   });
   await submitReservation(request, auth.token, documentId, purpose);
 
-  await loginAs(page, request, 'manajer-tata-usaha');
-  await page.goto('./manajer-tata-usaha');
+  await loginAs(page, request, 'spv-akademik');
+  await page.goto('./spv-akademik');
   const row = page.getByRole('row').filter({ hasText: purpose });
   await expect(row.getByRole('button', { name: 'Tinjau' })).toHaveCount(0);
 });
 
-test('TU mengembalikan pengajuan untuk revisi setelah SPV menyetujui', async ({ page, request }) => {
+test('Supervisor Akademik mengembalikan pengajuan untuk revisi setelah Staff Akademik menyetujui', async ({ page, request }) => {
   const dates = bookingDates(test.info().retry);
   const suffix = test.info().retry ? ` #${test.info().retry}` : '';
   const purpose = `TU Revisi Test${suffix}`;
@@ -99,21 +99,21 @@ test('TU mengembalikan pengajuan untuk revisi setelah SPV menyetujui', async ({ 
     date: dates.q,
   });
   await submitReservation(request, auth.token, documentId, purpose);
-  await approveAs(page, request, 'spv-sumberdaya', purpose);
+  await approveAs(page, request, 'staff-akademik', purpose);
 
-  await loginAs(page, request, 'manajer-tata-usaha');
-  await page.goto('./manajer-tata-usaha');
+  await loginAs(page, request, 'spv-akademik');
+  await page.goto('./spv-akademik');
   const row = page.getByRole('row').filter({ hasText: purpose });
   await row.getByRole('button', { name: 'Tinjau' }).click();
   await page.getByRole('button', { name: 'Revisi' }).click();
   await page.getByLabel('Catatan').fill('Perbaiki berkas proposal.');
   await page.getByRole('button', { name: 'Kirim revisi' }).click();
-  await expect(page).toHaveURL(/\/manajer-tata-usaha\/?$/);
+  await expect(page).toHaveURL(/\/spv-akademik\/?$/);
 
   expect(await documentStatus(request, auth.token, documentId)).toBe('REVISION');
 });
 
-test('TU menolak pengajuan setelah SPV menyetujui', async ({ page, request }) => {
+test('Supervisor Akademik menolak pengajuan setelah Staff Akademik menyetujui', async ({ page, request }) => {
   const dates = bookingDates(test.info().retry);
   const suffix = test.info().retry ? ` #${test.info().retry}` : '';
   const purpose = `TU Tolak Test${suffix}`;
@@ -123,16 +123,16 @@ test('TU menolak pengajuan setelah SPV menyetujui', async ({ page, request }) =>
     date: dates.r,
   });
   await submitReservation(request, auth.token, documentId, purpose);
-  await approveAs(page, request, 'spv-sumberdaya', purpose);
+  await approveAs(page, request, 'staff-akademik', purpose);
 
-  await loginAs(page, request, 'manajer-tata-usaha');
-  await page.goto('./manajer-tata-usaha');
+  await loginAs(page, request, 'spv-akademik');
+  await page.goto('./spv-akademik');
   const row = page.getByRole('row').filter({ hasText: purpose });
   await row.getByRole('button', { name: 'Tinjau' }).click();
   await page.getByRole('button', { name: 'Tolak' }).click();
   await page.getByLabel('Catatan').fill('Dokumen tidak lengkap.');
   await page.getByRole('button', { name: 'Ya, tolak' }).click();
-  await expect(page).toHaveURL(/\/manajer-tata-usaha\/?$/);
+  await expect(page).toHaveURL(/\/spv-akademik\/?$/);
 
   expect(await documentStatus(request, auth.token, documentId)).toBe('REJECTED');
 });

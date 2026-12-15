@@ -19,7 +19,7 @@ class ProductionSeederTest extends TestCase
         $this->seed(ProductionSeeder::class);
 
         $this->assertSame(0, User::count());
-        $this->assertSame(6, Role::count());
+        $this->assertSame(7, Role::count());
         $this->assertGreaterThanOrEqual(8, Room::count());
     }
 
@@ -29,7 +29,7 @@ class ProductionSeederTest extends TestCase
 
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(7, User::count());
+        $this->assertSame(8, User::count());
         $this->assertDatabaseHas('users', ['email' => 'admin@fsm.undip.ac.id']);
     }
 

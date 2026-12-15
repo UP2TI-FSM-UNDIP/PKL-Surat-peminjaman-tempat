@@ -14,19 +14,20 @@ php artisan serve
 
 ## 📧 Demo Accounts
 
-| Email                          | Password | Role                  |
-| ------------------------------ | -------- | --------------------- |
-| admin@fsm.undip.ac.id          | password | Admin                 |
-| wadek2@fsm.undip.ac.id         | password | Wakil Dekan 2         |
-| tu@fsm.undip.ac.id             | password | Manajer Tata Usaha    |
-| spv@fsm.undip.ac.id            | password | Supervisor Sumberdaya |
-| mahasiswa@student.undip.ac.id  | password | Mahasiswa             |
-| dosen@undip.ac.id              | password | Dosen                 |
+| Email                              | Password | Role                  |
+| ---------------------------------- | -------- | --------------------- |
+| admin@fsm.undip.ac.id              | password | Admin                 |
+| staff.akademik@fsm.undip.ac.id     | password | Staff Akademik        |
+| spv.akademik@fsm.undip.ac.id       | password | Supervisor Akademik   |
+| wadek1@fsm.undip.ac.id             | password | Wakil Dekan 1         |
+| spv@fsm.undip.ac.id                | password | Supervisor Sumberdaya |
+| mahasiswa@student.undip.ac.id      | password | Mahasiswa             |
+| dosen@undip.ac.id                  | password | Dosen                 |
 
 ## 🔑 Key Features
 
 ✅ Reservasi multi-slot dengan pengecekan bentrok  
-✅ Alur persetujuan tiga langkah (SPV, Manajer TU, Wadek 2)  
+✅ Alur persetujuan tiga langkah (Staff Akademik, Supervisor Akademik, Wakil Dekan 1)  
 ✅ Deadline reservasi berbasis policy  
 ✅ Expiry otomatis dan penyelesaian booking  
 ✅ Role-based access control

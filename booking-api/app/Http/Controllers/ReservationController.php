@@ -13,7 +13,7 @@ use App\Http\Requests\Reservation\CancelReservationRequest;
 
 class ReservationController extends Controller
 {
-    public const BORROWER_ROLES = ['peminjam', 'dosen', 'admin', 'spv-sumberdaya', 'manajer-tata-usaha', 'wadek2'];
+    public const BORROWER_ROLES = ['peminjam', 'dosen', 'admin', 'spv-sumberdaya', 'staff-akademik', 'spv-akademik', 'wadek1'];
 
     public function store(StoreReservationRequest $request, ReservationService $service)
     {

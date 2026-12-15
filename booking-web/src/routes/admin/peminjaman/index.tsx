@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button/button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { bookingService } from '@/services/booking.service';
+import { authService } from '@/services/auth.service';
 import {
     useAdminBookings,
     BookingTable,
@@ -43,6 +44,8 @@ function RouteComponent() {
         setIsDetailOpen,
         refetch
     } = useAdminBookings(Route.fullPath);
+
+    const isAdmin = authService.getRoleSlug() === 'admin';
 
     const complete = useMutation({
         mutationFn: (bookingId: number) => bookingService.complete(bookingId),
@@ -141,14 +144,16 @@ function RouteComponent() {
                                     })}{' '}
                                     · {booking.booked_by_user?.name || booking.bookedBy?.name || '-'}
                                 </span>
-                                <Button
-                                    size='sm'
-                                    variant='outline'
-                                    onClick={() => complete.mutate(booking.id)}
-                                    disabled={complete.isPending}
-                                >
-                                    Selesaikan
-                                </Button>
+                                {isAdmin && (
+                                    <Button
+                                        size='sm'
+                                        variant='outline'
+                                        onClick={() => complete.mutate(booking.id)}
+                                        disabled={complete.isPending}
+                                    >
+                                        Selesaikan
+                                    </Button>
+                                )}
                             </li>
                         ))}
                     </ul>

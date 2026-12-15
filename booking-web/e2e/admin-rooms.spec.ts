@@ -30,7 +30,7 @@ test('admin dapat mencari ruangan seed', async ({ page, request }) => {
   assertNoPageErrors();
 });
 
-for (const role of ['wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'] as const) {
+for (const role of ['staff-akademik', 'spv-akademik', 'wadek1', 'spv-sumberdaya'] as const) {
   test(`${role} dapat membuka manajemen ruang`, async ({ page, request }) => {
     await loginAs(page, request, role);
     await page.goto('./admin/rooms');

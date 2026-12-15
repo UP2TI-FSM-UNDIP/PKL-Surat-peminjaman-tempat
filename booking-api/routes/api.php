@@ -67,8 +67,8 @@ Route::middleware(['auth:sanctum', 'role.assigned'])->group(function () {
         Route::post('/recalculate', [\App\Http\Controllers\Admin\BookingPolicyController::class, 'recalculate']);
     });
 
-    // Room Management (Create, Update, Delete, Upload Image) — empat role pengelola
-    Route::middleware('admin:wadek2,manajer-tata-usaha,spv-sumberdaya')->prefix('rooms')->group(function () {
+    // Room Management (Create, Update, Delete, Upload Image) — role pengelola ruang
+    Route::middleware('admin:staff-akademik,spv-akademik,wadek1,spv-sumberdaya')->prefix('rooms')->group(function () {
         Route::post('/', [RoomController::class, 'store']);
         Route::put('/{id}', [RoomController::class, 'update']);
         Route::delete('/{id}', [RoomController::class, 'destroy']);
@@ -152,14 +152,14 @@ Route::middleware(['auth:sanctum', 'role.assigned'])->group(function () {
         Route::get('/{id}/schedule', [RoomController::class, 'schedule']);
     });
 
-    // Room Booking Routes — read only, except completion by room managers
+    // Room Booking Routes — read only, completion manual hanya admin
     Route::prefix('room-bookings')->group(function () {
         Route::get('/', [RoomBookingController::class, 'index']);
         Route::get('/statistics', [RoomBookingController::class, 'statistics']);
         Route::get('/weekly-report', [RoomBookingController::class, 'weeklyReport']);
         Route::get('/{id}', [RoomBookingController::class, 'show']);
         Route::post('/{id}/complete', [RoomBookingController::class, 'complete'])
-            ->middleware('admin:wadek2,manajer-tata-usaha,spv-sumberdaya');
+            ->middleware('admin');
 
         // Receipt & QR Code
         Route::get('/{id}/receipt', [RoomBookingController::class, 'receipt']);

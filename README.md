@@ -137,10 +137,10 @@ AUTH_DEV_LOGIN=true
 Then restart the API. `npm run dev` shows a "Ganti akun" button in the top bar and logs in automatically as the default Admin.
 
 - Default account: `admin@fsm.undip.ac.id` (role Admin).
-- The switch dialog lists one seeded account per role: Admin, Wakil Dekan 2, Manajer Tata Usaha, Supervisor Sumberdaya, Mahasiswa, and Dosen.
+- The switch dialog lists one seeded account per role: Admin, Staff Akademik, Supervisor Akademik, Wakil Dekan 1, Supervisor Sumberdaya, Mahasiswa, and Dosen.
 - Only requests from `127.0.0.1`/`::1` are accepted. `APP_ENV=production` always returns 404, even when the flag is on.
 - Logout disables auto-login for the current tab so the SSO flow can be tested. The "Masuk sebagai Admin" button on the landing page re-enables it.
-- Run `php artisan db:seed` first so the six demo accounts exist. This only applies to `local`/`testing`.
+- Run `php artisan db:seed` first so the demo accounts exist (one per role, plus two Mahasiswa accounts). This only applies to `local`/`testing`.
 - Never enable `AUTH_DEV_LOGIN` on staging or production.
 
 Built previews (`npm run preview`) hide the menu unless `VITE_DEV_LOGIN=true`.
@@ -203,6 +203,15 @@ php artisan db:seed --class=ProductionSeeder --force
 php artisan app:assign-role --email=admin@fsm.undip.ac.id --role=admin
 ```
 
+Setelah role alur baru diisi (Staff Akademik, Supervisor Akademik, Wakil Dekan 1), alihkan dokumen yang masih berjalan ke tahap 1 alur baru:
+
+```bash
+php artisan workflow:reroute-in-progress --dry-run
+php artisan workflow:reroute-in-progress
+```
+
+Perintah ini idempoten; dokumen yang sudah pernah dialihkan tidak diproses ulang.
+
 6. Start development server:
 
 ```bash
@@ -249,14 +258,15 @@ App will be available at `http://localhost:20081/peminjaman-ruang/`
 
 `UserSeeder` hanya membuat akun demo saat `APP_ENV=local` atau `APP_ENV=testing`:
 
-| Role                 | Email                        | Password |
-| -------------------- | ---------------------------- | -------- |
-| Admin                | admin@fsm.undip.ac.id        | password |
-| Wakil Dekan II       | wadek2@fsm.undip.ac.id       | password |
-| Manajer Tata Usaha   | tu@fsm.undip.ac.id           | password |
-| Supervisor Sumberdaya| spv@fsm.undip.ac.id          | password |
-| Mahasiswa            | mahasiswa@student.undip.ac.id| password |
-| Dosen                | dosen@undip.ac.id            | password |
+| Role                 | Email                            | Password |
+| -------------------- | -------------------------------- | -------- |
+| Admin                | admin@fsm.undip.ac.id            | password |
+| Staff Akademik       | staff.akademik@fsm.undip.ac.id   | password |
+| Supervisor Akademik  | spv.akademik@fsm.undip.ac.id     | password |
+| Wakil Dekan 1        | wadek1@fsm.undip.ac.id           | password |
+| Supervisor Sumberdaya| spv@fsm.undip.ac.id              | password |
+| Mahasiswa            | mahasiswa@student.undip.ac.id    | password |
+| Dosen                | dosen@undip.ac.id                | password |
 
 ⚠️ Akun demo tidak dibuat di staging/produksi. Staging memakai SSO dan `ProductionSeeder`, lalu admin pertama ditetapkan dengan `php artisan app:assign-role --email=<email> --role=admin`.
 

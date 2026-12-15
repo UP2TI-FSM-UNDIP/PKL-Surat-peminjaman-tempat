@@ -3,15 +3,15 @@ import { authService } from '@/services/auth.service';
 import { isPathInRole } from '@/lib/roleRoutes';
 import { ApprovalLayout } from '@/features/approvals/ApprovalLayout';
 
-export const Route = createFileRoute('/manajer-tata-usaha')({
+export const Route = createFileRoute('/spv-akademik')({
   beforeLoad: ({ location }) => {
     if (!authService.isAuthenticated()) throw redirect({ to: '/' });
-    if (authService.getRoleSlug() !== 'manajer-tata-usaha') {
+    if (authService.getRoleSlug() !== 'spv-akademik') {
       throw redirect({ to: authService.getRolePath(authService.getRoleSlug()) });
     }
-    if (!isPathInRole(location.pathname, '/manajer-tata-usaha')) {
-      throw redirect({ to: '/manajer-tata-usaha' });
+    if (!isPathInRole(location.pathname, '/spv-akademik')) {
+      throw redirect({ to: '/spv-akademik' });
     }
   },
-  component: () => <ApprovalLayout role="manajer-tata-usaha" />,
+  component: () => <ApprovalLayout role="spv-akademik" />,
 });

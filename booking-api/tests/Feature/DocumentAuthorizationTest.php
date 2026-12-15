@@ -22,7 +22,7 @@ class DocumentAuthorizationTest extends TestCase
         parent::setUp();
         $this->seed([BookingPolicySeeder::class, WorkflowSeeder::class]);
 
-        foreach (['spv-sumberdaya', 'manajer-tata-usaha', 'wadek2'] as $slug) {
+        foreach (['staff-akademik', 'spv-akademik', 'wadek1'] as $slug) {
             $this->approvers[$slug] = $this->userWithRole($slug);
         }
     }
@@ -40,7 +40,7 @@ class DocumentAuthorizationTest extends TestCase
     {
         $document = $this->submittedDocument();
 
-        Sanctum::actingAs($this->approvers['manajer-tata-usaha']);
+        Sanctum::actingAs($this->approvers['spv-akademik']);
         $this->postJson("/api/documents/{$document->id}/approve", ['note' => 'OK'])
             ->assertForbidden();
     }
@@ -49,7 +49,7 @@ class DocumentAuthorizationTest extends TestCase
     {
         $document = $this->submittedDocument();
 
-        Sanctum::actingAs($this->approvers['manajer-tata-usaha']);
+        Sanctum::actingAs($this->approvers['spv-akademik']);
         $this->postJson("/api/documents/{$document->id}/reject", [
             'note' => 'Alasan penolakan',
         ])->assertForbidden();
@@ -59,7 +59,7 @@ class DocumentAuthorizationTest extends TestCase
     {
         $document = $this->submittedDocument();
 
-        Sanctum::actingAs($this->approvers['manajer-tata-usaha']);
+        Sanctum::actingAs($this->approvers['spv-akademik']);
         $this->postJson("/api/documents/{$document->id}/revise", [
             'note' => 'Perbaiki proposal',
         ])->assertForbidden();
@@ -69,7 +69,7 @@ class DocumentAuthorizationTest extends TestCase
     {
         $document = $this->submittedDocument();
 
-        Sanctum::actingAs($this->approvers['spv-sumberdaya']);
+        Sanctum::actingAs($this->approvers['staff-akademik']);
         $this->postJson("/api/documents/{$document->id}/reject", ['note' => 'pendek'])
             ->assertStatus(422)
             ->assertJsonValidationErrors('note');

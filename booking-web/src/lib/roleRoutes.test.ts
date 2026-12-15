@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { getRolePath, isPathInRole } from './roleRoutes';
 
 describe('getRolePath', () => {
-  it('memetakan enam slug', () => {
+  it('memetakan tujuh slug', () => {
     expect(getRolePath('admin')).toBe('/admin/');
-    expect(getRolePath('wadek2')).toBe('/peminjam/');
-    expect(getRolePath('manajer-tata-usaha')).toBe('/peminjam/');
+    expect(getRolePath('staff-akademik')).toBe('/peminjam/');
+    expect(getRolePath('spv-akademik')).toBe('/peminjam/');
+    expect(getRolePath('wadek1')).toBe('/peminjam/');
     expect(getRolePath('spv-sumberdaya')).toBe('/peminjam/');
     expect(getRolePath('peminjam')).toBe('/peminjam/');
     expect(getRolePath('dosen')).toBe('/peminjam/');
@@ -15,8 +16,9 @@ describe('getRolePath', () => {
     expect(getRolePath(null)).toBe('/menunggu-role');
   });
 
-  it('menerima nama legacy selama migrasi', () => {
-    expect(getRolePath('Wakil Dekan 2')).toBe('/peminjam/');
+  it('menerima nama role dari database', () => {
+    expect(getRolePath('Wakil Dekan 1')).toBe('/peminjam/');
+    expect(getRolePath('Supervisor Akademik')).toBe('/peminjam/');
     expect(getRolePath('Supervisor Sumberdaya')).toBe('/peminjam/');
   });
 
