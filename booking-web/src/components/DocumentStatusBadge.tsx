@@ -15,7 +15,7 @@ export const DocumentStatusBadge: React.FC<{ doc: Document }> = ({ doc }) => {
       <span
         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
           isReservation
-            ? 'bg-blue-100 text-blue-800'
+            ? 'bg-[color-mix(in_srgb,#ec4899_12%,transparent)] text-[#be185d]'
             : 'bg-gray-100 text-gray-800'
         }`}
       >
@@ -30,23 +30,35 @@ export const DocumentStatusBadge: React.FC<{ doc: Document }> = ({ doc }) => {
     { bg: string; text: string; label: string }
   > = {
     IN_PROGRESS: {
-      bg: 'bg-yellow-100',
-      text: 'text-yellow-800',
+      bg: 'bg-[color-mix(in_srgb,var(--status-process)_12%,transparent)]',
+      text: 'text-[var(--status-process-text)]',
       label: 'Diproses',
     },
     APPROVED: {
-      bg: 'bg-green-100',
-      text: 'text-green-800',
+      bg: 'bg-[color-mix(in_srgb,var(--status-approved)_12%,transparent)]',
+      text: 'text-[var(--status-approved-text)]',
       label: 'Disetujui',
     },
-    REJECTED: { bg: 'bg-red-100', text: 'text-red-800', label: 'Ditolak' },
+    REJECTED: {
+      bg: 'bg-[color-mix(in_srgb,var(--status-rejected)_12%,transparent)]',
+      text: 'text-[var(--status-rejected-text)]',
+      label: 'Ditolak',
+    },
     REVISION: {
-      bg: 'bg-orange-100',
-      text: 'text-orange-800',
+      bg: 'bg-[color-mix(in_srgb,var(--status-process)_12%,transparent)]',
+      text: 'text-[var(--status-process-text)]',
       label: 'Perlu Revisi',
     },
-    EXPIRED: { bg: 'bg-gray-100', text: 'text-gray-800', label: 'Kedaluwarsa' },
-    CANCELLED: { bg: 'bg-red-100', text: 'text-red-800', label: 'Dibatalkan' },
+    EXPIRED: {
+      bg: 'bg-[color-mix(in_srgb,var(--status-expired)_12%,transparent)]',
+      text: 'text-[var(--status-expired-text)]',
+      label: 'Kedaluwarsa',
+    },
+    CANCELLED: {
+      bg: 'bg-[color-mix(in_srgb,var(--status-cancelled)_12%,transparent)]',
+      text: 'text-[var(--status-cancelled-text)]',
+      label: 'Dibatalkan',
+    },
   };
 
   const config = statusConfig[doc.status];

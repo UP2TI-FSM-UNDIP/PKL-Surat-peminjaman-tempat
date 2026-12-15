@@ -32,6 +32,8 @@ export interface ReservationContent {
   benefits?: string;
   target_audience?: string;
   equipment_items?: EquipmentItem[];
+  proposal_filename?: string | null;
+  proposal_size?: number | null;
 }
 
 export interface ReservationPayload {

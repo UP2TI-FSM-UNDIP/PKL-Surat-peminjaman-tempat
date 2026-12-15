@@ -34,7 +34,8 @@ test('mengisi proposal, melihat checklist, lalu submit', async ({ page, request 
   await page.getByLabel('Nama alat').fill('Proyektor');
   await page.getByLabel('Jumlah alat').fill('2');
   await page.getByRole('button', { name: 'Simpan draf' }).click();
-  await expect(page.getByText('Proposal PDF tersimpan')).toBeVisible();
-  await page.getByRole('button', { name: 'Lanjut ke ringkasan' }).click();
-  await expect(page).toHaveURL(/\/ringkasan$/);
+  await expect(page.getByText('proposal.pdf')).toBeVisible();
+  await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
+  await page.getByRole('button', { name: 'Ya, ajukan' }).click();
+  await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+$/);
 });

@@ -1,8 +1,24 @@
 const STATUS_CONFIG: Record<string, { bg: string; text: string; label: string }> = {
-    PENDING: { bg: 'bg-yellow-100', text: 'text-yellow-800', label: 'Ditahan' },
-    APPROVED: { bg: 'bg-green-100', text: 'text-green-800', label: 'Approved' },
-    REJECTED: { bg: 'bg-red-100', text: 'text-red-800', label: 'Rejected' },
-    CANCELLED: { bg: 'bg-gray-100', text: 'text-gray-800', label: 'Cancelled' },
+    PENDING: {
+        bg: 'bg-[color-mix(in_srgb,var(--status-process)_12%,transparent)]',
+        text: 'text-[var(--status-process-text)]',
+        label: 'Ditahan',
+    },
+    APPROVED: {
+        bg: 'bg-[color-mix(in_srgb,var(--status-approved)_12%,transparent)]',
+        text: 'text-[var(--status-approved-text)]',
+        label: 'Approved',
+    },
+    REJECTED: {
+        bg: 'bg-[color-mix(in_srgb,var(--status-rejected)_12%,transparent)]',
+        text: 'text-[var(--status-rejected-text)]',
+        label: 'Rejected',
+    },
+    CANCELLED: {
+        bg: 'bg-[color-mix(in_srgb,var(--status-cancelled)_12%,transparent)]',
+        text: 'text-[var(--status-cancelled-text)]',
+        label: 'Cancelled',
+    },
 };
 
 interface StatusBadgeProps {

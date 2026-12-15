@@ -231,6 +231,18 @@
     --chart-4: #af52de;
     --chart-5: #ff375f;
 
+    /* Palet status terpadu: warna utama + teks lebih gelap untuk badge. */
+    --status-approved: #34c759;
+    --status-approved-text: #248a3d;
+    --status-process: #ff9f0a;
+    --status-process-text: #c93400;
+    --status-rejected: #ff3b30;
+    --status-rejected-text: #d70015;
+    --status-cancelled: #8e8e93;
+    --status-cancelled-text: #6e6e73;
+    --status-expired: #a2845e;
+    --status-expired-text: #7f6545;
+
     --sidebar: #ffffff;
     --sidebar-foreground: #1d1d1f;
     --sidebar-primary: #0071e3;

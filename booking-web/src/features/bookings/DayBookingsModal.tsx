@@ -50,7 +50,7 @@ export function DayBookingsModal({ open, onOpenChange, date, events, documents, 
       <DialogContent className='max-h-[90vh] grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-5xl'>
         <div
           className='px-6 pt-6 pb-4'
-          style={{ background: `linear-gradient(180deg, ${accent}1f 0%, ${accent}08 70%, transparent 100%)` }}
+          style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${accent} 12%, transparent) 0%, color-mix(in srgb, ${accent} 3%, transparent) 70%, transparent 100%)` }}
         >
           <DialogHeader className='space-y-2 text-left'>
             <span
@@ -95,7 +95,7 @@ export function DayBookingsModal({ open, onOpenChange, date, events, documents, 
                           onSelect(event);
                         }
                       }}
-                      className={`cursor-pointer transition-colors hover:bg-[#ecf8ef] focus-visible:bg-[#ecf8ef] focus-visible:outline-none ${index % 2 ? 'bg-[#fafafb]' : 'bg-white'}`}
+                      className={`cursor-pointer transition-colors hover:bg-[color-mix(in_srgb,var(--status-approved)_8%,white)] focus-visible:bg-[color-mix(in_srgb,var(--status-approved)_8%,white)] focus-visible:outline-none ${index % 2 ? 'bg-[#fafafb]' : 'bg-white'}`}
                     >
                       <td className={`${td} text-center text-muted-foreground tabular-nums`}>{index + 1}</td>
                       <td className={`${td} whitespace-nowrap tabular-nums`}>

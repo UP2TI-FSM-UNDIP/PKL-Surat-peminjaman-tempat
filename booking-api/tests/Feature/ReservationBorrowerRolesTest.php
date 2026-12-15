@@ -54,14 +54,20 @@ class ReservationBorrowerRolesTest extends TestCase
     public function test_approver_roles_and_admin_can_create_reservation(): void
     {
         $room = Room::create(['name' => 'F107', 'code' => 'F107', 'status' => 'ACTIVE', 'is_bookable_weekday' => true, 'weekday_max_end_time' => '16:30']);
-        $dates = ['spv-sumberdaya' => '2026-12-01', 'manajer-tata-usaha' => '2026-12-02', 'wadek2' => '2026-12-03', 'admin' => '2026-12-04'];
+        $dates = [
+            'spv-sumberdaya' => '2026-12-01',
+            'staff-akademik' => '2026-12-02',
+            'spv-akademik' => '2026-12-03',
+            'wadek1' => '2026-12-04',
+            'admin' => '2026-12-05',
+        ];
 
         foreach ($dates as $slug => $date) {
             Sanctum::actingAs($this->userWithRole($slug));
             $this->postJson('/api/reservations', $this->payload($room, $date))->assertCreated();
         }
 
-        $this->assertDatabaseCount('room_bookings', 4);
+        $this->assertDatabaseCount('room_bookings', 5);
     }
 
     public function test_admin_mine_filter_lists_only_own_documents(): void

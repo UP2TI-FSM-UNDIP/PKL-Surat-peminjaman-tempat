@@ -10,6 +10,7 @@ const SEED_CODES = [
   'RS-B01',
   'PENDOPO-FSM',
   'STUDIO-FSM',
+  'LAP-BV',
 ];
 
 interface RoomEditWarningsProps {

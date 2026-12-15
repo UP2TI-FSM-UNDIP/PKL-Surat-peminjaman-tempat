@@ -51,10 +51,7 @@ class RoomBookingController extends Controller
     {
         $booking = RoomBooking::findOrFail($id);
 
-        abort_if(
-            !$request->user() || !in_array($request->user()->role?->slug, ['admin', 'wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'], true),
-            403
-        );
+        abort_if(!$request->user()?->isAdmin(), 403);
 
         // Status check
         if ($booking->status !== 'APPROVED') {

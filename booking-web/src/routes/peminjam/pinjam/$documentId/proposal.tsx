@@ -7,21 +7,41 @@ import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Callout } from '@/components/ui/callout';
-import type { ReactNode } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import type { DragEvent, ReactNode } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { AxiosError } from 'axios';
 import { documentService } from '@/services/document.service';
 import { reservationService } from '@/services/reservation.service';
 import { buildProposalFormData } from '@/lib/proposalForm';
 import { missingLabels } from '@/lib/completeness';
-import { getErrorMessage } from '@/lib/errors';
+import { getErrorMessage, getErrorStatus } from '@/lib/errors';
 import { EquipmentEditor } from '@/features/bookings/EquipmentEditor';
 import { ReservationSummaryCard } from '@/features/bookings/ReservationSummaryCard';
-import type { ReservationContent } from '@/types/reservation';
+import type { AvailabilityBatchSlot, ReservationContent } from '@/types/reservation';
+import { documentKey } from '@/types/document';
 import type { ProposalFormValues } from '@/features/bookings/proposalForm.types';
 
 export const Route = createFileRoute('/peminjam/pinjam/$documentId/proposal')({ component: ProposalPage });
+
+const PROPOSAL_MAX_BYTES = 20 * 1024 * 1024;
+
+function validateProposalFile(candidate: File): string | null {
+  const isPdf =
+    candidate.type === 'application/pdf' ||
+    (!candidate.type && candidate.name.toLowerCase().endsWith('.pdf'));
+  if (!isPdf) return 'Hanya file PDF yang diperbolehkan.';
+  if (candidate.size > PROPOSAL_MAX_BYTES) return 'Ukuran file maksimal 20 MB.';
+  return null;
+}
+
+function formatFileSize(bytes?: number | null): string | null {
+  if (!bytes || bytes <= 0) return null;
+  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+  if (bytes >= 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${bytes} B`;
+}
 
 function ProposalPage() {
   const { documentId } = useParams({ from: '/peminjam/pinjam/$documentId/proposal' });
@@ -30,6 +50,11 @@ function ProposalPage() {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [slotConflicts, setSlotConflicts] = useState<AvailabilityBatchSlot[]>([]);
+  const [dragOver, setDragOver] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
   const hydratedDocumentId = useRef<number | null>(null);
 
   const documentQuery = useQuery({ queryKey: ['document', id], queryFn: () => documentService.getDocument(id) });
@@ -37,6 +62,58 @@ function ProposalPage() {
   const document = documentQuery.data;
   const summary = summaryQuery.data;
   const editable = document?.status === 'DRAFT' || document?.status === 'REVISION';
+  const savedProposalName = (document?.content as ReservationContent | undefined)?.proposal_filename ?? null;
+  const savedProposalSize = formatFileSize((document?.content as ReservationContent | undefined)?.proposal_size);
+
+  const handleProposalFile = (candidate: File | null) => {
+    if (!candidate) return;
+    const error = validateProposalFile(candidate);
+    if (error) {
+      setFileError(error);
+      return;
+    }
+    setFileError(null);
+    setFile(candidate);
+    setDirty(true);
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLLabelElement>) => {
+    if (!editable) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+    setDragOver(true);
+  };
+
+  const handleDragLeave = (event: DragEvent<HTMLLabelElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+    setDragOver(false);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLLabelElement>) => {
+    if (!editable) return;
+    event.preventDefault();
+    setDragOver(false);
+    const dropped = event.dataTransfer.files?.[0] ?? null;
+    handleProposalFile(dropped);
+  };
+
+  const openProposal = async () => {
+    if (!document) return;
+    const tab = window.open('', '_blank');
+    if (!tab) {
+      toast.error('Popup diblokir. Izinkan popup untuk melihat proposal.');
+      return;
+    }
+    tab.opener = null;
+    try {
+      const { objectUrl } = await documentService.fetchFileUrl(documentKey(document));
+      tab.location.href = objectUrl;
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch (error) {
+      tab.close();
+      toast.error(getErrorMessage(error, 'Proposal tidak dapat dibuka.'));
+    }
+  };
 
   const { register, control, handleSubmit, reset, formState: { errors } } = useForm<ProposalFormValues>({
     defaultValues: { event_name: '', event_nature: '', event_form: '', objectives: '', benefits: '', target_audience: '', equipment_items: [] },
@@ -83,6 +160,53 @@ function ProposalPage() {
     onError: (error) => toast.error(getErrorMessage(error, 'Gagal menyimpan proposal.')),
   });
 
+  const submit = useMutation({
+    mutationFn: () => documentService.submitDocument(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['documents'] });
+      await queryClient.invalidateQueries({ queryKey: ['document', id] });
+      await queryClient.invalidateQueries({ queryKey: ['reservation-summary', id] });
+      await queryClient.invalidateQueries({ queryKey: ['room-bookings'] });
+      toast.success('Peminjaman diajukan.');
+      await navigate({ to: '/peminjam/pinjam/$documentId', params: { documentId } });
+    },
+    onError: async (error) => {
+      setOpen(false);
+      const status = getErrorStatus(error);
+      const errors = (error as AxiosError<{ errors?: Record<string, unknown> }>).response?.data?.errors ?? {};
+      if (status === 422 && 'missing' in errors) {
+        setSubmitError('Masih ada field proposal yang kurang. Perbaiki di step proposal.');
+        return;
+      }
+      if (status === 422 && 'proposal' in errors) {
+        setSubmitError('Proposal belum lengkap.');
+        return;
+      }
+      if (status === 422 && 'reservation_deadline' in errors) {
+        setSubmitError('Reservasi sudah kedaluwarsa. Buat reservasi baru.');
+        return;
+      }
+      if (status === 422 && 'slots' in errors) {
+        const batch = await reservationService.checkAvailabilityBatch(
+          (document?.content as ReservationContent | undefined)?.slots ?? [],
+          document?.id,
+        );
+        setSlotConflicts(batch.slots.filter((slot) => !slot.available));
+        setSubmitError('Slot bentrok. Batalkan reservasi lalu buat baru.');
+        return;
+      }
+      if (status === 400) {
+        setSubmitError('Dokumen tidak dapat diproses. Muat ulang halaman.');
+        return;
+      }
+      if (status === 403) {
+        setSubmitError('Anda tidak berhak mengajukan dokumen ini.');
+        return;
+      }
+      setSubmitError(getErrorMessage(error, 'Gagal mengajukan peminjaman.'));
+    },
+  });
+
   if (documentQuery.isLoading || summaryQuery.isLoading) return <p className="text-sm text-muted-foreground">Memuat…</p>;
   if (!document) return <p className="text-sm text-destructive">Dokumen tidak ditemukan.</p>;
 
@@ -96,18 +220,19 @@ function ProposalPage() {
         <Link to="/peminjam/pinjam/$documentId" params={{ documentId }} className="text-sm underline">Lihat detail</Link>
       </div>
 
-      <ReservationSummaryCard document={document} summary={summary} />
-
       {!editable ? (
-        <Card>
-          <CardContent className="space-y-2 p-4 text-sm text-muted-foreground">
-            <p>Proposal tidak dapat diubah pada status {document.status}.</p>
-            {summary?.reservation_deadline && <p>Batas proposal: {formatDateShort(summary.reservation_deadline)}</p>}
-            {['REJECTED', 'EXPIRED', 'CANCELLED'].includes(document.status) && (
-              <Link to="/peminjam/pinjam/baru"><Button>Buat reservasi baru</Button></Link>
-            )}
-          </CardContent>
-        </Card>
+        <>
+          <Card>
+            <CardContent className="space-y-2 p-4 text-sm text-muted-foreground">
+              <p>Proposal tidak dapat diubah pada status {document.status}.</p>
+              {summary?.reservation_deadline && <p>Batas proposal: {formatDateShort(summary.reservation_deadline)}</p>}
+              {['REJECTED', 'EXPIRED', 'CANCELLED'].includes(document.status) && (
+                <Link to="/peminjam/pinjam/baru"><Button>Buat reservasi baru</Button></Link>
+              )}
+            </CardContent>
+          </Card>
+          <ReservationSummaryCard document={document} summary={summary} />
+        </>
       ) : (
         <form className="space-y-5" onSubmit={handleSubmit((values) => mutation.mutate(values))} onChange={() => setDirty(true)}>
           <section className={sectionClass}>
@@ -143,39 +268,78 @@ function ProposalPage() {
             <SectionTitle step={3} title="Proposal PDF" description="PDF, maks. 20 MB." />
             <label
               htmlFor="proposal"
-              className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-black/15 bg-muted/50 p-4 transition-colors hover:bg-muted"
+              onDragOver={handleDragOver}
+              onDragEnter={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border border-dashed p-4 transition-colors ${dragOver ? 'border-primary bg-[color-mix(in_srgb,var(--primary)_8%,white)] ring-2 ring-primary/30' : 'border-black/15 bg-muted/50 hover:bg-muted'}`}
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#ff3b30] text-[0.625rem] font-bold text-white">PDF</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[0.875rem] font-semibold">
-                  {file ? file.name : document.file_proposal ? 'Proposal PDF tersimpan' : 'Pilih file proposal'}
+                  {dragOver ? 'Lepaskan file di sini' : file ? file.name : document.file_proposal ? (savedProposalName || 'Proposal PDF tersimpan') : 'Pilih file proposal'}
                 </span>
                 <span className="block text-[0.8125rem] text-muted-foreground">
-                  {file ? `${(file.size / 1024 / 1024).toFixed(2)} MB · akan diunggah saat disimpan` : 'Klik untuk memilih file PDF'}
+                  {dragOver ? (
+                    'File PDF, maks. 20 MB'
+                  ) : file ? (
+                    `${(file.size / 1024 / 1024).toFixed(2)} MB · akan diunggah saat disimpan`
+                  ) : document.file_proposal ? (
+                    <>
+                      {savedProposalSize ? `${savedProposalSize} · ` : ''}
+                      <span className="font-medium text-[var(--status-approved-text)]">Terunggah</span>
+                    </>
+                  ) : 'Klik untuk memilih file PDF, atau seret file ke sini'}
                 </span>
               </span>
               <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[0.8125rem] font-medium ring-1 ring-black/[0.08]">{file || document.file_proposal ? 'Ganti' : 'Pilih'}</span>
             </label>
-            <input id="proposal" aria-label="Proposal PDF (maks. 20 MB)" type="file" accept="application/pdf" className="sr-only" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setDirty(true); }} />
+            <input id="proposal" aria-label="Proposal PDF (maks. 20 MB)" type="file" accept="application/pdf" className="sr-only" onChange={(event) => {
+                event.stopPropagation();
+                handleProposalFile(event.target.files?.[0] ?? null);
+                event.target.value = '';
+              }} />
+            {fileError && <p className="text-xs text-destructive">{fileError}</p>}
+            {!file && document.file_proposal && (
+              <div className="flex justify-end">
+                <button type="button" onClick={openProposal} className="text-xs font-medium text-primary underline underline-offset-2">Lihat</button>
+              </div>
+            )}
           </section>
 
-          {summary && !summary.completeness.is_complete && (
-            <Callout tone="warning" title="Yang belum lengkap">
-              <ul className="list-disc space-y-0.5 pl-4">
-                {missingLabels(summary.completeness.missing_fields).map((label) => <li key={label}>{label}</li>)}
-              </ul>
-            </Callout>
+          <ReservationSummaryCard document={document} summary={summary} />
+
+          {summary && (
+            <Card>
+              <CardHeader><CardTitle className="text-base">Kelengkapan proposal</CardTitle></CardHeader>
+              <CardContent>
+                {summary.completeness.is_complete ? (
+                  <p className="text-sm text-green-700">Proposal lengkap.</p>
+                ) : (
+                  <ul className="list-disc pl-5 text-sm text-destructive">
+                    {missingLabels(summary.completeness.missing_fields).map((label) => <li key={label}>{label}</li>)}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {submitError && <p className="text-sm text-destructive">{submitError}</p>}
+          {slotConflicts.length > 0 && (
+            <ul className="list-disc pl-5 text-sm text-destructive">
+              {slotConflicts.map((slot) => <li key={slot.slot_index}>Slot #{slot.slot_index + 1} bentrok.</li>)}
+            </ul>
           )}
 
           <section className={`${sectionClass} sm:flex sm:items-center sm:justify-between sm:gap-6 sm:space-y-0`}>
             <p className="text-[0.8125rem] text-muted-foreground">
-              {equipment.length} alat · simpan draf kapan saja, lalu lanjut ke ringkasan untuk mengajukan.
+              {equipment.length} alat · simpan draf kapan saja, lalu ajukan peminjaman.
             </p>
             <div className="flex shrink-0 gap-2">
               <Button type="submit" variant="outline" disabled={mutation.isPending}>Simpan draf</Button>
               <Button
                 type="button"
-                disabled={mutation.isPending}
+                disabled={mutation.isPending || submit.isPending}
                 onClick={handleSubmit(async (values) => {
                   try {
                     await mutation.mutateAsync(values);
@@ -184,18 +348,35 @@ function ProposalPage() {
                       toast.error('Proposal belum lengkap.');
                       return;
                     }
-                    await navigate({ to: '/peminjam/pinjam/$documentId/ringkasan', params: { documentId } });
+                    setSubmitError(null);
+                    setSlotConflicts([]);
+                    setOpen(true);
                   } catch {
                     return;
                   }
                 })}
               >
-                Lanjut ke ringkasan
+                Ajukan Peminjaman
               </Button>
             </div>
           </section>
         </form>
       )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Ajukan peminjaman?</DialogTitle>
+            <DialogDescription>
+              Slot akan dicek ulang terhadap bentrok. Setelah diajukan, jadwal tidak dapat diubah; pembatalan tersedia di halaman detail.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Batal</Button>
+            <Button type="button" onClick={() => submit.mutate()} disabled={submit.isPending}>Ya, ajukan</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

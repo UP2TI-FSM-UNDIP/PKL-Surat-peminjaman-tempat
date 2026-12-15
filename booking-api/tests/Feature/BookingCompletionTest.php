@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\Feature\Concerns\CreatesReservationFixtures;
 use Tests\TestCase;
 
@@ -29,6 +30,22 @@ class BookingCompletionTest extends TestCase
 
         $this->artisan('bookings:complete')->assertSuccessful();
 
+        $this->assertDatabaseHas('room_bookings', ['id' => $booking->id, 'status' => 'COMPLETED']);
+    }
+
+    public function test_manual_complete_is_admin_only(): void
+    {
+        $document = $this->makeDraftReservation();
+        $booking = $document->roomBookings()->firstOrFail();
+        $booking->update(['status' => 'APPROVED']);
+
+        foreach (['spv-sumberdaya', 'staff-akademik', 'spv-akademik', 'wadek1', 'peminjam'] as $slug) {
+            Sanctum::actingAs($this->userWithRole($slug));
+            $this->postJson("/api/room-bookings/{$booking->id}/complete")->assertForbidden();
+        }
+
+        Sanctum::actingAs($this->userWithRole('admin'));
+        $this->postJson("/api/room-bookings/{$booking->id}/complete")->assertOk();
         $this->assertDatabaseHas('room_bookings', ['id' => $booking->id, 'status' => 'COMPLETED']);
     }
 }

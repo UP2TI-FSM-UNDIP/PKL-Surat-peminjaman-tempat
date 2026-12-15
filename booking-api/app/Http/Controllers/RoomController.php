@@ -52,6 +52,8 @@ class RoomController extends Controller
                 'message' => 'Ruangan berhasil dibuat',
                 'data' => $room,
             ], 201);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

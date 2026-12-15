@@ -10,10 +10,11 @@ use App\Http\Requests\Reservation\StoreReservationRequest;
 use App\Http\Requests\Reservation\CheckAvailabilityBatchRequest;
 use App\Http\Requests\Reservation\UpdateReservationProposalRequest;
 use App\Http\Requests\Reservation\CancelReservationRequest;
+use App\Http\Requests\Reservation\CancelApprovedDocumentRequest;
 
 class ReservationController extends Controller
 {
-    public const BORROWER_ROLES = ['peminjam', 'dosen', 'admin', 'spv-sumberdaya', 'manajer-tata-usaha', 'wadek2'];
+    public const BORROWER_ROLES = ['peminjam', 'dosen', 'admin', 'spv-sumberdaya', 'staff-akademik', 'spv-akademik', 'wadek1'];
 
     public function store(StoreReservationRequest $request, ReservationService $service)
     {
@@ -57,6 +58,21 @@ class ReservationController extends Controller
         $document = $service->cancel($document, $request->user(), $request->input('reason'));
 
         return response()->json(['success' => true, 'message' => 'Reservasi dibatalkan', 'data' => $document]);
+    }
+
+    public function cancellableApproved(ReservationService $service)
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $service->cancellableApprovedDocuments(),
+        ]);
+    }
+
+    public function cancelApproved(CancelApprovedDocumentRequest $request, Document $document, ReservationService $service)
+    {
+        $document = $service->cancelApprovedDocument($document, $request->user(), trim($request->validated('reason')));
+
+        return response()->json(['success' => true, 'message' => 'Peminjaman dibatalkan', 'data' => $document]);
     }
 
     public function summary(Request $request, Document $document, ReservationService $service)

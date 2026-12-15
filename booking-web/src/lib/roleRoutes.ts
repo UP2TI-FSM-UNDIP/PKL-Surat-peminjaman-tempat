@@ -3,8 +3,9 @@ import type { RoleSlug } from '@/types/auth';
 export const ROLE_HOME: Record<RoleSlug, string> = {
   admin: '/admin/',
   // Approver mendarat di kalender (beranda) yang menampilkan ringkasan antrean.
-  wadek2: '/peminjam/',
-  'manajer-tata-usaha': '/peminjam/',
+  'staff-akademik': '/peminjam/',
+  'spv-akademik': '/peminjam/',
+  wadek1: '/peminjam/',
   'spv-sumberdaya': '/peminjam/',
   peminjam: '/peminjam/',
   dosen: '/peminjam/',
@@ -12,8 +13,9 @@ export const ROLE_HOME: Record<RoleSlug, string> = {
 
 const LEGACY_ROLE_NAMES: Record<string, RoleSlug> = {
   Admin: 'admin',
-  'Wakil Dekan 2': 'wadek2',
-  'Manajer Tata Usaha': 'manajer-tata-usaha',
+  'Staff Akademik': 'staff-akademik',
+  'Supervisor Akademik': 'spv-akademik',
+  'Wakil Dekan 1': 'wadek1',
   'Supervisor Sumberdaya': 'spv-sumberdaya',
   Mahasiswa: 'peminjam',
   Peminjam: 'peminjam',
@@ -21,10 +23,10 @@ const LEGACY_ROLE_NAMES: Record<string, RoleSlug> = {
 };
 
 /** Basis menu persetujuan tiap role approver. */
-export const APPROVAL_BASE: Partial<Record<RoleSlug, '/spv-sumberdaya' | '/manajer-tata-usaha' | '/wadek2'>> = {
-  'spv-sumberdaya': '/spv-sumberdaya',
-  'manajer-tata-usaha': '/manajer-tata-usaha',
-  wadek2: '/wadek2',
+export const APPROVAL_BASE: Partial<Record<RoleSlug, '/staff-akademik' | '/spv-akademik' | '/wadek1'>> = {
+  'staff-akademik': '/staff-akademik',
+  'spv-akademik': '/spv-akademik',
+  wadek1: '/wadek1',
 };
 
 export function getRolePath(value: string | null | undefined): string {

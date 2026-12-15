@@ -19,9 +19,9 @@ class WorkflowSeeder extends Seeder
         );
 
         $steps = [
-            ['step_order' => 1, 'step_name' => 'Verifikasi Supervisor Sumberdaya', 'target_role_slug' => 'spv-sumberdaya'],
-            ['step_order' => 2, 'step_name' => 'Persetujuan Manajer Tata Usaha', 'target_role_slug' => 'manajer-tata-usaha'],
-            ['step_order' => 3, 'step_name' => 'Persetujuan Wakil Dekan II', 'target_role_slug' => 'wadek2'],
+            ['step_order' => 1, 'step_name' => 'Verifikasi Staff Akademik', 'target_role_slug' => 'staff-akademik'],
+            ['step_order' => 2, 'step_name' => 'Persetujuan Supervisor Akademik', 'target_role_slug' => 'spv-akademik'],
+            ['step_order' => 3, 'step_name' => 'Persetujuan Wakil Dekan I', 'target_role_slug' => 'wadek1'],
         ];
 
         foreach ($steps as $step) {

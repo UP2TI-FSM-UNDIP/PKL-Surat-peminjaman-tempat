@@ -4,8 +4,9 @@ export const API_BASE = 'http://127.0.0.1:18000/api';
 
 export type DevRole =
   | 'admin'
-  | 'wadek2'
-  | 'manajer-tata-usaha'
+  | 'staff-akademik'
+  | 'spv-akademik'
+  | 'wadek1'
   | 'spv-sumberdaya'
   | 'peminjam'
   | 'dosen';
@@ -13,8 +14,9 @@ export type DevRole =
 /** Email akun seed deterministik untuk setiap role. */
 const ROLE_EMAILS: Record<DevRole, string> = {
   admin: 'admin@fsm.undip.ac.id',
-  wadek2: 'wadek2@fsm.undip.ac.id',
-  'manajer-tata-usaha': 'tu@fsm.undip.ac.id',
+  'staff-akademik': 'staff.akademik@fsm.undip.ac.id',
+  'spv-akademik': 'spv.akademik@fsm.undip.ac.id',
+  wadek1: 'wadek1@fsm.undip.ac.id',
   'spv-sumberdaya': 'spv@fsm.undip.ac.id',
   peminjam: 'mahasiswa@student.undip.ac.id',
   dosen: 'dosen@undip.ac.id',

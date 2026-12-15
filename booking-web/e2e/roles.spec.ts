@@ -3,8 +3,9 @@ import { loginAs, loginWithoutRole } from './helpers/auth';
 
 const cases = [
   ['admin', '/admin/'],
-  ['wadek2', '/wadek2/'],
-  ['manajer-tata-usaha', '/manajer-tata-usaha/'],
+  ['staff-akademik', '/staff-akademik/'],
+  ['spv-akademik', '/spv-akademik/'],
+  ['wadek1', '/wadek1/'],
   ['spv-sumberdaya', '/spv-sumberdaya/'],
   ['peminjam', '/peminjam/'],
   ['dosen', '/peminjam/'],

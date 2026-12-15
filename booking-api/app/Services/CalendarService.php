@@ -82,7 +82,7 @@ class CalendarService
         }
 
         if ($document->status === 'IN_PROGRESS' && $document->proposal_completed_at !== null) {
-            return ['active', 'Aktif'];
+            return ['process', 'Diproses'];
         }
 
         return ['reservation', 'Reservasi'];

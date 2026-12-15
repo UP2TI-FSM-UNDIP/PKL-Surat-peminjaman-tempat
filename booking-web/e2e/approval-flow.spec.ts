@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
 
-test('rantai SPV → TU → Wadek2 menyetujui pengajuan', async ({ page, request }) => {
+test('rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui pengajuan', async ({ page, request }) => {
   const dates = bookingDates(test.info().retry);
   await loginAs(page, request, 'peminjam');
   await page.goto('./peminjam/pinjam/baru');
@@ -32,14 +32,12 @@ test('rantai SPV → TU → Wadek2 menyetujui pengajuan', async ({ page, request
     buffer: Buffer.from('%PDF-1.4 test'),
   });
   await page.getByRole('button', { name: 'Simpan draf' }).click();
-  await expect(page.getByText('Proposal PDF tersimpan')).toBeVisible();
-  await page.getByRole('button', { name: 'Lanjut ke ringkasan' }).click();
-  await expect(page).toHaveURL(/\/ringkasan$/);
+  await expect(page.getByText('proposal.pdf')).toBeVisible();
   await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
   await page.getByRole('button', { name: 'Ya, ajukan' }).click();
   await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+$/);
 
-  for (const role of ['spv-sumberdaya', 'manajer-tata-usaha', 'wadek2'] as const) {
+  for (const role of ['staff-akademik', 'spv-akademik', 'wadek1'] as const) {
     await page.context().clearCookies();
     await page.evaluate(() => localStorage.clear());
     await loginAs(page, request, role);

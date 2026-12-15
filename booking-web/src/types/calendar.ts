@@ -3,6 +3,7 @@ import type { EquipmentItem, ReservationSlot } from './reservation';
 
 export type CalendarDisplayStatus =
   | 'active'
+  | 'process'
   | 'reservation'
   | 'cancelled'
   | 'expired'

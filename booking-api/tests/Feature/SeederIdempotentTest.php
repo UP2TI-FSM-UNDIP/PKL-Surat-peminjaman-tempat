@@ -21,7 +21,7 @@ class SeederIdempotentTest extends TestCase
         $this->seed([RoleSeeder::class, UnitSeeder::class, BookingPolicySeeder::class, WorkflowSeeder::class]);
         $this->seed([RoleSeeder::class, UnitSeeder::class, BookingPolicySeeder::class, WorkflowSeeder::class]);
 
-        $this->assertSame(6, Role::count());
+        $this->assertSame(7, Role::count());
         $this->assertSame(1, Workflow::count());
         $this->assertSame(1, BookingPolicy::where('is_active', true)->count());
         $this->assertSame(3, Workflow::first()->steps()->count());

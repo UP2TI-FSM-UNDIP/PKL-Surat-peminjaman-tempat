@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ApprovalDetailPage } from '@/features/approvals/ApprovalDetailPage';
 
-export const Route = createFileRoute('/spv-sumberdaya/$documentId')({
-  component: function SpvDetail() {
+export const Route = createFileRoute('/wadek1/$documentId')({
+  component: function Wadek1Detail() {
     const { documentId } = Route.useParams();
-    return <ApprovalDetailPage documentId={documentId} basePath="/spv-sumberdaya" />;
+    return <ApprovalDetailPage documentId={documentId} basePath="/wadek1" />;
   },
 });

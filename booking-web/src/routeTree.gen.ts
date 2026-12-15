@@ -11,25 +11,27 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RedirectRouteImport } from './routes/redirect'
 import { Route as MenungguRoleRouteImport } from './routes/menunggu-role'
-import { Route as Wadek2RouteRouteImport } from './routes/wadek2/route'
+import { Route as Wadek1RouteRouteImport } from './routes/wadek1/route'
+import { Route as StaffAkademikRouteRouteImport } from './routes/staff-akademik/route'
 import { Route as SpvSumberdayaRouteRouteImport } from './routes/spv-sumberdaya/route'
+import { Route as SpvAkademikRouteRouteImport } from './routes/spv-akademik/route'
 import { Route as PeminjamRouteRouteImport } from './routes/peminjam/route'
-import { Route as ManajerTataUsahaRouteRouteImport } from './routes/manajer-tata-usaha/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as Wadek2IndexRouteImport } from './routes/wadek2/index'
+import { Route as Wadek1IndexRouteImport } from './routes/wadek1/index'
+import { Route as StaffAkademikIndexRouteImport } from './routes/staff-akademik/index'
 import { Route as SpvSumberdayaIndexRouteImport } from './routes/spv-sumberdaya/index'
+import { Route as SpvAkademikIndexRouteImport } from './routes/spv-akademik/index'
 import { Route as PeminjamIndexRouteImport } from './routes/peminjam/index'
-import { Route as ManajerTataUsahaIndexRouteImport } from './routes/manajer-tata-usaha/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as Wadek2RiwayatRouteImport } from './routes/wadek2/riwayat'
-import { Route as Wadek2DocumentIdRouteImport } from './routes/wadek2/$documentId'
+import { Route as Wadek1RiwayatRouteImport } from './routes/wadek1/riwayat'
+import { Route as Wadek1DocumentIdRouteImport } from './routes/wadek1/$documentId'
 import { Route as VerifikasiBookingIdRouteImport } from './routes/verifikasi.$bookingId'
+import { Route as StaffAkademikRiwayatRouteImport } from './routes/staff-akademik/riwayat'
+import { Route as StaffAkademikDocumentIdRouteImport } from './routes/staff-akademik/$documentId'
 import { Route as SsoCallbackRouteImport } from './routes/sso/callback'
-import { Route as SpvSumberdayaRiwayatRouteImport } from './routes/spv-sumberdaya/riwayat'
-import { Route as SpvSumberdayaDocumentIdRouteImport } from './routes/spv-sumberdaya/$documentId'
-import { Route as ManajerTataUsahaRiwayatRouteImport } from './routes/manajer-tata-usaha/riwayat'
-import { Route as ManajerTataUsahaDocumentIdRouteImport } from './routes/manajer-tata-usaha/$documentId'
+import { Route as SpvAkademikRiwayatRouteImport } from './routes/spv-akademik/riwayat'
+import { Route as SpvAkademikDocumentIdRouteImport } from './routes/spv-akademik/$documentId'
 import { Route as AdminKebijakanPeminjamanRouteImport } from './routes/admin/kebijakan-peminjaman'
 import { Route as AdminPeminjamanRouteRouteImport } from './routes/admin/peminjaman/route'
 import { Route as PeminjamPinjamIndexRouteImport } from './routes/peminjam/pinjam/index'
@@ -54,9 +56,14 @@ const MenungguRoleRoute = MenungguRoleRouteImport.update({
   path: '/menunggu-role',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Wadek2RouteRoute = Wadek2RouteRouteImport.update({
-  id: '/wadek2',
-  path: '/wadek2',
+const Wadek1RouteRoute = Wadek1RouteRouteImport.update({
+  id: '/wadek1',
+  path: '/wadek1',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffAkademikRouteRoute = StaffAkademikRouteRouteImport.update({
+  id: '/staff-akademik',
+  path: '/staff-akademik',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SpvSumberdayaRouteRoute = SpvSumberdayaRouteRouteImport.update({
@@ -64,14 +71,14 @@ const SpvSumberdayaRouteRoute = SpvSumberdayaRouteRouteImport.update({
   path: '/spv-sumberdaya',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SpvAkademikRouteRoute = SpvAkademikRouteRouteImport.update({
+  id: '/spv-akademik',
+  path: '/spv-akademik',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PeminjamRouteRoute = PeminjamRouteRouteImport.update({
   id: '/peminjam',
   path: '/peminjam',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManajerTataUsahaRouteRoute = ManajerTataUsahaRouteRouteImport.update({
-  id: '/manajer-tata-usaha',
-  path: '/manajer-tata-usaha',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRouteRoute = AdminRouteRouteImport.update({
@@ -84,72 +91,76 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Wadek2IndexRoute = Wadek2IndexRouteImport.update({
+const Wadek1IndexRoute = Wadek1IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => Wadek2RouteRoute,
+  getParentRoute: () => Wadek1RouteRoute,
+} as any)
+const StaffAkademikIndexRoute = StaffAkademikIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => StaffAkademikRouteRoute,
 } as any)
 const SpvSumberdayaIndexRoute = SpvSumberdayaIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => SpvSumberdayaRouteRoute,
 } as any)
+const SpvAkademikIndexRoute = SpvAkademikIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SpvAkademikRouteRoute,
+} as any)
 const PeminjamIndexRoute = PeminjamIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => PeminjamRouteRoute,
-} as any)
-const ManajerTataUsahaIndexRoute = ManajerTataUsahaIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ManajerTataUsahaRouteRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRouteRoute,
 } as any)
-const Wadek2RiwayatRoute = Wadek2RiwayatRouteImport.update({
+const Wadek1RiwayatRoute = Wadek1RiwayatRouteImport.update({
   id: '/riwayat',
   path: '/riwayat',
-  getParentRoute: () => Wadek2RouteRoute,
+  getParentRoute: () => Wadek1RouteRoute,
 } as any)
-const Wadek2DocumentIdRoute = Wadek2DocumentIdRouteImport.update({
+const Wadek1DocumentIdRoute = Wadek1DocumentIdRouteImport.update({
   id: '/$documentId',
   path: '/$documentId',
-  getParentRoute: () => Wadek2RouteRoute,
+  getParentRoute: () => Wadek1RouteRoute,
 } as any)
 const VerifikasiBookingIdRoute = VerifikasiBookingIdRouteImport.update({
   id: '/verifikasi/$bookingId',
   path: '/verifikasi/$bookingId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StaffAkademikRiwayatRoute = StaffAkademikRiwayatRouteImport.update({
+  id: '/riwayat',
+  path: '/riwayat',
+  getParentRoute: () => StaffAkademikRouteRoute,
+} as any)
+const StaffAkademikDocumentIdRoute = StaffAkademikDocumentIdRouteImport.update({
+  id: '/$documentId',
+  path: '/$documentId',
+  getParentRoute: () => StaffAkademikRouteRoute,
+} as any)
 const SsoCallbackRoute = SsoCallbackRouteImport.update({
   id: '/sso/callback',
   path: '/sso/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SpvSumberdayaRiwayatRoute = SpvSumberdayaRiwayatRouteImport.update({
+const SpvAkademikRiwayatRoute = SpvAkademikRiwayatRouteImport.update({
   id: '/riwayat',
   path: '/riwayat',
-  getParentRoute: () => SpvSumberdayaRouteRoute,
+  getParentRoute: () => SpvAkademikRouteRoute,
 } as any)
-const SpvSumberdayaDocumentIdRoute = SpvSumberdayaDocumentIdRouteImport.update({
+const SpvAkademikDocumentIdRoute = SpvAkademikDocumentIdRouteImport.update({
   id: '/$documentId',
   path: '/$documentId',
-  getParentRoute: () => SpvSumberdayaRouteRoute,
+  getParentRoute: () => SpvAkademikRouteRoute,
 } as any)
-const ManajerTataUsahaRiwayatRoute = ManajerTataUsahaRiwayatRouteImport.update({
-  id: '/riwayat',
-  path: '/riwayat',
-  getParentRoute: () => ManajerTataUsahaRouteRoute,
-} as any)
-const ManajerTataUsahaDocumentIdRoute =
-  ManajerTataUsahaDocumentIdRouteImport.update({
-    id: '/$documentId',
-    path: '/$documentId',
-    getParentRoute: () => ManajerTataUsahaRouteRoute,
-  } as any)
 const AdminKebijakanPeminjamanRoute =
   AdminKebijakanPeminjamanRouteImport.update({
     id: '/kebijakan-peminjaman',
@@ -223,27 +234,29 @@ const PeminjamPinjamDocumentIdProposalRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
-  '/manajer-tata-usaha': typeof ManajerTataUsahaRouteRouteWithChildren
   '/peminjam': typeof PeminjamRouteRouteWithChildren
+  '/spv-akademik': typeof SpvAkademikRouteRouteWithChildren
   '/spv-sumberdaya': typeof SpvSumberdayaRouteRouteWithChildren
-  '/wadek2': typeof Wadek2RouteRouteWithChildren
+  '/staff-akademik': typeof StaffAkademikRouteRouteWithChildren
+  '/wadek1': typeof Wadek1RouteRouteWithChildren
   '/menunggu-role': typeof MenungguRoleRoute
   '/redirect': typeof RedirectRoute
   '/admin/peminjaman': typeof AdminPeminjamanRouteRouteWithChildren
   '/admin/kebijakan-peminjaman': typeof AdminKebijakanPeminjamanRoute
-  '/manajer-tata-usaha/$documentId': typeof ManajerTataUsahaDocumentIdRoute
-  '/manajer-tata-usaha/riwayat': typeof ManajerTataUsahaRiwayatRoute
-  '/spv-sumberdaya/$documentId': typeof SpvSumberdayaDocumentIdRoute
-  '/spv-sumberdaya/riwayat': typeof SpvSumberdayaRiwayatRoute
+  '/spv-akademik/$documentId': typeof SpvAkademikDocumentIdRoute
+  '/spv-akademik/riwayat': typeof SpvAkademikRiwayatRoute
   '/sso/callback': typeof SsoCallbackRoute
+  '/staff-akademik/$documentId': typeof StaffAkademikDocumentIdRoute
+  '/staff-akademik/riwayat': typeof StaffAkademikRiwayatRoute
   '/verifikasi/$bookingId': typeof VerifikasiBookingIdRoute
-  '/wadek2/$documentId': typeof Wadek2DocumentIdRoute
-  '/wadek2/riwayat': typeof Wadek2RiwayatRoute
+  '/wadek1/$documentId': typeof Wadek1DocumentIdRoute
+  '/wadek1/riwayat': typeof Wadek1RiwayatRoute
   '/admin/': typeof AdminIndexRoute
-  '/manajer-tata-usaha/': typeof ManajerTataUsahaIndexRoute
   '/peminjam/': typeof PeminjamIndexRoute
+  '/spv-akademik/': typeof SpvAkademikIndexRoute
   '/spv-sumberdaya/': typeof SpvSumberdayaIndexRoute
-  '/wadek2/': typeof Wadek2IndexRoute
+  '/staff-akademik/': typeof StaffAkademikIndexRoute
+  '/wadek1/': typeof Wadek1IndexRoute
   '/admin/peminjaman/baru': typeof AdminPeminjamanBaruRoute
   '/peminjam/pinjam/baru': typeof PeminjamPinjamBaruRoute
   '/admin/peminjaman/': typeof AdminPeminjamanIndexRoute
@@ -261,19 +274,20 @@ export interface FileRoutesByTo {
   '/menunggu-role': typeof MenungguRoleRoute
   '/redirect': typeof RedirectRoute
   '/admin/kebijakan-peminjaman': typeof AdminKebijakanPeminjamanRoute
-  '/manajer-tata-usaha/$documentId': typeof ManajerTataUsahaDocumentIdRoute
-  '/manajer-tata-usaha/riwayat': typeof ManajerTataUsahaRiwayatRoute
-  '/spv-sumberdaya/$documentId': typeof SpvSumberdayaDocumentIdRoute
-  '/spv-sumberdaya/riwayat': typeof SpvSumberdayaRiwayatRoute
+  '/spv-akademik/$documentId': typeof SpvAkademikDocumentIdRoute
+  '/spv-akademik/riwayat': typeof SpvAkademikRiwayatRoute
   '/sso/callback': typeof SsoCallbackRoute
+  '/staff-akademik/$documentId': typeof StaffAkademikDocumentIdRoute
+  '/staff-akademik/riwayat': typeof StaffAkademikRiwayatRoute
   '/verifikasi/$bookingId': typeof VerifikasiBookingIdRoute
-  '/wadek2/$documentId': typeof Wadek2DocumentIdRoute
-  '/wadek2/riwayat': typeof Wadek2RiwayatRoute
+  '/wadek1/$documentId': typeof Wadek1DocumentIdRoute
+  '/wadek1/riwayat': typeof Wadek1RiwayatRoute
   '/admin': typeof AdminIndexRoute
-  '/manajer-tata-usaha': typeof ManajerTataUsahaIndexRoute
   '/peminjam': typeof PeminjamIndexRoute
+  '/spv-akademik': typeof SpvAkademikIndexRoute
   '/spv-sumberdaya': typeof SpvSumberdayaIndexRoute
-  '/wadek2': typeof Wadek2IndexRoute
+  '/staff-akademik': typeof StaffAkademikIndexRoute
+  '/wadek1': typeof Wadek1IndexRoute
   '/admin/peminjaman/baru': typeof AdminPeminjamanBaruRoute
   '/peminjam/pinjam/baru': typeof PeminjamPinjamBaruRoute
   '/admin/peminjaman': typeof AdminPeminjamanIndexRoute
@@ -290,27 +304,29 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
-  '/manajer-tata-usaha': typeof ManajerTataUsahaRouteRouteWithChildren
   '/peminjam': typeof PeminjamRouteRouteWithChildren
+  '/spv-akademik': typeof SpvAkademikRouteRouteWithChildren
   '/spv-sumberdaya': typeof SpvSumberdayaRouteRouteWithChildren
-  '/wadek2': typeof Wadek2RouteRouteWithChildren
+  '/staff-akademik': typeof StaffAkademikRouteRouteWithChildren
+  '/wadek1': typeof Wadek1RouteRouteWithChildren
   '/menunggu-role': typeof MenungguRoleRoute
   '/redirect': typeof RedirectRoute
   '/admin/peminjaman': typeof AdminPeminjamanRouteRouteWithChildren
   '/admin/kebijakan-peminjaman': typeof AdminKebijakanPeminjamanRoute
-  '/manajer-tata-usaha/$documentId': typeof ManajerTataUsahaDocumentIdRoute
-  '/manajer-tata-usaha/riwayat': typeof ManajerTataUsahaRiwayatRoute
-  '/spv-sumberdaya/$documentId': typeof SpvSumberdayaDocumentIdRoute
-  '/spv-sumberdaya/riwayat': typeof SpvSumberdayaRiwayatRoute
+  '/spv-akademik/$documentId': typeof SpvAkademikDocumentIdRoute
+  '/spv-akademik/riwayat': typeof SpvAkademikRiwayatRoute
   '/sso/callback': typeof SsoCallbackRoute
+  '/staff-akademik/$documentId': typeof StaffAkademikDocumentIdRoute
+  '/staff-akademik/riwayat': typeof StaffAkademikRiwayatRoute
   '/verifikasi/$bookingId': typeof VerifikasiBookingIdRoute
-  '/wadek2/$documentId': typeof Wadek2DocumentIdRoute
-  '/wadek2/riwayat': typeof Wadek2RiwayatRoute
+  '/wadek1/$documentId': typeof Wadek1DocumentIdRoute
+  '/wadek1/riwayat': typeof Wadek1RiwayatRoute
   '/admin/': typeof AdminIndexRoute
-  '/manajer-tata-usaha/': typeof ManajerTataUsahaIndexRoute
   '/peminjam/': typeof PeminjamIndexRoute
+  '/spv-akademik/': typeof SpvAkademikIndexRoute
   '/spv-sumberdaya/': typeof SpvSumberdayaIndexRoute
-  '/wadek2/': typeof Wadek2IndexRoute
+  '/staff-akademik/': typeof StaffAkademikIndexRoute
+  '/wadek1/': typeof Wadek1IndexRoute
   '/admin/peminjaman/baru': typeof AdminPeminjamanBaruRoute
   '/peminjam/pinjam/baru': typeof PeminjamPinjamBaruRoute
   '/admin/peminjaman/': typeof AdminPeminjamanIndexRoute
@@ -328,27 +344,29 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
-    | '/manajer-tata-usaha'
     | '/peminjam'
+    | '/spv-akademik'
     | '/spv-sumberdaya'
-    | '/wadek2'
+    | '/staff-akademik'
+    | '/wadek1'
     | '/menunggu-role'
     | '/redirect'
     | '/admin/peminjaman'
     | '/admin/kebijakan-peminjaman'
-    | '/manajer-tata-usaha/$documentId'
-    | '/manajer-tata-usaha/riwayat'
-    | '/spv-sumberdaya/$documentId'
-    | '/spv-sumberdaya/riwayat'
+    | '/spv-akademik/$documentId'
+    | '/spv-akademik/riwayat'
     | '/sso/callback'
+    | '/staff-akademik/$documentId'
+    | '/staff-akademik/riwayat'
     | '/verifikasi/$bookingId'
-    | '/wadek2/$documentId'
-    | '/wadek2/riwayat'
+    | '/wadek1/$documentId'
+    | '/wadek1/riwayat'
     | '/admin/'
-    | '/manajer-tata-usaha/'
     | '/peminjam/'
+    | '/spv-akademik/'
     | '/spv-sumberdaya/'
-    | '/wadek2/'
+    | '/staff-akademik/'
+    | '/wadek1/'
     | '/admin/peminjaman/baru'
     | '/peminjam/pinjam/baru'
     | '/admin/peminjaman/'
@@ -366,19 +384,20 @@ export interface FileRouteTypes {
     | '/menunggu-role'
     | '/redirect'
     | '/admin/kebijakan-peminjaman'
-    | '/manajer-tata-usaha/$documentId'
-    | '/manajer-tata-usaha/riwayat'
-    | '/spv-sumberdaya/$documentId'
-    | '/spv-sumberdaya/riwayat'
+    | '/spv-akademik/$documentId'
+    | '/spv-akademik/riwayat'
     | '/sso/callback'
+    | '/staff-akademik/$documentId'
+    | '/staff-akademik/riwayat'
     | '/verifikasi/$bookingId'
-    | '/wadek2/$documentId'
-    | '/wadek2/riwayat'
+    | '/wadek1/$documentId'
+    | '/wadek1/riwayat'
     | '/admin'
-    | '/manajer-tata-usaha'
     | '/peminjam'
+    | '/spv-akademik'
     | '/spv-sumberdaya'
-    | '/wadek2'
+    | '/staff-akademik'
+    | '/wadek1'
     | '/admin/peminjaman/baru'
     | '/peminjam/pinjam/baru'
     | '/admin/peminjaman'
@@ -394,27 +413,29 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
-    | '/manajer-tata-usaha'
     | '/peminjam'
+    | '/spv-akademik'
     | '/spv-sumberdaya'
-    | '/wadek2'
+    | '/staff-akademik'
+    | '/wadek1'
     | '/menunggu-role'
     | '/redirect'
     | '/admin/peminjaman'
     | '/admin/kebijakan-peminjaman'
-    | '/manajer-tata-usaha/$documentId'
-    | '/manajer-tata-usaha/riwayat'
-    | '/spv-sumberdaya/$documentId'
-    | '/spv-sumberdaya/riwayat'
+    | '/spv-akademik/$documentId'
+    | '/spv-akademik/riwayat'
     | '/sso/callback'
+    | '/staff-akademik/$documentId'
+    | '/staff-akademik/riwayat'
     | '/verifikasi/$bookingId'
-    | '/wadek2/$documentId'
-    | '/wadek2/riwayat'
+    | '/wadek1/$documentId'
+    | '/wadek1/riwayat'
     | '/admin/'
-    | '/manajer-tata-usaha/'
     | '/peminjam/'
+    | '/spv-akademik/'
     | '/spv-sumberdaya/'
-    | '/wadek2/'
+    | '/staff-akademik/'
+    | '/wadek1/'
     | '/admin/peminjaman/baru'
     | '/peminjam/pinjam/baru'
     | '/admin/peminjaman/'
@@ -431,10 +452,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
-  ManajerTataUsahaRouteRoute: typeof ManajerTataUsahaRouteRouteWithChildren
   PeminjamRouteRoute: typeof PeminjamRouteRouteWithChildren
+  SpvAkademikRouteRoute: typeof SpvAkademikRouteRouteWithChildren
   SpvSumberdayaRouteRoute: typeof SpvSumberdayaRouteRouteWithChildren
-  Wadek2RouteRoute: typeof Wadek2RouteRouteWithChildren
+  StaffAkademikRouteRoute: typeof StaffAkademikRouteRouteWithChildren
+  Wadek1RouteRoute: typeof Wadek1RouteRouteWithChildren
   MenungguRoleRoute: typeof MenungguRoleRoute
   RedirectRoute: typeof RedirectRoute
   SsoCallbackRoute: typeof SsoCallbackRoute
@@ -457,11 +479,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MenungguRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/wadek2': {
-      id: '/wadek2'
-      path: '/wadek2'
-      fullPath: '/wadek2'
-      preLoaderRoute: typeof Wadek2RouteRouteImport
+    '/wadek1': {
+      id: '/wadek1'
+      path: '/wadek1'
+      fullPath: '/wadek1'
+      preLoaderRoute: typeof Wadek1RouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/staff-akademik': {
+      id: '/staff-akademik'
+      path: '/staff-akademik'
+      fullPath: '/staff-akademik'
+      preLoaderRoute: typeof StaffAkademikRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/spv-sumberdaya': {
@@ -471,18 +500,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpvSumberdayaRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/spv-akademik': {
+      id: '/spv-akademik'
+      path: '/spv-akademik'
+      fullPath: '/spv-akademik'
+      preLoaderRoute: typeof SpvAkademikRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/peminjam': {
       id: '/peminjam'
       path: '/peminjam'
       fullPath: '/peminjam'
       preLoaderRoute: typeof PeminjamRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manajer-tata-usaha': {
-      id: '/manajer-tata-usaha'
-      path: '/manajer-tata-usaha'
-      fullPath: '/manajer-tata-usaha'
-      preLoaderRoute: typeof ManajerTataUsahaRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -499,12 +528,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/wadek2/': {
-      id: '/wadek2/'
+    '/wadek1/': {
+      id: '/wadek1/'
       path: '/'
-      fullPath: '/wadek2/'
-      preLoaderRoute: typeof Wadek2IndexRouteImport
-      parentRoute: typeof Wadek2RouteRoute
+      fullPath: '/wadek1/'
+      preLoaderRoute: typeof Wadek1IndexRouteImport
+      parentRoute: typeof Wadek1RouteRoute
+    }
+    '/staff-akademik/': {
+      id: '/staff-akademik/'
+      path: '/'
+      fullPath: '/staff-akademik/'
+      preLoaderRoute: typeof StaffAkademikIndexRouteImport
+      parentRoute: typeof StaffAkademikRouteRoute
     }
     '/spv-sumberdaya/': {
       id: '/spv-sumberdaya/'
@@ -513,19 +549,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpvSumberdayaIndexRouteImport
       parentRoute: typeof SpvSumberdayaRouteRoute
     }
+    '/spv-akademik/': {
+      id: '/spv-akademik/'
+      path: '/'
+      fullPath: '/spv-akademik/'
+      preLoaderRoute: typeof SpvAkademikIndexRouteImport
+      parentRoute: typeof SpvAkademikRouteRoute
+    }
     '/peminjam/': {
       id: '/peminjam/'
       path: '/'
       fullPath: '/peminjam/'
       preLoaderRoute: typeof PeminjamIndexRouteImport
       parentRoute: typeof PeminjamRouteRoute
-    }
-    '/manajer-tata-usaha/': {
-      id: '/manajer-tata-usaha/'
-      path: '/'
-      fullPath: '/manajer-tata-usaha/'
-      preLoaderRoute: typeof ManajerTataUsahaIndexRouteImport
-      parentRoute: typeof ManajerTataUsahaRouteRoute
     }
     '/admin/': {
       id: '/admin/'
@@ -534,19 +570,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRouteRoute
     }
-    '/wadek2/riwayat': {
-      id: '/wadek2/riwayat'
+    '/wadek1/riwayat': {
+      id: '/wadek1/riwayat'
       path: '/riwayat'
-      fullPath: '/wadek2/riwayat'
-      preLoaderRoute: typeof Wadek2RiwayatRouteImport
-      parentRoute: typeof Wadek2RouteRoute
+      fullPath: '/wadek1/riwayat'
+      preLoaderRoute: typeof Wadek1RiwayatRouteImport
+      parentRoute: typeof Wadek1RouteRoute
     }
-    '/wadek2/$documentId': {
-      id: '/wadek2/$documentId'
+    '/wadek1/$documentId': {
+      id: '/wadek1/$documentId'
       path: '/$documentId'
-      fullPath: '/wadek2/$documentId'
-      preLoaderRoute: typeof Wadek2DocumentIdRouteImport
-      parentRoute: typeof Wadek2RouteRoute
+      fullPath: '/wadek1/$documentId'
+      preLoaderRoute: typeof Wadek1DocumentIdRouteImport
+      parentRoute: typeof Wadek1RouteRoute
     }
     '/verifikasi/$bookingId': {
       id: '/verifikasi/$bookingId'
@@ -555,6 +591,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifikasiBookingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/staff-akademik/riwayat': {
+      id: '/staff-akademik/riwayat'
+      path: '/riwayat'
+      fullPath: '/staff-akademik/riwayat'
+      preLoaderRoute: typeof StaffAkademikRiwayatRouteImport
+      parentRoute: typeof StaffAkademikRouteRoute
+    }
+    '/staff-akademik/$documentId': {
+      id: '/staff-akademik/$documentId'
+      path: '/$documentId'
+      fullPath: '/staff-akademik/$documentId'
+      preLoaderRoute: typeof StaffAkademikDocumentIdRouteImport
+      parentRoute: typeof StaffAkademikRouteRoute
+    }
     '/sso/callback': {
       id: '/sso/callback'
       path: '/sso/callback'
@@ -562,33 +612,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SsoCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/spv-sumberdaya/riwayat': {
-      id: '/spv-sumberdaya/riwayat'
+    '/spv-akademik/riwayat': {
+      id: '/spv-akademik/riwayat'
       path: '/riwayat'
-      fullPath: '/spv-sumberdaya/riwayat'
-      preLoaderRoute: typeof SpvSumberdayaRiwayatRouteImport
-      parentRoute: typeof SpvSumberdayaRouteRoute
+      fullPath: '/spv-akademik/riwayat'
+      preLoaderRoute: typeof SpvAkademikRiwayatRouteImport
+      parentRoute: typeof SpvAkademikRouteRoute
     }
-    '/spv-sumberdaya/$documentId': {
-      id: '/spv-sumberdaya/$documentId'
+    '/spv-akademik/$documentId': {
+      id: '/spv-akademik/$documentId'
       path: '/$documentId'
-      fullPath: '/spv-sumberdaya/$documentId'
-      preLoaderRoute: typeof SpvSumberdayaDocumentIdRouteImport
-      parentRoute: typeof SpvSumberdayaRouteRoute
-    }
-    '/manajer-tata-usaha/riwayat': {
-      id: '/manajer-tata-usaha/riwayat'
-      path: '/riwayat'
-      fullPath: '/manajer-tata-usaha/riwayat'
-      preLoaderRoute: typeof ManajerTataUsahaRiwayatRouteImport
-      parentRoute: typeof ManajerTataUsahaRouteRoute
-    }
-    '/manajer-tata-usaha/$documentId': {
-      id: '/manajer-tata-usaha/$documentId'
-      path: '/$documentId'
-      fullPath: '/manajer-tata-usaha/$documentId'
-      preLoaderRoute: typeof ManajerTataUsahaDocumentIdRouteImport
-      parentRoute: typeof ManajerTataUsahaRouteRoute
+      fullPath: '/spv-akademik/$documentId'
+      preLoaderRoute: typeof SpvAkademikDocumentIdRouteImport
+      parentRoute: typeof SpvAkademikRouteRoute
     }
     '/admin/kebijakan-peminjaman': {
       id: '/admin/kebijakan-peminjaman'
@@ -721,23 +757,6 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
   AdminRouteRouteChildren,
 )
 
-interface ManajerTataUsahaRouteRouteChildren {
-  ManajerTataUsahaDocumentIdRoute: typeof ManajerTataUsahaDocumentIdRoute
-  ManajerTataUsahaRiwayatRoute: typeof ManajerTataUsahaRiwayatRoute
-  ManajerTataUsahaIndexRoute: typeof ManajerTataUsahaIndexRoute
-}
-
-const ManajerTataUsahaRouteRouteChildren: ManajerTataUsahaRouteRouteChildren = {
-  ManajerTataUsahaDocumentIdRoute: ManajerTataUsahaDocumentIdRoute,
-  ManajerTataUsahaRiwayatRoute: ManajerTataUsahaRiwayatRoute,
-  ManajerTataUsahaIndexRoute: ManajerTataUsahaIndexRoute,
-}
-
-const ManajerTataUsahaRouteRouteWithChildren =
-  ManajerTataUsahaRouteRoute._addFileChildren(
-    ManajerTataUsahaRouteRouteChildren,
-  )
-
 interface PeminjamRouteRouteChildren {
   PeminjamIndexRoute: typeof PeminjamIndexRoute
   PeminjamPinjamBaruRoute: typeof PeminjamPinjamBaruRoute
@@ -761,44 +780,71 @@ const PeminjamRouteRouteWithChildren = PeminjamRouteRoute._addFileChildren(
   PeminjamRouteRouteChildren,
 )
 
+interface SpvAkademikRouteRouteChildren {
+  SpvAkademikDocumentIdRoute: typeof SpvAkademikDocumentIdRoute
+  SpvAkademikRiwayatRoute: typeof SpvAkademikRiwayatRoute
+  SpvAkademikIndexRoute: typeof SpvAkademikIndexRoute
+}
+
+const SpvAkademikRouteRouteChildren: SpvAkademikRouteRouteChildren = {
+  SpvAkademikDocumentIdRoute: SpvAkademikDocumentIdRoute,
+  SpvAkademikRiwayatRoute: SpvAkademikRiwayatRoute,
+  SpvAkademikIndexRoute: SpvAkademikIndexRoute,
+}
+
+const SpvAkademikRouteRouteWithChildren =
+  SpvAkademikRouteRoute._addFileChildren(SpvAkademikRouteRouteChildren)
+
 interface SpvSumberdayaRouteRouteChildren {
-  SpvSumberdayaDocumentIdRoute: typeof SpvSumberdayaDocumentIdRoute
-  SpvSumberdayaRiwayatRoute: typeof SpvSumberdayaRiwayatRoute
   SpvSumberdayaIndexRoute: typeof SpvSumberdayaIndexRoute
 }
 
 const SpvSumberdayaRouteRouteChildren: SpvSumberdayaRouteRouteChildren = {
-  SpvSumberdayaDocumentIdRoute: SpvSumberdayaDocumentIdRoute,
-  SpvSumberdayaRiwayatRoute: SpvSumberdayaRiwayatRoute,
   SpvSumberdayaIndexRoute: SpvSumberdayaIndexRoute,
 }
 
 const SpvSumberdayaRouteRouteWithChildren =
   SpvSumberdayaRouteRoute._addFileChildren(SpvSumberdayaRouteRouteChildren)
 
-interface Wadek2RouteRouteChildren {
-  Wadek2DocumentIdRoute: typeof Wadek2DocumentIdRoute
-  Wadek2RiwayatRoute: typeof Wadek2RiwayatRoute
-  Wadek2IndexRoute: typeof Wadek2IndexRoute
+interface StaffAkademikRouteRouteChildren {
+  StaffAkademikDocumentIdRoute: typeof StaffAkademikDocumentIdRoute
+  StaffAkademikRiwayatRoute: typeof StaffAkademikRiwayatRoute
+  StaffAkademikIndexRoute: typeof StaffAkademikIndexRoute
 }
 
-const Wadek2RouteRouteChildren: Wadek2RouteRouteChildren = {
-  Wadek2DocumentIdRoute: Wadek2DocumentIdRoute,
-  Wadek2RiwayatRoute: Wadek2RiwayatRoute,
-  Wadek2IndexRoute: Wadek2IndexRoute,
+const StaffAkademikRouteRouteChildren: StaffAkademikRouteRouteChildren = {
+  StaffAkademikDocumentIdRoute: StaffAkademikDocumentIdRoute,
+  StaffAkademikRiwayatRoute: StaffAkademikRiwayatRoute,
+  StaffAkademikIndexRoute: StaffAkademikIndexRoute,
 }
 
-const Wadek2RouteRouteWithChildren = Wadek2RouteRoute._addFileChildren(
-  Wadek2RouteRouteChildren,
+const StaffAkademikRouteRouteWithChildren =
+  StaffAkademikRouteRoute._addFileChildren(StaffAkademikRouteRouteChildren)
+
+interface Wadek1RouteRouteChildren {
+  Wadek1DocumentIdRoute: typeof Wadek1DocumentIdRoute
+  Wadek1RiwayatRoute: typeof Wadek1RiwayatRoute
+  Wadek1IndexRoute: typeof Wadek1IndexRoute
+}
+
+const Wadek1RouteRouteChildren: Wadek1RouteRouteChildren = {
+  Wadek1DocumentIdRoute: Wadek1DocumentIdRoute,
+  Wadek1RiwayatRoute: Wadek1RiwayatRoute,
+  Wadek1IndexRoute: Wadek1IndexRoute,
+}
+
+const Wadek1RouteRouteWithChildren = Wadek1RouteRoute._addFileChildren(
+  Wadek1RouteRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
-  ManajerTataUsahaRouteRoute: ManajerTataUsahaRouteRouteWithChildren,
   PeminjamRouteRoute: PeminjamRouteRouteWithChildren,
+  SpvAkademikRouteRoute: SpvAkademikRouteRouteWithChildren,
   SpvSumberdayaRouteRoute: SpvSumberdayaRouteRouteWithChildren,
-  Wadek2RouteRoute: Wadek2RouteRouteWithChildren,
+  StaffAkademikRouteRoute: StaffAkademikRouteRouteWithChildren,
+  Wadek1RouteRoute: Wadek1RouteRouteWithChildren,
   MenungguRoleRoute: MenungguRoleRoute,
   RedirectRoute: RedirectRoute,
   SsoCallbackRoute: SsoCallbackRoute,

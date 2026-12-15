@@ -17,6 +17,8 @@ import type {
 import { CalendarEventModal } from './CalendarEventModal';
 import { DateSelectionModal } from './DateSelectionModal';
 import { DayBookingsModal } from './DayBookingsModal';
+import { RoomAvailabilityMatrix } from './RoomAvailabilityMatrix';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Callout } from '@/components/ui/callout';
 import {
   CALENDAR_STATUS_META,
@@ -37,14 +39,18 @@ function EmptyBanner({ children }: { children: ReactNode }) {
 }
 
 const STATUS_HINT: Partial<Record<CalendarDisplayStatus, string>> = {
-  active: 'Proposal lengkap — klik event untuk rangkuman',
+  active: 'Disetujui — klik event untuk rangkuman',
+  process: 'Proposal lengkap, menunggu persetujuan',
   reservation: 'Proposal belum lengkap',
 };
 
 /** Warna latar solid (bukan transparan) agar event yang berdampingan tidak saling tembus. */
-function tint(hex: string, amount: number): string {
-  const value = hex.replace('#', '');
-  if (value.length !== 6) return hex;
+function tint(color: string, amount: number): string {
+  if (color.startsWith('var(') || color.startsWith('color-mix(')) {
+    return `color-mix(in srgb, ${color} ${Math.round(amount * 100)}%, white)`;
+  }
+  const value = color.replace('#', '');
+  if (value.length !== 6) return color;
   const mix = (i: number) => Math.round(255 - (255 - parseInt(value.slice(i, i + 2), 16)) * amount).toString(16).padStart(2, '0');
   return `#${mix(0)}${mix(2)}${mix(4)}`;
 }
@@ -54,11 +60,16 @@ export default function BookingCalendar() {
     from: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
     to: format(endOfMonth(new Date()), 'yyyy-MM-dd'),
   }));
+  const [viewMode, setViewMode] = useState<'date' | 'room'>('date');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [visibleStatuses, setVisibleStatuses] =
     useState<CalendarDisplayStatus[]>(DEFAULT_VISIBLE_STATUSES);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [selectedDocument, setSelectedDocument] = useState<CalendarDocument | undefined>();
+  const [modalSource, setModalSource] = useState<{
+    documents: Record<string, CalendarDocument>;
+    events: CalendarEvent[];
+  } | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDateSelectionModalOpen, setIsDateSelectionModalOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -69,19 +80,14 @@ export default function BookingCalendar() {
   const calendarRef = useRef<FullCalendar>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Belum ada UI filter ruangan; parameter disiapkan agar penambahan nanti
-  // tidak mengubah bentuk query key.
-  const roomId: number | undefined = undefined;
-
   const { data, isError, isFetching } = useQuery({
-    queryKey: ['calendar', range.from, range.to, roomId ?? null],
+    queryKey: ['calendar', range.from, range.to],
     queryFn: () =>
       bookingService.getCalendar({
         from: range.from,
         to: range.to,
-        room_id: roomId,
       }),
-    enabled: Boolean(range.from && range.to),
+    enabled: viewMode === 'date' && Boolean(range.from && range.to),
     placeholderData: keepPreviousData,
   });
 
@@ -95,7 +101,7 @@ export default function BookingCalendar() {
 
     observer.observe(container);
     return () => observer.disconnect();
-  }, []);
+  }, [viewMode]);
 
   const visibleEvents = filterCalendarEvents(data?.events ?? [], visibleStatuses);
 
@@ -160,13 +166,23 @@ export default function BookingCalendar() {
     );
   };
 
+  const modalEvents = modalSource?.events ?? data?.events ?? [];
+  const modalDocuments = modalSource?.documents ?? data?.documents ?? {};
+
   // Peminjaman aktif (hijau) per tanggal, untuk tabel "semua hari ini".
   const activeOn = (date: string | null) =>
-    date ? (data?.events ?? []).filter((e) => e.display_status === 'active' && e.booking_date === date) : [];
+    date ? modalEvents.filter((e) => e.display_status === 'active' && e.booking_date === date) : [];
 
-  const openEvent = (event: CalendarEvent) => {
+  const openEvent = (
+    event: CalendarEvent,
+    source?: {
+      documents: Record<string, CalendarDocument>;
+      events: CalendarEvent[];
+    },
+  ) => {
     setSelectedEvent(event);
-    setSelectedDocument(data?.documents[String(event.document_id)]);
+    setSelectedDocument((source?.documents ?? data?.documents)?.[String(event.document_id)]);
+    setModalSource(source ?? null);
     setIsModalOpen(true);
   };
 
@@ -176,14 +192,19 @@ export default function BookingCalendar() {
       | undefined;
 
     if (!event) return;
+    setModalSource(null);
     openEvent(event);
   };
 
-  const handleDateClick = (dateInfo: DateClickArg) => {
+  const handleSelectDate = (date: string) => {
     // Tanggal yang sudah lewat tidak bisa diajukan, jadi tidak membuka pilihan pengajuan.
-    if (dateInfo.dateStr.slice(0, 10) < format(new Date(), 'yyyy-MM-dd')) return;
-    setSelectedDate(dateInfo.dateStr);
+    if (date.slice(0, 10) < format(new Date(), 'yyyy-MM-dd')) return;
+    setSelectedDate(date.slice(0, 10));
     setIsDateSelectionModalOpen(true);
+  };
+
+  const handleDateClick = (dateInfo: DateClickArg) => {
+    handleSelectDate(dateInfo.dateStr);
   };
 
   const toggleStatus = (status: CalendarDisplayStatus) => {
@@ -201,6 +222,27 @@ export default function BookingCalendar() {
   return (
     <>
       <div className='bg-white rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)] p-4 sm:p-6 fc-responsive'>
+        <div className='mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+          <SegmentedControl
+            ariaLabel='Tampilan kalender'
+            value={viewMode}
+            onChange={(mode) => {
+              setViewMode(mode);
+              setModalSource(null);
+            }}
+            options={[
+              { value: 'date', label: 'Tanggal' },
+              { value: 'room', label: 'Ruang' },
+            ]}
+          />
+        </div>
+        {viewMode === 'room' ? (
+          <RoomAvailabilityMatrix
+            onOpenEvent={openEvent}
+            onSelectDate={handleSelectDate}
+          />
+        ) : (
+        <>
         <div className='mb-4 sm:mb-5'>
           <button
             type='button'
@@ -311,6 +353,7 @@ export default function BookingCalendar() {
             moreLinkContent={(arg) => `+${arg.num} lainnya`}
             moreLinkClick={(arg) => {
               // Ganti popover bawaan (berantakan bila event banyak) dengan tabel semua peminjaman hari itu.
+              setModalSource(null);
               setDayListMode('all');
               setDayListDate(format(arg.date, 'yyyy-MM-dd'));
               setIsDayListOpen(true);
@@ -321,6 +364,8 @@ export default function BookingCalendar() {
             expandRows
           />
         </div>
+        </>
+        )}
       </div>
 
       <CalendarEventModal
@@ -343,10 +388,10 @@ export default function BookingCalendar() {
         date={dayListDate}
         mode={dayListMode}
         events={dayListMode === 'all' ? visibleEvents.filter((e) => e.booking_date === dayListDate) : activeOn(dayListDate)}
-        documents={data?.documents ?? {}}
+        documents={modalDocuments}
         onSelect={(event) => {
           setIsDayListOpen(false);
-          openEvent(event);
+          openEvent(event, modalSource ?? undefined);
         }}
       />
 

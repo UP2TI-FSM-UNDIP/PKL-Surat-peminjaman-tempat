@@ -72,9 +72,7 @@ test.describe('reservasi multi-slot', () => {
       buffer: Buffer.from('%PDF-1.4 test'),
     });
     await page.getByRole('button', { name: 'Simpan draf' }).click();
-    await expect(page.getByText('Proposal PDF tersimpan')).toBeVisible();
-    await page.getByRole('button', { name: 'Lanjut ke ringkasan' }).click();
-    await expect(page).toHaveURL(/\/ringkasan$/);
+    await expect(page.getByText('proposal.pdf')).toBeVisible();
     await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
     await page.getByRole('button', { name: 'Ya, ajukan' }).click();
     await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+$/);

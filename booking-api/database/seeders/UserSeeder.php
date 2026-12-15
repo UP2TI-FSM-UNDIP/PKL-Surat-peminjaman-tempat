@@ -23,8 +23,9 @@ class UserSeeder extends Seeder
 
         $users = [
             ['name' => 'Admin', 'email' => 'admin@fsm.undip.ac.id', 'role' => 'admin'],
-            ['name' => 'Wakil Dekan II', 'email' => 'wadek2@fsm.undip.ac.id', 'role' => 'wadek2'],
-            ['name' => 'Manajer Tata Usaha', 'email' => 'tu@fsm.undip.ac.id', 'role' => 'manajer-tata-usaha'],
+            ['name' => 'Staff Akademik', 'email' => 'staff.akademik@fsm.undip.ac.id', 'role' => 'staff-akademik'],
+            ['name' => 'Supervisor Akademik', 'email' => 'spv.akademik@fsm.undip.ac.id', 'role' => 'spv-akademik'],
+            ['name' => 'Wakil Dekan 1', 'email' => 'wadek1@fsm.undip.ac.id', 'role' => 'wadek1'],
             ['name' => 'Supervisor Sumberdaya', 'email' => 'spv@fsm.undip.ac.id', 'role' => 'spv-sumberdaya'],
             ['name' => 'Mahasiswa Demo (Putra)', 'email' => 'mahasiswa@student.undip.ac.id', 'role' => 'peminjam'],
             ['name' => 'Mahasiswa Demo (Putri)', 'email' => 'mahasiswi@student.undip.ac.id', 'role' => 'peminjam'],
