@@ -128,9 +128,18 @@ class ReservationService
         if ((bool) ($data['clear_equipment'] ?? false)) {
             $merge['equipment_items'] = [];
         }
+
+        $storedPath = null;
+        if ($file) {
+            $storedPath = $file->store('documents/proposals', 'private');
+            if ($storedPath === false) {
+                abort(503, 'Penyimpanan file tidak tersedia, coba lagi.');
+            }
+        }
+
         $document->update([
             'content' => array_merge($current, $merge),
-            'file_proposal' => $file ? $file->store('documents/proposals', 'private') : $document->file_proposal,
+            'file_proposal' => $storedPath ?? $document->file_proposal,
         ]);
 
         return $this->completeness->sync($document);

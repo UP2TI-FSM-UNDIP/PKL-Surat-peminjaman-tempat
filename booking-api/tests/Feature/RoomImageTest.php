@@ -7,6 +7,7 @@ use App\Models\Room;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Testing\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
@@ -35,6 +36,20 @@ class RoomImageTest extends TestCase
             'code' => 'RUJI',
             'status' => 'ACTIVE',
         ]);
+    }
+
+    private function failingImage(string $name = 'room.jpg'): File
+    {
+        $fake = UploadedFile::fake()->image($name, 10, 10);
+        $temp = tmpfile();
+        fwrite($temp, file_get_contents($fake->getPathname()));
+
+        return new class($name, $temp) extends File {
+            public function store($path = '', $options = [])
+            {
+                return false;
+            }
+        };
     }
 
     private function upload(Room $room): \Illuminate\Testing\TestResponse
@@ -124,5 +139,41 @@ class RoomImageTest extends TestCase
 
         $this->getJson("/api/rooms/{$room->id}/image?path=" . urlencode('rooms/missing.jpg'))
             ->assertNotFound();
+    }
+
+    public function test_upload_image_gagal_503_dan_daftar_gambar_tidak_berubah(): void
+    {
+        Storage::fake('private');
+        $room = $this->room();
+        $room->update(['images' => ['rooms/lama.jpg']]);
+        Sanctum::actingAs($this->userWithRole('admin'));
+
+        $this->post(
+            "/api/rooms/{$room->id}/upload-image",
+            ['image' => $this->failingImage()],
+            ['Accept' => 'application/json'],
+        )->assertStatus(503)
+            ->assertJsonPath('message', 'Penyimpanan file tidak tersedia, coba lagi.');
+
+        $this->assertSame(['rooms/lama.jpg'], $room->fresh()->images);
+    }
+
+    public function test_buat_ruang_dengan_gambar_gagal_503_dan_ruang_tidak_dibuat(): void
+    {
+        Storage::fake('private');
+        Sanctum::actingAs($this->userWithRole('admin'));
+
+        $this->post(
+            '/api/rooms',
+            [
+                'name' => 'Ruang Gagal',
+                'code' => 'RGAGAL',
+                'images' => [$this->failingImage()],
+            ],
+            ['Accept' => 'application/json'],
+        )->assertStatus(503)
+            ->assertJsonPath('message', 'Penyimpanan file tidak tersedia, coba lagi.');
+
+        $this->assertDatabaseMissing('rooms', ['code' => 'RGAGAL']);
     }
 }
