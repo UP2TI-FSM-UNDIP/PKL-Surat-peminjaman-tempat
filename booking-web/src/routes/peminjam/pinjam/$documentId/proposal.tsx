@@ -1,7 +1,7 @@
 import { formatDateShort } from '@/lib/date';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createFileRoute, Link, useNavigate, useParams } from '@tanstack/react-router';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input';
@@ -119,7 +119,6 @@ function ProposalPage() {
     reValidateMode: 'onChange',
     defaultValues: { event_name: '', event_nature: '', event_form: '', objectives: '', benefits: '', target_audience: '', equipment_items: [] },
   });
-  const equipment = useWatch({ control, name: 'equipment_items' }) ?? [];
 
   useLayoutEffect(() => {
     if (!document || hydratedDocumentId.current === document.id) return;
@@ -322,10 +321,7 @@ function ProposalPage() {
             </ul>
           )}
 
-          <section className={`${sectionClass} sm:flex sm:items-center sm:justify-between sm:gap-6 sm:space-y-0`}>
-            <p className="text-[0.8125rem] text-muted-foreground">
-              {equipment.length} alat · simpan draf kapan saja, lalu ajukan peminjaman.
-            </p>
+          <section className={`${sectionClass} sm:flex sm:items-center sm:justify-end sm:gap-6 sm:space-y-0`}>
             <div className="flex shrink-0 gap-2">
               <Button type="submit" variant="outline" disabled={mutation.isPending}>Simpan draf</Button>
               <Button
