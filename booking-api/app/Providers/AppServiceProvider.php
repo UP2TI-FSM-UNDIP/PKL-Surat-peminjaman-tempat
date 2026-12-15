@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
-        if (app()->environment(['staging', 'production'])) {
+        if (app()->environment(['staging', 'production', 'development'])) {
             URL::forceScheme('https');
             URL::useOrigin(config('app.url'));
         }

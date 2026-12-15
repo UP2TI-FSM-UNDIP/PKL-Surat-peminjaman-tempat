@@ -151,6 +151,9 @@ class SsoAuthController extends Controller
             }
         }
 
+        // Lengkapi NIM/NIP dari direktori (data Survei FSM) agar modal profil tidak perlu muncul.
+        app(\App\Services\ProfileDirectoryService::class)->autoComplete($user);
+
         // Step 5: Create a Sanctum token for the local session
         $token = $user->createToken('sso-auth-token')->plainTextToken;
 

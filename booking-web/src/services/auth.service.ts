@@ -101,7 +101,7 @@ export const authService = {
     window.location.href = fullPath;
   },
 
-  async updateProfile(data: { name: string; nim_nip: string }): Promise<AuthUser> {
+  async updateProfile(data: { nim_nip: string }): Promise<AuthUser> {
     const response = await api.patch<{ success: boolean; message: string; data: AuthUser }>('/user/profile', data);
     return response.data.data;
   },

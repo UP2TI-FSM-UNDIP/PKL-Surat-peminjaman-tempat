@@ -8,6 +8,7 @@ import { UserCog } from 'lucide-react';
 import api from '@/lib/axios';
 import { authService } from '@/services/auth.service';
 import { DevAccountSwitcher } from '@/components/dev/DevAccountSwitcher';
+import { CampusExplorerButton } from '@/components/common/CampusExplorer';
 import {
   DEV_LOGIN_OPT_OUT_KEY,
   DEV_LOGIN_UI_ENABLED,
@@ -169,6 +170,8 @@ export function TopBar({
           </>
         ) : onLoginClick ? (
           <>
+            <CampusExplorerButton />
+
             {devSession?.default_user_id && (
               <button
                 type='button'
