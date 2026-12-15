@@ -137,8 +137,16 @@ class ReservationService
             }
         }
 
+        $nextContent = array_merge($current, $merge);
+        if ($file) {
+            $nextContent['proposal_filename'] = $file->getClientOriginalName();
+            $nextContent['proposal_size'] = $file->getSize();
+        } elseif (blank($document->file_proposal)) {
+            unset($nextContent['proposal_filename'], $nextContent['proposal_size']);
+        }
+
         $document->update([
-            'content' => array_merge($current, $merge),
+            'content' => $nextContent,
             'file_proposal' => $storedPath ?? $document->file_proposal,
         ]);
 

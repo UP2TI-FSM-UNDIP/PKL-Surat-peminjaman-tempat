@@ -19,9 +19,17 @@ import { getErrorMessage } from '@/lib/errors';
 import { EquipmentEditor } from '@/features/bookings/EquipmentEditor';
 import { ReservationSummaryCard } from '@/features/bookings/ReservationSummaryCard';
 import type { ReservationContent } from '@/types/reservation';
+import { documentKey } from '@/types/document';
 import type { ProposalFormValues } from '@/features/bookings/proposalForm.types';
 
 export const Route = createFileRoute('/peminjam/pinjam/$documentId/proposal')({ component: ProposalPage });
+
+function formatFileSize(bytes?: number | null): string | null {
+  if (!bytes || bytes <= 0) return null;
+  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+  if (bytes >= 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${bytes} B`;
+}
 
 function ProposalPage() {
   const { documentId } = useParams({ from: '/peminjam/pinjam/$documentId/proposal' });
@@ -37,6 +45,26 @@ function ProposalPage() {
   const document = documentQuery.data;
   const summary = summaryQuery.data;
   const editable = document?.status === 'DRAFT' || document?.status === 'REVISION';
+  const savedProposalName = (document?.content as ReservationContent | undefined)?.proposal_filename ?? null;
+  const savedProposalSize = formatFileSize((document?.content as ReservationContent | undefined)?.proposal_size);
+
+  const openProposal = async () => {
+    if (!document) return;
+    const tab = window.open('', '_blank');
+    if (!tab) {
+      toast.error('Popup diblokir. Izinkan popup untuk melihat proposal.');
+      return;
+    }
+    tab.opener = null;
+    try {
+      const { objectUrl } = await documentService.fetchFileUrl(documentKey(document));
+      tab.location.href = objectUrl;
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch (error) {
+      tab.close();
+      toast.error(getErrorMessage(error, 'Proposal tidak dapat dibuka.'));
+    }
+  };
 
   const { register, control, handleSubmit, reset, formState: { errors } } = useForm<ProposalFormValues>({
     defaultValues: { event_name: '', event_nature: '', event_form: '', objectives: '', benefits: '', target_audience: '', equipment_items: [] },
@@ -148,15 +176,27 @@ function ProposalPage() {
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#ff3b30] text-[0.625rem] font-bold text-white">PDF</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[0.875rem] font-semibold">
-                  {file ? file.name : document.file_proposal ? 'Proposal PDF tersimpan' : 'Pilih file proposal'}
+                  {file ? file.name : document.file_proposal ? (savedProposalName || 'Proposal PDF tersimpan') : 'Pilih file proposal'}
                 </span>
                 <span className="block text-[0.8125rem] text-muted-foreground">
-                  {file ? `${(file.size / 1024 / 1024).toFixed(2)} MB · akan diunggah saat disimpan` : 'Klik untuk memilih file PDF'}
+                  {file ? (
+                    `${(file.size / 1024 / 1024).toFixed(2)} MB · akan diunggah saat disimpan`
+                  ) : document.file_proposal && savedProposalName ? (
+                    <>
+                      {savedProposalSize ? `${savedProposalSize} · ` : ''}
+                      <span className="font-medium text-[var(--status-approved-text)]">Terunggah</span>
+                    </>
+                  ) : 'Klik untuk memilih file PDF'}
                 </span>
               </span>
               <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[0.8125rem] font-medium ring-1 ring-black/[0.08]">{file || document.file_proposal ? 'Ganti' : 'Pilih'}</span>
             </label>
             <input id="proposal" aria-label="Proposal PDF (maks. 20 MB)" type="file" accept="application/pdf" className="sr-only" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setDirty(true); }} />
+            {!file && document.file_proposal && (
+              <div className="flex justify-end">
+                <button type="button" onClick={openProposal} className="text-xs font-medium text-primary underline underline-offset-2">Lihat</button>
+              </div>
+            )}
           </section>
 
           {summary && !summary.completeness.is_complete && (
