@@ -7,18 +7,19 @@ import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Callout } from '@/components/ui/callout';
 import type { ReactNode } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { AxiosError } from 'axios';
 import { documentService } from '@/services/document.service';
 import { reservationService } from '@/services/reservation.service';
 import { buildProposalFormData } from '@/lib/proposalForm';
 import { missingLabels } from '@/lib/completeness';
-import { getErrorMessage } from '@/lib/errors';
+import { getErrorMessage, getErrorStatus } from '@/lib/errors';
 import { EquipmentEditor } from '@/features/bookings/EquipmentEditor';
 import { ReservationSummaryCard } from '@/features/bookings/ReservationSummaryCard';
-import type { ReservationContent } from '@/types/reservation';
+import type { AvailabilityBatchSlot, ReservationContent } from '@/types/reservation';
 import { documentKey } from '@/types/document';
 import type { ProposalFormValues } from '@/features/bookings/proposalForm.types';
 
@@ -38,6 +39,9 @@ function ProposalPage() {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [slotConflicts, setSlotConflicts] = useState<AvailabilityBatchSlot[]>([]);
   const hydratedDocumentId = useRef<number | null>(null);
 
   const documentQuery = useQuery({ queryKey: ['document', id], queryFn: () => documentService.getDocument(id) });
@@ -111,6 +115,53 @@ function ProposalPage() {
     onError: (error) => toast.error(getErrorMessage(error, 'Gagal menyimpan proposal.')),
   });
 
+  const submit = useMutation({
+    mutationFn: () => documentService.submitDocument(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['documents'] });
+      await queryClient.invalidateQueries({ queryKey: ['document', id] });
+      await queryClient.invalidateQueries({ queryKey: ['reservation-summary', id] });
+      await queryClient.invalidateQueries({ queryKey: ['room-bookings'] });
+      toast.success('Peminjaman diajukan.');
+      await navigate({ to: '/peminjam/pinjam/$documentId', params: { documentId } });
+    },
+    onError: async (error) => {
+      setOpen(false);
+      const status = getErrorStatus(error);
+      const errors = (error as AxiosError<{ errors?: Record<string, unknown> }>).response?.data?.errors ?? {};
+      if (status === 422 && 'missing' in errors) {
+        setSubmitError('Masih ada field proposal yang kurang. Perbaiki di step proposal.');
+        return;
+      }
+      if (status === 422 && 'proposal' in errors) {
+        setSubmitError('Proposal belum lengkap.');
+        return;
+      }
+      if (status === 422 && 'reservation_deadline' in errors) {
+        setSubmitError('Reservasi sudah kedaluwarsa. Buat reservasi baru.');
+        return;
+      }
+      if (status === 422 && 'slots' in errors) {
+        const batch = await reservationService.checkAvailabilityBatch(
+          (document?.content as ReservationContent | undefined)?.slots ?? [],
+          document?.id,
+        );
+        setSlotConflicts(batch.slots.filter((slot) => !slot.available));
+        setSubmitError('Slot bentrok. Batalkan reservasi lalu buat baru.');
+        return;
+      }
+      if (status === 400) {
+        setSubmitError('Dokumen tidak dapat diproses. Muat ulang halaman.');
+        return;
+      }
+      if (status === 403) {
+        setSubmitError('Anda tidak berhak mengajukan dokumen ini.');
+        return;
+      }
+      setSubmitError(getErrorMessage(error, 'Gagal mengajukan peminjaman.'));
+    },
+  });
+
   if (documentQuery.isLoading || summaryQuery.isLoading) return <p className="text-sm text-muted-foreground">Memuat…</p>;
   if (!document) return <p className="text-sm text-destructive">Dokumen tidak ditemukan.</p>;
 
@@ -124,18 +175,19 @@ function ProposalPage() {
         <Link to="/peminjam/pinjam/$documentId" params={{ documentId }} className="text-sm underline">Lihat detail</Link>
       </div>
 
-      <ReservationSummaryCard document={document} summary={summary} />
-
       {!editable ? (
-        <Card>
-          <CardContent className="space-y-2 p-4 text-sm text-muted-foreground">
-            <p>Proposal tidak dapat diubah pada status {document.status}.</p>
-            {summary?.reservation_deadline && <p>Batas proposal: {formatDateShort(summary.reservation_deadline)}</p>}
-            {['REJECTED', 'EXPIRED', 'CANCELLED'].includes(document.status) && (
-              <Link to="/peminjam/pinjam/baru"><Button>Buat reservasi baru</Button></Link>
-            )}
-          </CardContent>
-        </Card>
+        <>
+          <Card>
+            <CardContent className="space-y-2 p-4 text-sm text-muted-foreground">
+              <p>Proposal tidak dapat diubah pada status {document.status}.</p>
+              {summary?.reservation_deadline && <p>Batas proposal: {formatDateShort(summary.reservation_deadline)}</p>}
+              {['REJECTED', 'EXPIRED', 'CANCELLED'].includes(document.status) && (
+                <Link to="/peminjam/pinjam/baru"><Button>Buat reservasi baru</Button></Link>
+              )}
+            </CardContent>
+          </Card>
+          <ReservationSummaryCard document={document} summary={summary} />
+        </>
       ) : (
         <form className="space-y-5" onSubmit={handleSubmit((values) => mutation.mutate(values))} onChange={() => setDirty(true)}>
           <section className={sectionClass}>
@@ -199,23 +251,39 @@ function ProposalPage() {
             )}
           </section>
 
-          {summary && !summary.completeness.is_complete && (
-            <Callout tone="warning" title="Yang belum lengkap">
-              <ul className="list-disc space-y-0.5 pl-4">
-                {missingLabels(summary.completeness.missing_fields).map((label) => <li key={label}>{label}</li>)}
-              </ul>
-            </Callout>
+          <ReservationSummaryCard document={document} summary={summary} />
+
+          {summary && (
+            <Card>
+              <CardHeader><CardTitle className="text-base">Kelengkapan proposal</CardTitle></CardHeader>
+              <CardContent>
+                {summary.completeness.is_complete ? (
+                  <p className="text-sm text-green-700">Proposal lengkap.</p>
+                ) : (
+                  <ul className="list-disc pl-5 text-sm text-destructive">
+                    {missingLabels(summary.completeness.missing_fields).map((label) => <li key={label}>{label}</li>)}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {submitError && <p className="text-sm text-destructive">{submitError}</p>}
+          {slotConflicts.length > 0 && (
+            <ul className="list-disc pl-5 text-sm text-destructive">
+              {slotConflicts.map((slot) => <li key={slot.slot_index}>Slot #{slot.slot_index + 1} bentrok.</li>)}
+            </ul>
           )}
 
           <section className={`${sectionClass} sm:flex sm:items-center sm:justify-between sm:gap-6 sm:space-y-0`}>
             <p className="text-[0.8125rem] text-muted-foreground">
-              {equipment.length} alat · simpan draf kapan saja, lalu lanjut ke ringkasan untuk mengajukan.
+              {equipment.length} alat · simpan draf kapan saja, lalu ajukan peminjaman.
             </p>
             <div className="flex shrink-0 gap-2">
               <Button type="submit" variant="outline" disabled={mutation.isPending}>Simpan draf</Button>
               <Button
                 type="button"
-                disabled={mutation.isPending}
+                disabled={mutation.isPending || submit.isPending}
                 onClick={handleSubmit(async (values) => {
                   try {
                     await mutation.mutateAsync(values);
@@ -224,18 +292,35 @@ function ProposalPage() {
                       toast.error('Proposal belum lengkap.');
                       return;
                     }
-                    await navigate({ to: '/peminjam/pinjam/$documentId/ringkasan', params: { documentId } });
+                    setSubmitError(null);
+                    setSlotConflicts([]);
+                    setOpen(true);
                   } catch {
                     return;
                   }
                 })}
               >
-                Lanjut ke ringkasan
+                Ajukan Peminjaman
               </Button>
             </div>
           </section>
         </form>
       )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Ajukan peminjaman?</DialogTitle>
+            <DialogDescription>
+              Slot akan dicek ulang terhadap bentrok. Setelah diajukan, jadwal tidak dapat diubah; pembatalan tersedia di halaman detail.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Batal</Button>
+            <Button type="button" onClick={() => submit.mutate()} disabled={submit.isPending}>Ya, ajukan</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

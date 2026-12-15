@@ -33,8 +33,6 @@ test('rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui
   });
   await page.getByRole('button', { name: 'Simpan draf' }).click();
   await expect(page.getByText('proposal.pdf')).toBeVisible();
-  await page.getByRole('button', { name: 'Lanjut ke ringkasan' }).click();
-  await expect(page).toHaveURL(/\/ringkasan$/);
   await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
   await page.getByRole('button', { name: 'Ya, ajukan' }).click();
   await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+$/);
