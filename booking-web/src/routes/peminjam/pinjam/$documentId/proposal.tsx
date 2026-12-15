@@ -114,7 +114,7 @@ function ProposalPage() {
     }
   };
 
-  const { register, control, handleSubmit, reset, formState: { errors } } = useForm<ProposalFormValues>({
+  const { register, control, handleSubmit, reset, getValues, clearErrors, formState: { errors } } = useForm<ProposalFormValues>({
     mode: 'onTouched',
     reValidateMode: 'onChange',
     defaultValues: { event_name: '', event_nature: '', event_form: '', objectives: '', benefits: '', target_audience: '', equipment_items: [] },
@@ -208,6 +208,11 @@ function ProposalPage() {
     },
   });
 
+  const saveDraft = () => {
+    clearErrors();
+    mutation.mutate(getValues());
+  };
+
   if (documentQuery.isLoading || summaryQuery.isLoading) return <p className="text-sm text-muted-foreground">Memuat…</p>;
   if (!document) return <p className="text-sm text-destructive">Dokumen tidak ditemukan.</p>;
 
@@ -235,7 +240,7 @@ function ProposalPage() {
           <ReservationSummaryCard document={document} summary={summary} />
         </>
       ) : (
-        <form className="space-y-5" onSubmit={handleSubmit((values) => mutation.mutate(values))} onChange={() => setDirty(true)}>
+        <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); saveDraft(); }} onChange={() => setDirty(true)}>
           <section className={sectionClass}>
             <SectionTitle step={1} title="Detail kegiatan" description="Sesuai proposal kegiatan." />
             <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
@@ -326,21 +331,29 @@ function ProposalPage() {
               <Button
                 type="button"
                 disabled={mutation.isPending || submit.isPending}
-                onClick={handleSubmit(async (values) => {
-                  try {
-                    await mutation.mutateAsync(values);
-                    const fresh = await reservationService.summary(id);
-                    if (!fresh.completeness.is_complete) {
-                      toast.error('Proposal belum lengkap.');
+                onClick={() => {
+                  if (!file && !document.file_proposal) {
+                    setFileError('Proposal PDF wajib diunggah.');
+                  } else if (fileError === 'Proposal PDF wajib diunggah.') {
+                    setFileError(null);
+                  }
+                  void handleSubmit(async (values) => {
+                    if (!file && !document.file_proposal) return;
+                    try {
+                      await mutation.mutateAsync(values);
+                      const fresh = await reservationService.summary(id);
+                      if (!fresh.completeness.is_complete) {
+                        toast.error('Proposal belum lengkap.');
+                        return;
+                      }
+                      setSubmitError(null);
+                      setSlotConflicts([]);
+                      setOpen(true);
+                    } catch {
                       return;
                     }
-                    setSubmitError(null);
-                    setSlotConflicts([]);
-                    setOpen(true);
-                  } catch {
-                    return;
-                  }
-                })}
+                  })();
+                }}
               >
                 Ajukan Peminjaman
               </Button>
