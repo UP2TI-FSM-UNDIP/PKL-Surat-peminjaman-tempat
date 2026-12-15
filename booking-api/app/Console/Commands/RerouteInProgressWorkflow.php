@@ -29,13 +29,18 @@ class RerouteInProgressWorkflow extends Command
             return self::FAILURE;
         }
 
-        $documents = Document::where('workflow_id', $workflow->id)
+        $workflow->load('steps');
+
+        $documents = Document::with('currentHolder.role')
+            ->where('workflow_id', $workflow->id)
             ->where('status', 'IN_PROGRESS')
             ->whereDoesntHave('logs', fn ($query) => $query
                 ->where('action', 'UPDATED')
                 ->where('note', self::REROUTE_NOTE))
             ->orderBy('id')
-            ->get();
+            ->get()
+            ->filter(fn (Document $document) => $this->isOnOldFlow($document, $workflow))
+            ->values();
 
         if ($this->option('dry-run')) {
             $this->info("Dry-run: {$documents->count()} dokumen akan dialihkan ke tahap 1.");
@@ -69,5 +74,22 @@ class RerouteInProgressWorkflow extends Command
         $this->info("Dialihkan: {$moved}" . ($failed > 0 ? " (gagal: {$failed})" : ''));
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    private function isOnOldFlow(Document $document, Workflow $workflow): bool
+    {
+        $holder = $document->currentHolder;
+
+        if (!$holder || !$holder->role?->slug) {
+            return true;
+        }
+
+        $step = $workflow->steps->firstWhere('step_order', $document->current_step_order);
+
+        if (!$step) {
+            return true;
+        }
+
+        return $holder->role->slug !== $step->target_role_slug;
     }
 }

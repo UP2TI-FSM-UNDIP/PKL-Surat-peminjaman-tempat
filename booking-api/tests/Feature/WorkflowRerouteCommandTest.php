@@ -87,4 +87,57 @@ class WorkflowRerouteCommandTest extends TestCase
             ->where('note', RerouteInProgressWorkflow::REROUTE_NOTE)
             ->count());
     }
+    private function newFlowDocumentAtStep(int $targetStep)
+    {
+        $document = $this->makeCompleteDraftReservation();
+        Sanctum::actingAs($document->creator);
+        $this->postJson("/api/documents/{$document->id}/submit")->assertOk();
+
+        if ($targetStep >= 2) {
+            $staff = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'staff-akademik'))->firstOrFail();
+            Sanctum::actingAs($staff);
+            $this->postJson("/api/documents/{$document->id}/approve", ['note' => 'OK'])->assertOk();
+        }
+        if ($targetStep >= 3) {
+            $spvAkademik = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'spv-akademik'))->firstOrFail();
+            Sanctum::actingAs($spvAkademik);
+            $this->postJson("/api/documents/{$document->id}/approve", ['note' => 'OK'])->assertOk();
+        }
+
+        return $document->fresh();
+    }
+
+    public function test_dokumen_alur_baru_di_tahap_dua_tidak_dialihkan(): void
+    {
+        $document = $this->newFlowDocumentAtStep(2);
+        $holderId = $document->current_holder_id;
+        $this->assertSame(2, $document->current_step_order);
+
+        $this->artisan('workflow:reroute-in-progress')->assertSuccessful();
+
+        $document->refresh();
+        $this->assertSame(2, $document->current_step_order);
+        $this->assertSame($holderId, $document->current_holder_id);
+        $this->assertDatabaseMissing('document_logs', [
+            'document_id' => $document->id,
+            'note' => RerouteInProgressWorkflow::REROUTE_NOTE,
+        ]);
+    }
+
+    public function test_dokumen_alur_baru_di_tahap_tiga_tidak_dialihkan(): void
+    {
+        $document = $this->newFlowDocumentAtStep(3);
+        $holderId = $document->current_holder_id;
+        $this->assertSame(3, $document->current_step_order);
+
+        $this->artisan('workflow:reroute-in-progress')->assertSuccessful();
+
+        $document->refresh();
+        $this->assertSame(3, $document->current_step_order);
+        $this->assertSame($holderId, $document->current_holder_id);
+        $this->assertDatabaseMissing('document_logs', [
+            'document_id' => $document->id,
+            'note' => RerouteInProgressWorkflow::REROUTE_NOTE,
+        ]);
+    }
 }
