@@ -13,7 +13,7 @@ import { roomService } from '@/services/room.service';
 import { reservationService } from '@/services/reservation.service';
 import { useBookingRules } from '@/hooks/useBookingRules';
 import { useDebounce } from '@/hooks/useDebounce';
-import { canBukaSekat, validateSlots, type RoomAdjacency } from '@/lib/slotRules';
+import { canBukaSekat, validateSlotDay, validateSlots, type RoomAdjacency } from '@/lib/slotRules';
 import { getErrorMessage } from '@/lib/errors';
 import type { ReservationPayload, AvailabilityConflict } from '@/types/reservation';
 import type { Document } from '@/types/document';
@@ -50,6 +50,8 @@ const defaults: ReservationWizardValues = {
 
 export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi', initialDate, onSuccess }: Props) {
   const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<ReservationWizardValues>({
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
     defaultValues: initialDate
       ? { ...defaults, booking_date: initialDate, slots: [{ ...defaults.slots[0], booking_date: initialDate }] }
       : defaults,
@@ -62,7 +64,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
   const slots = useWatch({ control, name: 'slots' }) ?? [];
   const expectedParticipants = useWatch({ control, name: 'expected_participants' });
   const [formErrors, setFormErrors] = useState<string[]>([]);
-  const [rowErrors, setRowErrors] = useState<Record<number, string[]>>({});
+  const [serverRowErrors, setServerRowErrors] = useState<Record<number, string[]>>({});
   const [conflicts, setConflicts] = useState<AvailabilityConflict[]>([]);
   const queryClient = useQueryClient();
 
@@ -84,6 +86,64 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
   const maxRows = mode === 'one_room_many_dates'
     ? activeRule?.limits.max_dates_per_room ?? 10
     : activeRule?.limits.max_rooms_per_date ?? 5;
+
+  const expectedParticipantsNumber = expectedParticipants ? Number(expectedParticipants) : null;
+
+  const liveValidation = (() => {
+    const formErrorsLive: string[] = [];
+    const rowErrorsLive: Record<number, string[]> = {};
+    const rowsEnabled = mode === 'one_room_many_dates'
+      ? (roomId ?? 0) > 0
+      : !!bookingDate && !rulesLoading;
+    if (!rowsEnabled) return { formErrors: formErrorsLive, rowErrors: rowErrorsLive };
+
+    const normalizedSlots = slots.map((slot) => ({
+      ...slot,
+      room_id: mode === 'one_room_many_dates' ? roomId ?? 0 : slot.room_id,
+      booking_date: mode === 'one_date_many_rooms' ? bookingDate : slot.booking_date,
+    }));
+    const allSlotsReady = normalizedSlots.length > 0
+      && normalizedSlots.every((slot) => slot.booking_date && slot.room_id > 0);
+    const fullValidation = !rulesLoading && allSlotsReady
+      ? validateSlots({
+          mode,
+          slots: normalizedSlots,
+          rulesByDate,
+          limits: activeRule?.limits,
+          expectedParticipants: expectedParticipantsNumber,
+          direct,
+        })
+      : null;
+
+    normalizedSlots.forEach((slot, index) => {
+      const errors: string[] = [];
+      if (!slot.booking_date) errors.push('Tanggal wajib dipilih.');
+      if (slot.room_id < 1) errors.push('Ruang wajib dipilih.');
+      if (errors.length === 0 && (!rulesLoading || rulesByDate[slot.booking_date])) {
+        const slotErrors = fullValidation
+          ? fullValidation.rowErrors[index] ?? []
+          : validateSlotDay(slot, rulesByDate[slot.booking_date], expectedParticipantsNumber, undefined, direct);
+        errors.push(...slotErrors.filter((error) => error !== 'Aturan tanggal belum dimuat.' || !rulesLoading));
+      }
+      if (errors.length > 0) rowErrorsLive[index] = Array.from(new Set(errors));
+    });
+    if (fullValidation) formErrorsLive.push(...fullValidation.formErrors);
+    return { formErrors: formErrorsLive, rowErrors: rowErrorsLive };
+  })();
+
+  const rowErrors = (() => {
+    const merged: Record<number, string[]> = {};
+    const merge = (source: Record<number, string[]>) => {
+      Object.entries(source).forEach(([index, errors]) => {
+        const key = Number(index);
+        merged[key] = Array.from(new Set([...(merged[key] ?? []), ...errors]));
+      });
+    };
+    merge(liveValidation.rowErrors);
+    merge(serverRowErrors);
+    return merged;
+  })();
+  const shownFormErrors = Array.from(new Set([...formErrors, ...liveValidation.formErrors]));
 
   const debouncedSlots = useDebounce(slots, 700);
   const availabilityQuery = useQuery({
@@ -109,7 +169,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
           if (overlaps) next[index] = [...(next[index] ?? []), 'Bentrok dengan booking lain.'];
         });
       });
-      setRowErrors(next);
+      setServerRowErrors(next);
     }
     toast.error(getErrorMessage(error, 'Gagal membuat reservasi.'));
   }
@@ -131,7 +191,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
     setValue('buka_sekat', false);
     setValue('slots', [{ room_id: 0, booking_date: '', start_time: '09:00', end_time: '16:30' }]);
     setFormErrors([]);
-    setRowErrors({});
+    setServerRowErrors({});
   };
 
   const submit = handleSubmit((values) => {
@@ -149,7 +209,6 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
       direct,
     });
     setFormErrors(validation.formErrors);
-    setRowErrors(validation.rowErrors);
     if (validation.formErrors.length > 0 || Object.keys(validation.rowErrors).length > 0) return;
 
     mutation.mutate({
@@ -176,7 +235,15 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
   })();
 
   return (
-    <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+    <form
+      className="space-y-5"
+      onChange={() => {
+        if (formErrors.length > 0) setFormErrors([]);
+        if (Object.keys(serverRowErrors).length > 0) setServerRowErrors({});
+        if (conflicts.length > 0) setConflicts([]);
+      }}
+      onSubmit={(event) => { event.preventDefault(); void submit(); }}
+    >
       <section className={sectionClass}>
         <StepHeader step={1} title="Ruang & waktu" description="Pilih ruang, tanggal, dan jam." />
 
@@ -268,10 +335,10 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
         </div>
       </section>
 
-      {formErrors.length > 0 && (
+      {shownFormErrors.length > 0 && (
         <Callout tone="danger">
-          {formErrors.length === 1 ? formErrors[0] : (
-            <ul className="list-disc space-y-0.5 pl-4">{formErrors.map((error) => <li key={error}>{error}</li>)}</ul>
+          {shownFormErrors.length === 1 ? shownFormErrors[0] : (
+            <ul className="list-disc space-y-0.5 pl-4">{shownFormErrors.map((error) => <li key={error}>{error}</li>)}</ul>
           )}
         </Callout>
       )}
@@ -282,13 +349,13 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
       <section className={`${sectionClass} sm:flex sm:items-center sm:justify-between sm:gap-6 sm:space-y-0`}>
         <div className="space-y-1">
           <p className="text-[0.9375rem] font-semibold">
-            {filledSlots.length > 0 ? `${filledSlots.length} slot dipilih` : 'Belum ada slot dipilih'}
+            {filledSlots.length > 0 ? `${filledSlots.length} slot dipilih` : 'Belum ada slot (waktu/ruang) dipilih'}
           </p>
-          <p className="text-[0.8125rem] text-muted-foreground">
-            {direct
-              ? 'Langkah berikutnya: lengkapi proposal dan kebutuhan alat, lalu ajukan.'
-              : 'Slot ditahan sampai batas proposal. Lengkapi proposal sebelum batas waktu agar tidak kedaluwarsa.'}
-          </p>
+          {direct && (
+            <p className="text-[0.8125rem] text-muted-foreground">
+              Langkah berikutnya: lengkapi proposal dan kebutuhan alat, lalu ajukan.
+            </p>
+          )}
         </div>
         <Button type="submit" size="lg" className="w-full shrink-0 sm:w-auto" disabled={mutation.isPending || rulesLoading || roomsQuery.isLoading}>
           {mutation.isPending ? 'Menyimpan…' : submitLabel}

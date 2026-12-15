@@ -105,6 +105,7 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
                         isDateDisabled={weekendOnly ? isWeekday : undefined}
                         disabled={rowsLocked}
                         placeholder={rowsLocked ? 'Pilih ruang dulu' : undefined}
+                        aria-invalid={!!rowErrors[index]?.length || conflict}
                       />
                     )}
                   />
@@ -119,6 +120,7 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
                         onChange={(id) => roomField.onChange(id)}
                         disabled={rowsLocked}
                         placeholder={bookingDate ? undefined : 'Pilih tanggal dulu'}
+                        invalid={!!rowErrors[index]?.length || conflict}
                       />
                     )}
                   />
