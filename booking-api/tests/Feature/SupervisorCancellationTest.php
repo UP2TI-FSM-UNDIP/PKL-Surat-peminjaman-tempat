@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Role;
-use App\Models\Unit;
+use App\Models\Document;
+use App\Models\Room;
 use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\BookingPolicySeeder;
@@ -35,24 +35,46 @@ class SupervisorCancellationTest extends TestCase
         return $this->userWithRole('spv-sumberdaya');
     }
 
+    private function room(): Room
+    {
+        return Room::firstOrCreate(['code' => 'F107'], [
+            'name' => 'F107',
+            'status' => 'ACTIVE',
+            'is_bookable_weekday' => true,
+            'weekday_max_end_time' => '16:30',
+        ]);
+    }
+
     private function approvedDocument(?string $date = null)
     {
         $overrides = [];
         if ($date !== null) {
-            $room = \App\Models\Room::firstOrCreate(['code' => 'F107'], [
-                'name' => 'F107',
-                'status' => 'ACTIVE',
-                'is_bookable_weekday' => true,
-                'weekday_max_end_time' => '16:30',
-            ]);
             $overrides['slots'] = [[
-                'room_id' => $room->id,
+                'room_id' => $this->room()->id,
                 'booking_date' => $date,
                 'start_time' => '09:00',
                 'end_time' => '12:00',
             ]];
         }
 
+        return $this->approveDocument($overrides);
+    }
+
+    private function approvedDocumentWithSlots(array $slots): Document
+    {
+        $roomId = $this->room()->id;
+        $payload = array_map(fn (array $slot) => [
+            'room_id' => $roomId,
+            'booking_date' => $slot['booking_date'],
+            'start_time' => $slot['start_time'] ?? '09:00',
+            'end_time' => $slot['end_time'] ?? '12:00',
+        ], $slots);
+
+        return $this->approveDocument(['slots' => $payload]);
+    }
+
+    private function approveDocument(array $overrides): Document
+    {
         $document = $this->makeDraftReservation($overrides);
         $document->update(['status' => 'APPROVED', 'completed_at' => now()]);
         $document->roomBookings()->update(['status' => 'APPROVED', 'approved_by' => $this->spv()->id, 'approved_at' => now()]);
@@ -98,6 +120,14 @@ class SupervisorCancellationTest extends TestCase
         Sanctum::actingAs($creator);
         $logs = $this->getJson("/api/documents/{$document->id}")->assertOk()->json('data.logs');
         $this->assertSame('Ruangan dipakai kegiatan fakultas', collect($logs)->firstWhere('action', 'CANCELLED')['note']);
+
+        Sanctum::actingAs($spv);
+        $this->postJson("/api/reservations/{$document->id}/cancel-approved", [
+            'reason' => 'Permintaan kedua',
+        ])->assertStatus(422);
+        $this->assertSame(1, \App\Models\DocumentLog::where('document_id', $document->id)
+            ->where('action', 'CANCELLED')
+            ->count());
     }
 
     public function test_alasan_wajib_diisi(): void
@@ -160,5 +190,103 @@ class SupervisorCancellationTest extends TestCase
         $this->assertContains($future->id, $ids);
         $this->assertNotContains($past->id, $ids);
         $this->assertNotContains($draft->id, $ids);
+    }
+    public function test_slot_pertama_sudah_dimulai_tapi_slot_lain_masih_future_ditolak_422(): void
+    {
+        $document = $this->approvedDocumentWithSlots([
+            ['booking_date' => '2026-12-01', 'start_time' => '09:00', 'end_time' => '10:00'],
+            ['booking_date' => '2026-12-03', 'start_time' => '09:00', 'end_time' => '10:00'],
+        ]);
+        Carbon::setTestNow(Carbon::parse('2026-12-01 09:30:00', 'Asia/Jakarta'));
+
+        Sanctum::actingAs($this->spv());
+        $this->postJson("/api/reservations/{$document->id}/cancel-approved", [
+            'reason' => 'Slot pertama sudah mulai',
+        ])->assertStatus(422);
+
+        $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'APPROVED']);
+        $this->assertSame(2, $document->roomBookings()->where('status', 'APPROVED')->count());
+    }
+
+    public function test_semua_slot_future_dibatalkan(): void
+    {
+        $document = $this->approvedDocumentWithSlots([
+            ['booking_date' => '2026-12-01', 'start_time' => '09:00', 'end_time' => '10:00'],
+            ['booking_date' => '2026-12-03', 'start_time' => '09:00', 'end_time' => '10:00'],
+        ]);
+
+        Sanctum::actingAs($this->spv());
+        $this->postJson("/api/reservations/{$document->id}/cancel-approved", [
+            'reason' => 'Semua slot dibatalkan',
+        ])->assertOk();
+
+        $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'CANCELLED']);
+        $this->assertSame(2, $document->roomBookings()
+            ->where('status', 'CANCELLED')
+            ->where('rejection_reason', 'Semua slot dibatalkan')
+            ->count());
+        $this->assertSame(0, $document->roomBookings()->where('status', 'APPROVED')->count());
+    }
+
+    public function test_dokumen_non_approved_ditolak_422(): void
+    {
+        $roomId = $this->room()->id;
+        $dates = ['DRAFT' => '2026-12-01', 'IN_PROGRESS' => '2026-12-02', 'CANCELLED' => '2026-12-03'];
+
+        foreach ($dates as $status => $date) {
+            $document = $this->makeDraftReservation([
+                'slots' => [[
+                    'room_id' => $roomId,
+                    'booking_date' => $date,
+                    'start_time' => '09:00',
+                    'end_time' => '12:00',
+                ]],
+            ]);
+            $document->update(['status' => $status]);
+
+            Sanctum::actingAs($this->spv());
+            $this->postJson("/api/reservations/{$document->id}/cancel-approved", [
+                'reason' => 'Status tidak sesuai',
+            ])->assertStatus(422);
+
+            $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => $status]);
+            $this->assertDatabaseMissing('document_logs', [
+                'document_id' => $document->id,
+                'action' => 'CANCELLED',
+            ]);
+        }
+    }
+
+    public function test_booking_completed_menolak_pembatalan_422(): void
+    {
+        $document = $this->approvedDocumentWithSlots([
+            ['booking_date' => '2026-12-01', 'start_time' => '09:00', 'end_time' => '10:00'],
+            ['booking_date' => '2026-12-03', 'start_time' => '09:00', 'end_time' => '10:00'],
+        ]);
+        $completed = $document->roomBookings()->orderBy('booking_date')->firstOrFail();
+        $completed->update(['status' => 'COMPLETED']);
+
+        Sanctum::actingAs($this->spv());
+        $this->postJson("/api/reservations/{$document->id}/cancel-approved", [
+            'reason' => 'Ada booking selesai',
+        ])->assertStatus(422);
+
+        $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'APPROVED']);
+        $this->assertDatabaseHas('room_bookings', ['id' => $completed->id, 'status' => 'COMPLETED']);
+    }
+
+    public function test_daftar_cancellable_approved_hanya_untuk_spv_dan_admin(): void
+    {
+        $this->approvedDocument();
+
+        foreach (['spv-sumberdaya', 'admin'] as $slug) {
+            Sanctum::actingAs($this->userWithRole($slug));
+            $this->getJson('/api/reservations/cancellable-approved')->assertOk();
+        }
+
+        foreach (['peminjam', 'dosen', 'staff-akademik', 'spv-akademik', 'wadek1'] as $slug) {
+            Sanctum::actingAs($this->userWithRole($slug));
+            $this->getJson('/api/reservations/cancellable-approved')->assertForbidden();
+        }
     }
 }
