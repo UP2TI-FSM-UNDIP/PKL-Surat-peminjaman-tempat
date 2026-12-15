@@ -66,11 +66,15 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [serverRowErrors, setServerRowErrors] = useState<Record<number, string[]>>({});
   const [conflicts, setConflicts] = useState<AvailabilityConflict[]>([]);
+  const [touchedRows, setTouchedRows] = useState<Set<number>>(() => new Set());
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const queryClient = useQueryClient();
 
   const roomsQuery = useQuery({ queryKey: ['rooms', 'ACTIVE'], queryFn: () => roomService.getRooms({ status: 'ACTIVE' }) });
   const rooms = useMemo(() => roomsQuery.data ?? [], [roomsQuery.data]);
-  const dates = slots.map((slot) => slot.booking_date);
+  const dates = mode === 'one_date_many_rooms'
+    ? [bookingDate]
+    : slots.map((slot) => slot.booking_date);
   const { rulesByDate, isLoading: rulesLoading } = useBookingRules(dates);
   const roomsById = useMemo<Record<number, RoomAdjacency | undefined>>(
     () => Object.fromEntries(rooms.map((room) => [room.id, { id: room.id, adjacent_group: room.adjacent_group ?? null, adjacent_position: room.adjacent_position ?? null }])),
@@ -117,9 +121,12 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
 
     normalizedSlots.forEach((slot, index) => {
       const errors: string[] = [];
-      if (!slot.booking_date) errors.push('Tanggal wajib dipilih.');
-      if (slot.room_id < 1) errors.push('Ruang wajib dipilih.');
-      if (errors.length === 0 && (!rulesLoading || rulesByDate[slot.booking_date])) {
+      const showMissing = submitAttempted || touchedRows.has(index);
+      const hasDate = !!slot.booking_date;
+      const hasRoom = slot.room_id > 0;
+      if (!hasDate && showMissing) errors.push('Tanggal wajib dipilih.');
+      if (!hasRoom && showMissing) errors.push('Ruang wajib dipilih.');
+      if (hasDate && hasRoom && (!rulesLoading || rulesByDate[slot.booking_date])) {
         const slotErrors = fullValidation
           ? fullValidation.rowErrors[index] ?? []
           : validateSlotDay(slot, rulesByDate[slot.booking_date], expectedParticipantsNumber, undefined, direct);
@@ -192,6 +199,28 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
     setValue('slots', [{ room_id: 0, booking_date: '', start_time: '09:00', end_time: '16:30' }]);
     setFormErrors([]);
     setServerRowErrors({});
+    setTouchedRows(new Set());
+    setSubmitAttempted(false);
+  };
+
+  const touchRow = (index: number) => {
+    setTouchedRows((previous) => {
+      if (previous.has(index)) return previous;
+      const next = new Set(previous);
+      next.add(index);
+      return next;
+    });
+  };
+
+  const removeRowTouch = (index: number) => {
+    setTouchedRows((previous) => {
+      const next = new Set<number>();
+      previous.forEach((item) => {
+        if (item < index) next.add(item);
+        else if (item > index) next.add(item - 1);
+      });
+      return next;
+    });
   };
 
   const submit = handleSubmit((values) => {
@@ -242,7 +271,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
         if (Object.keys(serverRowErrors).length > 0) setServerRowErrors({});
         if (conflicts.length > 0) setConflicts([]);
       }}
-      onSubmit={(event) => { event.preventDefault(); void submit(); }}
+      onSubmit={(event) => { event.preventDefault(); setSubmitAttempted(true); void submit(); }}
     >
       <section className={sectionClass}>
         <StepHeader step={1} title="Ruang & waktu" description="Pilih ruang, tanggal, dan jam." />
@@ -305,6 +334,8 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
             rowErrors={rowErrors}
             availability={availability}
             rulesLoading={rulesLoading}
+            onRowTouch={touchRow}
+            onRowRemove={removeRowTouch}
           />
         </div>
 
