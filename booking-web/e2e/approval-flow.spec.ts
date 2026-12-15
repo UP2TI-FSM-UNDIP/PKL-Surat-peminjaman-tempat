@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
+import { openProposalFromToast } from './helpers/reservation';
 
 test('rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui pengajuan', async ({ page, request }) => {
   const dates = bookingDates(test.info().retry);
@@ -17,8 +18,7 @@ test('rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui
   await page.getByLabel('Tanggal').nth(0).fill(dates.e);
   await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
 
-  await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+\/proposal$/);
-  await expect(page.getByRole('heading', { name: 'Proposal Kegiatan' })).toBeVisible();
+  await openProposalFromToast(page);
 
   await page.getByLabel('Nama kegiatan', { exact: true }).fill('Approval Test');
   await page.getByLabel('Sifat kegiatan', { exact: true }).fill('Seminar');
@@ -35,7 +35,7 @@ test('rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui
   await expect(page.getByText('proposal.pdf')).toBeVisible();
   await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
   await page.getByRole('button', { name: 'Ya, ajukan' }).click();
-  await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+$/);
+  await expect(page).toHaveURL(/\/peminjam\/pinjam\/[a-z0-9]+$/);
 
   for (const role of ['staff-akademik', 'spv-akademik', 'wadek1'] as const) {
     await page.context().clearCookies();
@@ -63,7 +63,7 @@ test('rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui
     .getByRole('button', { name: 'Lihat' })
     .click();
   await expect(page.getByText('Bukti peminjaman', { exact: false }).first()).toBeVisible();
-  await expect(page.getByRole('img', { name: /QR bukti peminjaman/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^QR F104/ })).toBeVisible();
   await expect(page.getByText('Surat Peminjaman')).toHaveCount(0);
   await expect(page.getByText('Tanda Tangan')).toHaveCount(0);
 });

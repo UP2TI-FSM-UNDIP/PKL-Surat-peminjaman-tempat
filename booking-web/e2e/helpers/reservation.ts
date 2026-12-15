@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { API_BASE } from './auth';
 
 interface DraftOptions {
@@ -130,4 +130,13 @@ export async function submitReservation(
     headers: headers(token),
   });
   expect(submit.ok()).toBeTruthy();
+}
+
+/** Setelah reservasi disimpan, aplikasi kembali ke daftar dengan toast aksi untuk membuka proposal. */
+export async function openProposalFromToast(page: Page): Promise<void> {
+  await expect(page).toHaveURL(/\/peminjam\/pinjam(?:\?.*)?$/);
+  await expect(page.getByText('Reservasi berhasil disimpan.')).toBeVisible();
+  await page.getByRole('button', { name: 'Lengkapi proposal' }).click();
+  await expect(page).toHaveURL(/\/peminjam\/pinjam\/[a-z0-9]+\/proposal$/);
+  await expect(page.getByRole('heading', { name: 'Proposal Kegiatan' })).toBeVisible();
 }

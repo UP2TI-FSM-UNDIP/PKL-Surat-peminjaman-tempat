@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
+import { openProposalFromToast } from './helpers/reservation';
 
 test('pembatalan reservasi mengubah status dan membatalkan booking', async ({ page, request }) => {
   const dates = bookingDates(test.info().retry);
@@ -17,16 +18,17 @@ test('pembatalan reservasi mengubah status dan membatalkan booking', async ({ pa
   await page.getByLabel('Tanggal').nth(0).fill(dates.d);
   await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
 
-  await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+\/proposal$/);
-  await expect(page.getByRole('heading', { name: 'Proposal Kegiatan' })).toBeVisible();
+  await openProposalFromToast(page);
 
   await page.getByRole('link', { name: 'Lihat detail' }).click();
-  await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+\/?$/);
+  await expect(page).toHaveURL(/\/peminjam\/pinjam\/[a-z0-9]+\/?$/);
   await expect(page.getByRole('heading', { name: 'Batal Test' })).toBeVisible();
   await expect(page.getByText('Draft', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Batalkan' }).click();
+  await page.getByRole('button', { name: 'Batalkan pengajuan' }).click();
   await page.getByLabel('Alasan (opsional)').fill('Jadwal berubah');
   await page.getByRole('button', { name: 'Ya, batalkan' }).click();
-  await expect(page.getByText('Dibatalkan', { exact: true })).toBeVisible();
+  await expect(
+    page.locator('h1').locator('..').getByText('Dibatalkan', { exact: true }),
+  ).toBeVisible();
 });
