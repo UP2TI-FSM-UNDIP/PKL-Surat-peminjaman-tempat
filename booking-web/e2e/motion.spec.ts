@@ -60,13 +60,15 @@ test('checkbox menampilkan animasi check-pop', async ({ page, request }) => {
   ).toHaveCSS('animation-name', 'check-pop');
 });
 
-test('landing memakai marker dan roll link', async ({ page }) => {
+test('landing menampilkan judul dan roll link', async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem('dev_login_opt_out', '1');
   });
 
   await page.goto('./');
 
-  await expect(page.locator('.marker-highlight')).toHaveText('Peminjaman');
-  await expect(page.locator('.roll-link')).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1, name: 'Peminjaman Ruang' })).toBeVisible();
+  const rollLink = page.locator('.roll-link');
+  await expect(rollLink).toHaveCount(1);
+  await expect(rollLink).toContainText('Masuk dengan SSO UNDIP');
 });

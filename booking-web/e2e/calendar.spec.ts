@@ -28,18 +28,31 @@ test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async (
   }
 
   await expect(events.first()).toBeVisible();
-  await expect(events.first().locator('.fc-daygrid-event-dot')).toHaveCSS(
-    'border-color',
-    'rgb(236, 72, 153)',
-  );
+  // Status reservasi memakai warna pink pada garis kiri event.
+  await expect(events.first()).toHaveCSS('border-left-color', 'rgb(236, 72, 153)');
   await events.first().click();
 
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: purpose })).toBeVisible();
-  await expect(dialog.getByText('F104 —', { exact: false })).toBeVisible();
-  await expect(dialog.getByRole('row').filter({ hasText: 'F104' })).toHaveCount(2);
-  await expect(dialog.getByText('Slot reservasi')).toBeVisible();
+  await expect(dialog.getByText('F104 ·', { exact: false })).toBeVisible();
+  await expect(dialog.getByText('Proposal belum lengkap')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Lengkapi pengajuan' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Tutup' }).click();
+
+  // Dua slot dibuat pada tanggal berbeda; pastikan event tanggal kedua juga tampil.
+  const targetSecond = new Date(`${dates.o}T00:00:00`);
+  const secondMonthDiff =
+    (targetSecond.getFullYear() - target.getFullYear()) * 12 +
+    targetSecond.getMonth() - target.getMonth();
+  for (let index = 0; index < secondMonthDiff; index += 1) {
+    await page.locator('.fc-next-button').click();
+  }
+  await expect(
+    page.locator(`.fc-daygrid-day[data-date="${dates.o}"] .fc-event`, { hasText: purpose }),
+  ).toBeVisible();
+  for (let index = 0; index < secondMonthDiff; index += 1) {
+    await page.locator('.fc-prev-button').click();
+  }
 
   const filter = page.locator('button[aria-pressed]').filter({ hasText: 'Reservasi' });
   await filter.click();
@@ -50,6 +63,18 @@ test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async (
   await page
     .locator(`.fc-daygrid-day[data-date="${dates.g}"] .fc-daygrid-day-number`)
     .click();
-  await expect(page.getByRole('heading', { name: 'Pilih Jenis Pengajuan' })).toBeVisible();
-  await expect(page.getByRole('dialog').getByText('Tanggal:', { exact: false })).toBeVisible();
+  const dateDialog = page.getByRole('dialog');
+  await expect(
+    dateDialog.getByRole('heading', { name: 'Pilih jenis pengajuan' }),
+  ).toBeVisible();
+  const expectedDate = new Date(`${dates.g}T00:00:00`).toLocaleDateString('id-ID', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+  await expect(dateDialog.getByText(expectedDate)).toBeVisible();
+  await dateDialog.getByRole('button', { name: /Reservasi/ }).click();
+  await expect(page).toHaveURL(/\/peminjam\/pinjam\/baru\?/);
+  await expect(page.getByLabel('Tanggal')).toHaveValue(dates.g);
 });

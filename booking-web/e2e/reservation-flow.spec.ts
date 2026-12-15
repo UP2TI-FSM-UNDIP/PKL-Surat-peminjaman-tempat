@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { API_BASE, loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
-import { createDraftReservation } from './helpers/reservation';
+import { createDraftReservation, openProposalFromToast } from './helpers/reservation';
 
 test.describe('reservasi multi-slot', () => {
   test.beforeEach(async ({ page, request }) => {
@@ -23,16 +23,19 @@ test.describe('reservasi multi-slot', () => {
     await dateInputs.nth(0).fill(dates.a);
     await dateInputs.nth(1).fill(dates.b);
     await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
-    await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+\/proposal$/);
+    await openProposalFromToast(page);
   });
 
   test('menampilkan Buka Sekat hanya untuk ruang bersebelahan', async ({ page }) => {
+    const dates = bookingDates(test.info().retry);
     await page.goto('./peminjam/pinjam/baru');
     await page.getByRole('button', { name: '1 tanggal, banyak ruang' }).click();
-    await page.getByLabel('Tanggal').fill('2026-12-01');
+    await page.getByLabel('Tanggal').fill(dates.a);
     await page.getByRole('button', { name: 'Tambah ruang' }).click();
     await page.getByLabel('Ruang').nth(0).click();
     await page.getByRole('option', { name: /F104/ }).click();
+    await expect(page.getByRole('listbox', { name: 'Daftar ruang' })).toHaveCount(0);
+    await expect(page.getByLabel('Buka Sekat')).toHaveCount(0);
     await page.getByLabel('Ruang').nth(1).click();
     await page.getByRole('option', { name: /F107/ }).click();
     await expect(page.getByLabel('Buka Sekat')).toBeVisible();
@@ -50,6 +53,7 @@ test.describe('reservasi multi-slot', () => {
     await page.getByRole('button', { name: 'Tambah ruang' }).click();
     await page.getByLabel('Ruang').nth(0).click();
     await page.getByRole('option', { name: /F104/ }).click();
+    await expect(page.getByRole('listbox', { name: 'Daftar ruang' })).toHaveCount(0);
     await page.getByLabel('Ruang').nth(1).click();
     await page.getByRole('option', { name: /F107/ }).click();
     await page.getByLabel('Buka Sekat').click();
@@ -58,7 +62,7 @@ test.describe('reservasi multi-slot', () => {
     await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
     await page.getByLabel('Nomor HP').fill('081234567890');
     await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
-    await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+\/proposal$/);
+    await openProposalFromToast(page);
 
     await page.getByLabel('Nama kegiatan', { exact: true }).fill(purpose);
     await page.getByLabel('Sifat kegiatan', { exact: true }).fill('Seminar');
@@ -75,7 +79,7 @@ test.describe('reservasi multi-slot', () => {
     await expect(page.getByText('proposal.pdf')).toBeVisible();
     await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
     await page.getByRole('button', { name: 'Ya, ajukan' }).click();
-    await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+$/);
+    await expect(page).toHaveURL(/\/peminjam\/pinjam\/[a-z0-9]+$/);
     await expect(page.getByText('Diproses', { exact: true })).toBeVisible();
   });
 
@@ -92,22 +96,22 @@ test.describe('reservasi multi-slot', () => {
     await page.getByLabel('Nomor HP').fill('081234567890');
     await page.getByLabel('Tanggal').nth(0).fill(dates.j);
     await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
-    await expect(page).toHaveURL(/\/peminjam\/pinjam\/\d+\/proposal$/);
+    await openProposalFromToast(page);
 
     await page.getByRole('link', { name: 'Lihat detail' }).click();
     await expect(page.locator('#purpose')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Simpan Reservasi' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Lengkapi proposal' })).toBeVisible();
+    const completeButton = page.getByRole('main').getByRole('button', { name: 'Lengkapi proposal' });
+    await expect(completeButton).toBeVisible();
     await expect(page.getByText('Undangan')).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Lengkapi proposal' }).click();
+    await completeButton.click();
     await page.locator('#proposal').setInputFiles({
       name: 'catatan.txt',
       mimeType: 'text/plain',
       buffer: Buffer.from('bukan pdf'),
     });
-    await page.getByRole('button', { name: 'Simpan draf' }).click();
-    await expect(page.getByText(/Gagal menyimpan proposal|pdf/i).first()).toBeVisible();
+    await expect(page.getByText('Hanya file PDF yang diperbolehkan.')).toBeVisible();
   });
 
   test('slot yang sudah dipesan ditolak dan tidak membuat booking kedua', async ({ page, request }) => {
