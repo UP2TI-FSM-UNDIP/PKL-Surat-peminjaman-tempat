@@ -3,10 +3,11 @@ import { loginAs, loginWithoutRole } from './helpers/auth';
 
 const cases = [
   ['admin', '/admin/'],
-  ['staff-akademik', '/staff-akademik/'],
-  ['spv-akademik', '/spv-akademik/'],
-  ['wadek1', '/wadek1/'],
-  ['spv-sumberdaya', '/spv-sumberdaya/'],
+  // Penyetuju mendarat di beranda kalender; antrean ada di menu terpisah.
+  ['staff-akademik', '/peminjam/'],
+  ['spv-akademik', '/peminjam/'],
+  ['wadek1', '/peminjam/'],
+  ['spv-sumberdaya', '/peminjam/'],
   ['peminjam', '/peminjam/'],
   ['dosen', '/peminjam/'],
 ] as const;

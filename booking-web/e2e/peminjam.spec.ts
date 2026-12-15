@@ -18,13 +18,10 @@ test('peminjam melihat daftar pengajuan dan wizard reservasi', async ({
 
   for (const label of [
     'Semua',
-    'Draft',
-    'Revisi',
-    'Diajukan',
+    'Perlu dilengkapi',
+    'Diproses',
     'Disetujui',
-    'Ditolak',
-    'Kedaluwarsa',
-    'Dibatalkan',
+    'Tidak aktif',
   ]) {
     await expect(
       page.getByRole('button', { name: label, exact: true }),
@@ -35,7 +32,7 @@ test('peminjam melihat daftar pengajuan dan wizard reservasi', async ({
   await expect(createButton).toBeVisible();
   await createButton.click();
 
-  await expect(page).toHaveURL(/\/peminjam\/pinjam\/baru$/);
+  await expect(page).toHaveURL(/\/peminjam\/pinjam\/baru(?:\?.*)?$/);
   await expect(
     page.getByRole('heading', { name: 'Reservasi Ruang' }),
   ).toBeVisible();
