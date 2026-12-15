@@ -23,7 +23,7 @@ function event(id: string, status: CalendarDisplayStatus): CalendarEvent {
 
 describe('status kalender Fase 3', () => {
   it('default menyembunyikan tiga status terminal', () => {
-    expect(DEFAULT_VISIBLE_STATUSES).toEqual(['active', 'reservation', 'completed']);
+    expect(DEFAULT_VISIBLE_STATUSES).toEqual(['active', 'process', 'reservation', 'completed']);
   });
 
   it('filter mempertahankan urutan dan membuang status tersembunyi', () => {
@@ -32,16 +32,18 @@ describe('status kalender Fase 3', () => {
       event('2', 'cancelled'),
       event('3', 'reservation'),
       event('4', 'completed'),
+      event('5', 'process'),
     ];
 
     expect(
       filterCalendarEvents(events, DEFAULT_VISIBLE_STATUSES).map((item) => item.id),
-    ).toEqual(['1', '3', '4']);
+    ).toEqual(['1', '3', '4', '5']);
   });
 
   it('setiap status punya warna dan label sesuai SPEC', () => {
     expect(CALENDAR_STATUS_META).toMatchObject({
-      active: { color: 'var(--status-approved)', label: 'Aktif' },
+      active: { color: 'var(--status-approved)', label: 'Disetujui' },
+      process: { color: 'var(--status-process)', label: 'Diproses' },
       reservation: { color: '#ec4899', label: 'Reservasi' },
       cancelled: { color: 'var(--status-cancelled)', label: 'Dibatalkan' },
       expired: { color: 'var(--status-expired)', label: 'Kedaluwarsa' },
