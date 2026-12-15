@@ -3,7 +3,7 @@ import { Compass, ExternalLink } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 
 // Simulasi 3D kampus FSM UNDIP (situs statis terpisah). Bisa diganti lewat VITE_CAMPUS_SIM_URL.
-export const CAMPUS_SIM_URL: string =
+const CAMPUS_SIM_URL: string =
   import.meta.env.VITE_CAMPUS_SIM_URL || 'https://bahim05.github.io/simulasi-FSM-UNDIP/';
 
 /** Tombol kecil di TopBar yang membuka simulasi "Jelajah Kampus" dalam dialog layar lebar. */
