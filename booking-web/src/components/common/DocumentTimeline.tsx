@@ -5,17 +5,40 @@ import type { Document, DocumentLog } from '@/types/document';
 
 type Tone = { dot: string; ring: string; label: string; icon: ReactNode };
 
+const tone = {
+  cancelled: {
+    dot: 'bg-[var(--status-cancelled)]',
+    ring: 'ring-[color-mix(in_srgb,var(--status-cancelled)_15%,transparent)]',
+  },
+  approved: {
+    dot: 'bg-[var(--status-approved)]',
+    ring: 'ring-[color-mix(in_srgb,var(--status-approved)_15%,transparent)]',
+  },
+  rejected: {
+    dot: 'bg-[var(--status-rejected)]',
+    ring: 'ring-[color-mix(in_srgb,var(--status-rejected)_15%,transparent)]',
+  },
+  process: {
+    dot: 'bg-[var(--status-process)]',
+    ring: 'ring-[color-mix(in_srgb,var(--status-process)_15%,transparent)]',
+  },
+  expired: {
+    dot: 'bg-[var(--status-expired)]',
+    ring: 'ring-[color-mix(in_srgb,var(--status-expired)_15%,transparent)]',
+  },
+};
+
 const ACTIONS: Record<string, Tone> = {
-  CREATED: { dot: 'bg-[#8e8e93]', ring: 'ring-[#8e8e93]/15', label: 'Reservasi dibuat', icon: <FilePlus2 className='size-3.5' /> },
-  UPDATED: { dot: 'bg-[#8e8e93]', ring: 'ring-[#8e8e93]/15', label: 'Diperbarui', icon: <CircleDot className='size-3.5' /> },
+  CREATED: { ...tone.cancelled, label: 'Reservasi dibuat', icon: <FilePlus2 className='size-3.5' /> },
+  UPDATED: { ...tone.cancelled, label: 'Diperbarui', icon: <CircleDot className='size-3.5' /> },
   SUBMITTED: { dot: 'bg-primary', ring: 'ring-primary/15', label: 'Diajukan', icon: <Send className='size-3.5' /> },
-  APPROVED: { dot: 'bg-[#34c759]', ring: 'ring-[#34c759]/15', label: 'Disetujui', icon: <Check className='size-3.5' /> },
-  SKIPPED: { dot: 'bg-[#8e8e93]', ring: 'ring-[#8e8e93]/15', label: 'Dilewati otomatis', icon: <FastForward className='size-3.5' /> },
-  REJECTED: { dot: 'bg-[#ff3b30]', ring: 'ring-[#ff3b30]/15', label: 'Ditolak', icon: <X className='size-3.5' /> },
-  REVISION: { dot: 'bg-[#ff9f0a]', ring: 'ring-[#ff9f0a]/15', label: 'Diminta revisi', icon: <RotateCcw className='size-3.5' /> },
-  RETURNED: { dot: 'bg-[#ff9f0a]', ring: 'ring-[#ff9f0a]/15', label: 'Dikembalikan', icon: <RotateCcw className='size-3.5' /> },
-  EXPIRED: { dot: 'bg-[#ff9f0a]', ring: 'ring-[#ff9f0a]/15', label: 'Kedaluwarsa', icon: <Clock3 className='size-3.5' /> },
-  CANCELLED: { dot: 'bg-[#8e8e93]', ring: 'ring-[#8e8e93]/15', label: 'Dibatalkan', icon: <X className='size-3.5' /> },
+  APPROVED: { ...tone.approved, label: 'Disetujui', icon: <Check className='size-3.5' /> },
+  SKIPPED: { ...tone.cancelled, label: 'Dilewati otomatis', icon: <FastForward className='size-3.5' /> },
+  REJECTED: { ...tone.rejected, label: 'Ditolak', icon: <X className='size-3.5' /> },
+  REVISION: { ...tone.process, label: 'Diminta revisi', icon: <RotateCcw className='size-3.5' /> },
+  RETURNED: { ...tone.process, label: 'Dikembalikan', icon: <RotateCcw className='size-3.5' /> },
+  EXPIRED: { ...tone.expired, label: 'Kedaluwarsa', icon: <Clock3 className='size-3.5' /> },
+  CANCELLED: { ...tone.cancelled, label: 'Dibatalkan', icon: <X className='size-3.5' /> },
 };
 
 /** Catatan otomatis dari sistem yang sama dengan label; tidak perlu ditampilkan ulang. */

@@ -42,9 +42,12 @@ const STATUS_HINT: Partial<Record<CalendarDisplayStatus, string>> = {
 };
 
 /** Warna latar solid (bukan transparan) agar event yang berdampingan tidak saling tembus. */
-function tint(hex: string, amount: number): string {
-  const value = hex.replace('#', '');
-  if (value.length !== 6) return hex;
+function tint(color: string, amount: number): string {
+  if (color.startsWith('var(') || color.startsWith('color-mix(')) {
+    return `color-mix(in srgb, ${color} ${Math.round(amount * 100)}%, white)`;
+  }
+  const value = color.replace('#', '');
+  if (value.length !== 6) return color;
   const mix = (i: number) => Math.round(255 - (255 - parseInt(value.slice(i, i + 2), 16)) * amount).toString(16).padStart(2, '0');
   return `#${mix(0)}${mix(2)}${mix(4)}`;
 }
