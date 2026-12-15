@@ -87,7 +87,8 @@ export default function BookingCalendar() {
   const selectedRoomId = roomId ?? rooms[0]?.id;
   const activeRoomId = viewMode === 'room' ? selectedRoomId : undefined;
 
-  const { data, isError, isFetching } = useQuery({
+  const noRoomSelected = viewMode === 'room' && activeRoomId === undefined;
+  const { data: fetchedData, isError, isFetching } = useQuery({
     queryKey: ['calendar', range.from, range.to, activeRoomId ?? null],
     queryFn: () =>
       bookingService.getCalendar({
@@ -98,6 +99,7 @@ export default function BookingCalendar() {
     enabled: Boolean(range.from && range.to) && (viewMode === 'date' || activeRoomId !== undefined),
     placeholderData: keepPreviousData,
   });
+  const data = noRoomSelected ? undefined : fetchedData;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -296,6 +298,11 @@ export default function BookingCalendar() {
             </div>
           )}
 
+          {noRoomSelected ? (
+            <div className='flex min-h-[260px] items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground'>
+              {roomsQuery.isLoading ? 'Memuat daftar ruang…' : 'Belum ada ruang aktif untuk ditampilkan.'}
+            </div>
+          ) : (
           <FullCalendar
             ref={calendarRef}
             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
@@ -355,6 +362,7 @@ export default function BookingCalendar() {
             nowIndicator
             expandRows
           />
+          )}
         </div>
       </div>
 

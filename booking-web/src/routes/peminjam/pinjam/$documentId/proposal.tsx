@@ -233,7 +233,7 @@ function ProposalPage() {
                 <span className="block text-[0.8125rem] text-muted-foreground">
                   {file ? (
                     `${(file.size / 1024 / 1024).toFixed(2)} MB · akan diunggah saat disimpan`
-                  ) : document.file_proposal && savedProposalName ? (
+                  ) : document.file_proposal ? (
                     <>
                       {savedProposalSize ? `${savedProposalSize} · ` : ''}
                       <span className="font-medium text-[var(--status-approved-text)]">Terunggah</span>

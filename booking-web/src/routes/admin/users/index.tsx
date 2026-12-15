@@ -71,15 +71,20 @@ const BREAKPOINT_QUERY: Record<Breakpoint, string> = {
   '2xl': '(min-width: 96rem)',
 };
 
+const hasMatchMedia = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function';
+
 const subscribeBreakpoints = (onChange: () => void) => {
-  if (typeof window.matchMedia !== 'function') return () => {};
+  if (!hasMatchMedia()) return () => {};
   const queries = Object.values(BREAKPOINT_QUERY).map((query) => window.matchMedia(query));
   queries.forEach((query) => query.addEventListener('change', onChange));
   return () => queries.forEach((query) => query.removeEventListener('change', onChange));
 };
 
-const getVisibleColumnCount = () =>
-  2 + Object.values(COLUMN_BREAKPOINT).filter((bp) => window.matchMedia(BREAKPOINT_QUERY[bp]).matches).length;
+const getVisibleColumnCount = () => {
+  if (!hasMatchMedia()) return 2;
+  return 2 + Object.values(COLUMN_BREAKPOINT).filter((bp) => window.matchMedia(BREAKPOINT_QUERY[bp]).matches).length;
+};
 
 /**
  * Jumlah kolom yang sedang terlihat (Nama + Aksi + kolom opsional yang sudah tampil).
