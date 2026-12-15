@@ -31,12 +31,19 @@ const COLUMN_BREAKPOINT: Record<'no' | 'email' | 'role' | 'unit' | 'status', Bre
   status: '2xl',
 };
 
-/** Lebar minimum (px) tiap breakpoint Tailwind; media query memakai px, tidak terpengaruh root 14px di mobile. */
-const BREAKPOINT_MIN_WIDTH: Record<Breakpoint, number> = { sm: 640, md: 768, lg: 1024, xl: 1280, '2xl': 1536 };
+/** Media query breakpoint Tailwind v4 (rem, mengikuti ukuran font browser). */
+const BREAKPOINT_QUERY: Record<Breakpoint, string> = {
+  sm: '(min-width: 40rem)',
+  md: '(min-width: 48rem)',
+  lg: '(min-width: 64rem)',
+  xl: '(min-width: 80rem)',
+  '2xl': '(min-width: 96rem)',
+};
 
-const subscribeResize = (onChange: () => void) => {
-  window.addEventListener('resize', onChange);
-  return () => window.removeEventListener('resize', onChange);
+const subscribeBreakpointChange = (onChange: () => void) => {
+  const mediaQueries = Object.values(BREAKPOINT_QUERY).map((query) => window.matchMedia(query));
+  mediaQueries.forEach((mediaQuery) => mediaQuery.addEventListener('change', onChange));
+  return () => mediaQueries.forEach((mediaQuery) => mediaQuery.removeEventListener('change', onChange));
 };
 
 /**
@@ -45,8 +52,8 @@ const subscribeResize = (onChange: () => void) => {
  * kolom terlihat membuat kolom grid kosong yang ikut membagi lebar tabel.
  */
 const useVisibleColumnCount = () =>
-  useSyncExternalStore(subscribeResize, () =>
-    2 + Object.values(COLUMN_BREAKPOINT).filter((bp) => window.innerWidth >= BREAKPOINT_MIN_WIDTH[bp]).length,
+  useSyncExternalStore(subscribeBreakpointChange, () =>
+    2 + Object.values(COLUMN_BREAKPOINT).filter((bp) => window.matchMedia(BREAKPOINT_QUERY[bp]).matches).length,
   );
 
 const formatTanggal = (value: string) => new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -113,10 +120,12 @@ export function UserTable({ users, offset, filtered, expandedUserId, onToggle, o
             return (
               <Fragment key={user.id}>
                 <TableRow
-                  onClick={() => onToggle(user.id)}
+                  onClick={() => {
+                    if (!window.getSelection()?.toString()) onToggle(user.id);
+                  }}
                   className={`cursor-pointer ${isExpanded ? 'border-b-0 bg-muted/40 hover:bg-muted/40' : ''}`}
                 >
-                  <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.no].column} text-center text-sm font-medium`}>
+                  <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.no].column} px-2 text-center text-sm font-medium`}>
                     {offset + index + 1}
                   </TableCell>
                   <TableCell className="whitespace-normal text-sm font-medium text-gray-900">
@@ -134,7 +143,7 @@ export function UserTable({ users, offset, filtered, expandedUserId, onToggle, o
                   <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.unit].column} whitespace-normal break-words text-sm text-gray-500`}>
                     {unitLabel || '—'}
                   </TableCell>
-                  <TableCell className={SHOW_FROM[COLUMN_BREAKPOINT.status].column}>{statusBadge}</TableCell>
+                  <TableCell className={`${SHOW_FROM[COLUMN_BREAKPOINT.status].column} px-2`}>{statusBadge}</TableCell>
                   <TableCell className="px-2">
                     <div className="flex items-center justify-center gap-1">
                       <Button
