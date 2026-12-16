@@ -146,6 +146,25 @@ function SpvCancellationPage() {
               Seluruh jadwal pada pengajuan ini akan dibatalkan dan alasan ditampilkan kepada peminjam.
             </DialogDescription>
           </DialogHeader>
+          {selected && (
+            <div className="space-y-3 rounded-xl bg-muted/50 p-3 text-[0.8125rem]">
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+                {([
+                  ['Kegiatan', selected.content?.event_name || selected.content?.purpose || selected.title],
+                  ['Organisasi', selected.content?.nama_organisasi],
+                  ['Pemohon', [selected.creator?.name, selected.unit?.name].filter(Boolean).join(' · ')],
+                  ['Ketua pelaksana', selected.content?.ketua_pelaksana_nama],
+                  ['Peserta', selected.content?.expected_participants ? `${selected.content.expected_participants} orang` : null],
+                ] as const).map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="font-medium">{value || '—'}</dd>
+                  </div>
+                ))}
+              </dl>
+              <SlotList slots={selected.content?.slots} />
+            </div>
+          )}
           <Textarea
             aria-label="Alasan pembatalan"
             placeholder="Tulis alasan pembatalan…"
