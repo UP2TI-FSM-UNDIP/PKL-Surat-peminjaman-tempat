@@ -289,4 +289,27 @@ class SupervisorCancellationTest extends TestCase
             $this->getJson('/api/reservations/cancellable-approved')->assertForbidden();
         }
     }
+
+    public function test_spv_can_view_approved_document_detail_but_not_in_progress(): void
+    {
+        $approved = $this->approvedDocument('2026-11-25');
+        $pending = $this->makeDraftReservation();
+        $pending->update(['status' => 'IN_PROGRESS']);
+
+        Sanctum::actingAs($this->spv());
+
+        $this->getJson("/api/documents/{$approved->public_id}")->assertOk();
+        $this->getJson("/api/reservations/{$approved->public_id}/summary")->assertOk();
+        $this->getJson("/api/documents/{$pending->public_id}")->assertForbidden();
+    }
+
+    public function test_spv_keeps_access_to_document_it_cancelled(): void
+    {
+        $approved = $this->approvedDocument('2026-11-25');
+        Sanctum::actingAs($this->spv());
+
+        $this->postJson("/api/reservations/{$approved->public_id}/cancel-approved", ['reason' => 'Ruang dipakai acara fakultas'])->assertOk();
+
+        $this->getJson("/api/documents/{$approved->public_id}")->assertOk();
+    }
 }

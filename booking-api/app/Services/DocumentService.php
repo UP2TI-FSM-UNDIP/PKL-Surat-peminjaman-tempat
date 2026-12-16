@@ -164,16 +164,7 @@ class DocumentService
             'roomBookings',
         ])->whereKeyOrPublicId($id)->firstOrFail();
 
-        $isAdmin = $user->role?->slug === 'admin';
-        $isCreator = $document->creator_id === $user->id;
-        $isCurrentHolder = $document->current_holder_id === $user->id;
-
-        $hasProcessed = DocumentLog::where('document_id', $document->id)
-            ->where('user_id', $user->id)
-            ->whereIn('action', ['APPROVED', 'REJECTED', 'SUBMITTED', 'RETURNED'])
-            ->exists();
-
-        if (!$isAdmin && !$isCreator && !$isCurrentHolder && !$hasProcessed) {
+        if (!$this->checkDocumentAccess($document, $user)) {
             throw new \Exception('Anda tidak memiliki akses untuk melihat dokumen ini', 403);
         }
 
@@ -246,12 +237,15 @@ class DocumentService
         $isCreator = $document->creator_id === $user->id;
         $isCurrentHolder = $document->current_holder_id === $user->id;
 
+        // Pengelola sumberdaya meninjau peminjaman disetujui sebelum membatalkannya.
+        $isResourceManager = $user->role?->slug === 'spv-sumberdaya' && $document->status === 'APPROVED';
+
         $hasProcessed = DocumentLog::where('document_id', $document->id)
             ->where('user_id', $user->id)
-            ->whereIn('action', ['APPROVED', 'REJECTED', 'SUBMITTED', 'RETURNED'])
+            ->whereIn('action', ['APPROVED', 'REJECTED', 'SUBMITTED', 'RETURNED', 'CANCELLED'])
             ->exists();
 
-        return $isAdmin || $isCreator || $isCurrentHolder || $hasProcessed;
+        return $isAdmin || $isCreator || $isCurrentHolder || $isResourceManager || $hasProcessed;
     }
 
     public function serveFile(Document $document, string $type): array
