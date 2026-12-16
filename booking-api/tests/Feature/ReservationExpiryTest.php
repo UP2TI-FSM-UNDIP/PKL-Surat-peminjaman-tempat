@@ -49,4 +49,35 @@ class ReservationExpiryTest extends TestCase
 
         $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'EXPIRED']);
     }
+
+    public function test_submitted_reservation_expires_when_first_slot_starts_unapproved(): void
+    {
+        $document = $this->makeDraftReservation();
+        $document->update(['status' => 'IN_PROGRESS']);
+        $document->roomBookings()->update([
+            'booking_date' => now('Asia/Jakarta')->toDateString(),
+            'start_time' => now('Asia/Jakarta')->subMinute()->format('H:i:s'),
+            'end_time' => '23:59:00',
+        ]);
+
+        $this->artisan('reservations:expire')->assertSuccessful();
+
+        $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'EXPIRED', 'current_holder_id' => null]);
+        $this->assertDatabaseHas('room_bookings', [
+            'document_id' => $document->id,
+            'status' => 'CANCELLED',
+            'rejection_reason' => 'Tidak disetujui sebelum waktu pelaksanaan',
+        ]);
+    }
+
+    public function test_submitted_reservation_before_start_stays_in_progress(): void
+    {
+        $document = $this->makeDraftReservation();
+        $document->update(['status' => 'IN_PROGRESS']);
+        $document->roomBookings()->update(['booking_date' => now('Asia/Jakarta')->addDay()->toDateString()]);
+
+        $this->artisan('reservations:expire')->assertSuccessful();
+
+        $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'IN_PROGRESS']);
+    }
 }
