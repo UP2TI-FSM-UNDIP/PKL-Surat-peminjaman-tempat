@@ -109,7 +109,7 @@ describe('ketersediaan ruang', () => {
     expect(eachDate('2026-12-16', '2026-12-15')).toEqual([]);
   });
 
-  it('membangun matriks ruang × tanggal dan menghitung hari kosong', () => {
+  it('membangun matriks ruang × tanggal', () => {
     const events = [
       event('1', 'active', { booking_date: '2026-12-15' }),
       event('2', 'completed', {
@@ -138,7 +138,6 @@ describe('ketersediaan ruang', () => {
     });
     expect(first.cells['2026-12-16']).toBeNull();
     expect(first.cells['2026-12-17']).toBeNull();
-    expect(first.emptyDays).toBe(2);
     expect(first.totalBookings).toBe(2);
 
     const second = matrix.rows[1];
@@ -146,7 +145,6 @@ describe('ketersediaan ruang', () => {
       status: 'process',
       count: 1,
     });
-    expect(second.emptyDays).toBe(2);
   });
 
   it('menghitung ruang yang kosong di seluruh rentang', () => {
@@ -159,7 +157,6 @@ describe('ketersediaan ruang', () => {
 
     expect(matrix.emptyRoomCount).toBe(1);
     expect(matrix.rows[1].totalBookings).toBe(0);
-    expect(matrix.rows[1].emptyDays).toBe(3);
   });
 
   it('menyusun blok linimasa dan memberi lajur untuk yang tumpang tindih', () => {

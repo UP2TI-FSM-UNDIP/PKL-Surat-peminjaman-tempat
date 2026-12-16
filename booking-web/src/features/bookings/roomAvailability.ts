@@ -117,8 +117,6 @@ export interface RoomAvailabilityRow<
 > {
   room: T;
   cells: Record<string, RoomDayOccupancy | null>;
-  /** Jumlah hari dalam rentang yang sama sekali tidak terisi. */
-  emptyDays: number;
   /** Total peminjaman yang menempati ruang pada seluruh rentang. */
   totalBookings: number;
 }
@@ -131,7 +129,6 @@ export function buildRoomAvailability<T extends { id: number }>(
   const grouped = groupOccupyingByRoomDate(events);
   const rows = rooms.map((room) => {
     const cells: Record<string, RoomDayOccupancy | null> = {};
-    let emptyDays = 0;
     let totalBookings = 0;
     for (const date of dates) {
       const occupancy = summarizeOccupancy(
@@ -139,9 +136,8 @@ export function buildRoomAvailability<T extends { id: number }>(
       );
       cells[date] = occupancy;
       if (occupancy) totalBookings += occupancy.count;
-      else emptyDays += 1;
     }
-    return { room, cells, emptyDays, totalBookings };
+    return { room, cells, totalBookings };
   });
 
   return {
