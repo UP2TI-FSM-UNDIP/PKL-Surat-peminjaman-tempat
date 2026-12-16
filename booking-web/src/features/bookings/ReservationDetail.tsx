@@ -136,7 +136,6 @@ export function ReservationDetail({ document, summary }: {
         <Title>Proposal kegiatan</Title>
         <Fields
           rows={[
-            ['Sifat', c.event_nature],
             ['Bentuk', c.event_form],
             ['Sasaran peserta', c.target_audience],
             ['Tujuan kegiatan', c.objectives, true],

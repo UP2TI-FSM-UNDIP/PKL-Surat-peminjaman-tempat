@@ -20,7 +20,6 @@ test('dosen menyelesaikan reservasi dan proposal dengan NIP 18 digit', async ({ 
 
   await openProposalFromToast(page);
   await page.getByLabel('Nama kegiatan', { exact: true }).fill('Dosen Test');
-  await page.getByLabel('Sifat kegiatan', { exact: true }).fill('Seminar');
   await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
   await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');
   await page.getByLabel('Manfaat', { exact: true }).fill('Ilmu');

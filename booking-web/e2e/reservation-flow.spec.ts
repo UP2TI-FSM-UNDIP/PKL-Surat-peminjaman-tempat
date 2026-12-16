@@ -65,7 +65,6 @@ test.describe('reservasi multi-slot', () => {
     await openProposalFromToast(page);
 
     await page.getByLabel('Nama kegiatan', { exact: true }).fill(purpose);
-    await page.getByLabel('Sifat kegiatan', { exact: true }).fill('Seminar');
     await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
     await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');
     await page.getByLabel('Manfaat', { exact: true }).fill('Ilmu');

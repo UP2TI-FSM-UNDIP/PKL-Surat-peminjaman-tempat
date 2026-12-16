@@ -26,7 +26,6 @@ test('mengisi proposal, validasi inline, lalu submit', async ({ page, request })
   await expect(page.getByText('Wajib diisi').first()).toBeVisible();
 
   await page.getByLabel('Nama kegiatan', { exact: true }).fill('Seminar Fase 2');
-  await page.getByLabel('Sifat kegiatan', { exact: true }).fill('Seminar');
   await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
   await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');
   await page.getByLabel('Manfaat', { exact: true }).fill('Ilmu');

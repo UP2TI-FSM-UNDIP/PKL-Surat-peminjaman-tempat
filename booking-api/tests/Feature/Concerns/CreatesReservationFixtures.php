@@ -66,7 +66,6 @@ trait CreatesReservationFixtures
             'file_proposal' => 'documents/proposals/test.pdf',
             'content' => array_merge($document->content, [
                 'event_name' => 'Seminar',
-                'event_nature' => 'Akademik',
                 'event_form' => 'Offline',
                 'objectives' => 'Tujuan',
                 'benefits' => 'Manfaat',

@@ -26,7 +26,6 @@ export interface ReservationContent {
   expected_participants?: number | null;
   buka_sekat?: boolean;
   event_name?: string;
-  event_nature?: string;
   event_form?: string;
   objectives?: string;
   benefits?: string;

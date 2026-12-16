@@ -112,7 +112,6 @@ export async function submitReservation(
     multipart: {
       _method: 'PUT',
       'content[event_name]': purpose,
-      'content[event_nature]': 'Seminar',
       'content[event_form]': 'Offline',
       'content[objectives]': 'Belajar',
       'content[benefits]': 'Ilmu',

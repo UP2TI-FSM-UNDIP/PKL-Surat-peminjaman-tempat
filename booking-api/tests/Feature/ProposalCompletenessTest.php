@@ -26,7 +26,6 @@ class ProposalCompletenessTest extends TestCase
         $document->update(['file_proposal' => 'documents/proposals/test.pdf']);
         $document->update(['content' => array_merge($document->content, [
             'event_name' => 'Seminar',
-            'event_nature' => 'Akademik',
             'event_form' => 'Offline',
             'objectives' => 'Tujuan',
             'benefits' => 'Manfaat',
