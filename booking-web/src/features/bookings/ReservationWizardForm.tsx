@@ -380,7 +380,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
       <section className={`${sectionClass} sm:flex sm:items-center sm:justify-between sm:gap-6 sm:space-y-0`}>
         <div className="space-y-1">
           <p className="text-[0.9375rem] font-semibold">
-            {filledSlots.length > 0 ? `${filledSlots.length} slot dipilih` : 'Belum ada slot (waktu/ruang) dipilih'}
+            {filledSlots.length > 0 ? `${filledSlots.length} slot dipilih` : `Belum ada ${mode === 'one_room_many_dates' ? 'waktu' : 'ruang'} dipilih`}
           </p>
           {direct && (
             <p className="text-[0.8125rem] text-muted-foreground">
