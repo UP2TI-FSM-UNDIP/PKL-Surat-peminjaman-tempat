@@ -139,7 +139,7 @@ function SpvCancellationPage() {
       <Dialog open={selected !== null} onOpenChange={(open) => {
         if (!open) { setSelected(null); setReason(''); }
       }}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Batalkan peminjaman?</DialogTitle>
             <DialogDescription>
