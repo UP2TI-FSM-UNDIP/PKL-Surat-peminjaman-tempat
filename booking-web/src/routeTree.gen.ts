@@ -30,6 +30,7 @@ import { Route as VerifikasiBookingIdRouteImport } from './routes/verifikasi.$bo
 import { Route as StaffAkademikRiwayatRouteImport } from './routes/staff-akademik/riwayat'
 import { Route as StaffAkademikDocumentIdRouteImport } from './routes/staff-akademik/$documentId'
 import { Route as SsoCallbackRouteImport } from './routes/sso/callback'
+import { Route as SpvSumberdayaDocumentIdRouteImport } from './routes/spv-sumberdaya/$documentId'
 import { Route as SpvAkademikRiwayatRouteImport } from './routes/spv-akademik/riwayat'
 import { Route as SpvAkademikDocumentIdRouteImport } from './routes/spv-akademik/$documentId'
 import { Route as AdminKebijakanPeminjamanRouteImport } from './routes/admin/kebijakan-peminjaman'
@@ -151,6 +152,11 @@ const SsoCallbackRoute = SsoCallbackRouteImport.update({
   path: '/sso/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SpvSumberdayaDocumentIdRoute = SpvSumberdayaDocumentIdRouteImport.update({
+  id: '/$documentId',
+  path: '/$documentId',
+  getParentRoute: () => SpvSumberdayaRouteRoute,
+} as any)
 const SpvAkademikRiwayatRoute = SpvAkademikRiwayatRouteImport.update({
   id: '/riwayat',
   path: '/riwayat',
@@ -245,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/admin/kebijakan-peminjaman': typeof AdminKebijakanPeminjamanRoute
   '/spv-akademik/$documentId': typeof SpvAkademikDocumentIdRoute
   '/spv-akademik/riwayat': typeof SpvAkademikRiwayatRoute
+  '/spv-sumberdaya/$documentId': typeof SpvSumberdayaDocumentIdRoute
   '/sso/callback': typeof SsoCallbackRoute
   '/staff-akademik/$documentId': typeof StaffAkademikDocumentIdRoute
   '/staff-akademik/riwayat': typeof StaffAkademikRiwayatRoute
@@ -276,6 +283,7 @@ export interface FileRoutesByTo {
   '/admin/kebijakan-peminjaman': typeof AdminKebijakanPeminjamanRoute
   '/spv-akademik/$documentId': typeof SpvAkademikDocumentIdRoute
   '/spv-akademik/riwayat': typeof SpvAkademikRiwayatRoute
+  '/spv-sumberdaya/$documentId': typeof SpvSumberdayaDocumentIdRoute
   '/sso/callback': typeof SsoCallbackRoute
   '/staff-akademik/$documentId': typeof StaffAkademikDocumentIdRoute
   '/staff-akademik/riwayat': typeof StaffAkademikRiwayatRoute
@@ -315,6 +323,7 @@ export interface FileRoutesById {
   '/admin/kebijakan-peminjaman': typeof AdminKebijakanPeminjamanRoute
   '/spv-akademik/$documentId': typeof SpvAkademikDocumentIdRoute
   '/spv-akademik/riwayat': typeof SpvAkademikRiwayatRoute
+  '/spv-sumberdaya/$documentId': typeof SpvSumberdayaDocumentIdRoute
   '/sso/callback': typeof SsoCallbackRoute
   '/staff-akademik/$documentId': typeof StaffAkademikDocumentIdRoute
   '/staff-akademik/riwayat': typeof StaffAkademikRiwayatRoute
@@ -355,6 +364,7 @@ export interface FileRouteTypes {
     | '/admin/kebijakan-peminjaman'
     | '/spv-akademik/$documentId'
     | '/spv-akademik/riwayat'
+    | '/spv-sumberdaya/$documentId'
     | '/sso/callback'
     | '/staff-akademik/$documentId'
     | '/staff-akademik/riwayat'
@@ -386,6 +396,7 @@ export interface FileRouteTypes {
     | '/admin/kebijakan-peminjaman'
     | '/spv-akademik/$documentId'
     | '/spv-akademik/riwayat'
+    | '/spv-sumberdaya/$documentId'
     | '/sso/callback'
     | '/staff-akademik/$documentId'
     | '/staff-akademik/riwayat'
@@ -424,6 +435,7 @@ export interface FileRouteTypes {
     | '/admin/kebijakan-peminjaman'
     | '/spv-akademik/$documentId'
     | '/spv-akademik/riwayat'
+    | '/spv-sumberdaya/$documentId'
     | '/sso/callback'
     | '/staff-akademik/$documentId'
     | '/staff-akademik/riwayat'
@@ -612,6 +624,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SsoCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/spv-sumberdaya/$documentId': {
+      id: '/spv-sumberdaya/$documentId'
+      path: '/$documentId'
+      fullPath: '/spv-sumberdaya/$documentId'
+      preLoaderRoute: typeof SpvSumberdayaDocumentIdRouteImport
+      parentRoute: typeof SpvSumberdayaRouteRoute
+    }
     '/spv-akademik/riwayat': {
       id: '/spv-akademik/riwayat'
       path: '/riwayat'
@@ -796,10 +815,12 @@ const SpvAkademikRouteRouteWithChildren =
   SpvAkademikRouteRoute._addFileChildren(SpvAkademikRouteRouteChildren)
 
 interface SpvSumberdayaRouteRouteChildren {
+  SpvSumberdayaDocumentIdRoute: typeof SpvSumberdayaDocumentIdRoute
   SpvSumberdayaIndexRoute: typeof SpvSumberdayaIndexRoute
 }
 
 const SpvSumberdayaRouteRouteChildren: SpvSumberdayaRouteRouteChildren = {
+  SpvSumberdayaDocumentIdRoute: SpvSumberdayaDocumentIdRoute,
   SpvSumberdayaIndexRoute: SpvSumberdayaIndexRoute,
 }
 

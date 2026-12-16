@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { authStorage } from '@/lib/authStorage';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -12,7 +13,20 @@ import { ReservationDetail, detailPanel as panel } from '@/features/bookings/Res
 import { ApprovalActions } from './ApprovalActions';
 import type { ApprovalBase } from './routes';
 
-export function ApprovalDetailPage({ documentId, basePath }: { documentId: string; basePath: ApprovalBase }) {
+type DetailDocument = Awaited<ReturnType<typeof documentService.getDocument>>;
+
+export function ApprovalDetailPage({
+  documentId,
+  basePath,
+  backLabel = 'Antrean persetujuan',
+  renderAction,
+}: {
+  documentId: string;
+  basePath: ApprovalBase;
+  backLabel?: string;
+  /** Ganti panel keputusan default (setujui/revisi/tolak); kembalikan null untuk menyembunyikan. */
+  renderAction?: (document: DetailDocument, onDone: () => void) => ReactNode;
+}) {
   const navigate = useNavigate();
   const documentQuery = useQuery({ queryKey: ['document', documentId], queryFn: () => documentService.getDocument(documentId) });
   const summaryQuery = useQuery({ queryKey: ['reservation-summary', documentId], queryFn: () => reservationService.summary(documentId) });
@@ -29,21 +43,24 @@ export function ApprovalDetailPage({ documentId, basePath }: { documentId: strin
 
   const document = documentQuery.data;
   const currentUserId = Number(authStorage.getItem('userId'));
-  const canAct = document.status === 'IN_PROGRESS' && document.current_holder_id === currentUserId;
   const firstSlot = summaryQuery.data.slots[0];
-  const decision = (
-    <section className={panel}>
-      <h2 className="font-semibold tracking-tight text-[0.9375rem]">Keputusan Anda</h2>
-      <p className="mt-1 mb-4 text-[0.8125rem] text-muted-foreground">Pengajuan ini menunggu persetujuan Anda.</p>
-      <ApprovalActions documentId={documentId} onDone={() => navigate({ to: basePath })} />
-    </section>
-  );
+  const onDone = () => navigate({ to: basePath });
+  const decision = renderAction
+    ? renderAction(document, onDone)
+    : document.status === 'IN_PROGRESS' && document.current_holder_id === currentUserId && (
+      <section className={panel}>
+        <h2 className="font-semibold tracking-tight text-[0.9375rem]">Keputusan Anda</h2>
+        <p className="mt-1 mb-4 text-[0.8125rem] text-muted-foreground">Pengajuan ini menunggu persetujuan Anda.</p>
+        <ApprovalActions documentId={documentId} onDone={onDone} />
+      </section>
+    );
+  const canAct = Boolean(decision);
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:gap-4">
       <div className="space-y-1.5">
         <Link to={basePath} className="-ml-1 inline-flex items-center gap-0.5 text-[0.8125rem] font-medium text-primary hover:underline">
-          <ChevronLeft className="size-4" /> Antrean persetujuan
+          <ChevronLeft className="size-4" /> {backLabel}
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
