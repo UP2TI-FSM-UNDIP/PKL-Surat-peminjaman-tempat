@@ -11,6 +11,7 @@ test('admin membuat manual booking yang langsung disetujui', async ({ page, requ
   await page.getByRole('option', { name: /F104/ }).click();
   await page.locator('#purpose').fill('Manual Admin');
   await page.getByLabel('Nama ketua pelaksana').fill('Admin');
+  await page.getByLabel('Nama organisasi').fill('BEM FSM');
   await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
   await page.getByLabel('Nomor HP').fill('081234567890');
   // Satu slot default sudah cukup; isi tanggal langsung.

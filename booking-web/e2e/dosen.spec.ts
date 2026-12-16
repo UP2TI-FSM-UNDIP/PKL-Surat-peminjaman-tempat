@@ -13,6 +13,7 @@ test('dosen menyelesaikan reservasi dan proposal dengan NIP 18 digit', async ({ 
   await page.getByRole('option', { name: /F104/ }).click();
   await page.locator('#purpose').fill('Dosen Test');
   await page.getByLabel('Nama ketua pelaksana').fill('Dr. Dosen');
+  await page.getByLabel('Nama organisasi').fill('BEM FSM');
   await page.getByLabel('NIM/NIP/NIDN').fill('198001012005011001');
   await page.getByLabel('Nomor HP').fill('081234567890');
   await page.getByLabel('Tanggal').nth(0).fill(dates.h);

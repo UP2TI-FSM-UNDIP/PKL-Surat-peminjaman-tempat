@@ -31,6 +31,7 @@ class ProposalCompletenessTest extends TestCase
             'benefits' => 'Manfaat',
             'target_audience' => 'Mahasiswa',
             'ketua_pelaksana_nama' => 'Ketua',
+            'nama_organisasi' => 'BEM FSM',
             'ketua_pelaksana_identitas' => '24060121120001',
             'ketua_pelaksana_hp' => '081234567890',
             'equipment_items' => [['nama' => 'Proyektor', 'jumlah' => 1]],

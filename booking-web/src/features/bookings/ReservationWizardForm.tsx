@@ -41,6 +41,7 @@ const defaults: ReservationWizardValues = {
   booking_date: '',
   slots: [{ room_id: 0, booking_date: '', start_time: '09:00', end_time: '16:30' }],
   purpose: '',
+  nama_organisasi: '',
   ketua_pelaksana_nama: '',
   ketua_pelaksana_identitas: '',
   ketua_pelaksana_hp: '',
@@ -244,6 +245,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
       mode: values.mode,
       slots: values.slots,
       purpose: values.purpose.trim(),
+      nama_organisasi: values.nama_organisasi.trim(),
       ketua_pelaksana_nama: values.ketua_pelaksana_nama.trim(),
       ketua_pelaksana_identitas: values.ketua_pelaksana_identitas.trim(),
       ketua_pelaksana_hp: values.ketua_pelaksana_hp.trim(),
@@ -350,6 +352,9 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
         <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
           <Field id="purpose" label="Nama kegiatan" error={errors.purpose?.message} className="md:col-span-2">
             <Input id="purpose" placeholder="Contoh: Seminar Nasional Matematika 2026" {...register('purpose', { required: 'Wajib diisi' })} />
+          </Field>
+          <Field id="nama_organisasi" label="Nama organisasi" error={errors.nama_organisasi?.message} className="md:col-span-2">
+            <Input id="nama_organisasi" placeholder="Contoh: BEM FSM UNDIP" {...register('nama_organisasi', { validate: (value) => value.trim().length > 0 || 'Wajib diisi' })} />
           </Field>
           <Field id="ketua_pelaksana_nama" label="Nama ketua pelaksana" error={errors.ketua_pelaksana_nama?.message}>
             <Input id="ketua_pelaksana_nama" placeholder="Nama lengkap" autoComplete="name" {...register('ketua_pelaksana_nama', { required: 'Wajib diisi' })} />

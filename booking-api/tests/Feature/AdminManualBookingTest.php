@@ -32,6 +32,7 @@ class AdminManualBookingTest extends TestCase
             'slots' => [['room_id' => $room->id, 'booking_date' => \Carbon\CarbonImmutable::today('Asia/Jakarta')->addDays(11)->toDateString(), 'start_time' => '09:00', 'end_time' => '12:00']],
             'purpose' => 'Manual',
             'ketua_pelaksana_nama' => 'Admin',
+            'nama_organisasi' => 'BEM FSM',
             'ketua_pelaksana_identitas' => '197001011995031001',
             'ketua_pelaksana_hp' => '081234567890',
             'intent' => 'submit',
