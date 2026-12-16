@@ -33,6 +33,28 @@ class BookingCompletionTest extends TestCase
         $this->assertDatabaseHas('room_bookings', ['id' => $booking->id, 'status' => 'COMPLETED']);
     }
 
+    public function test_approved_booking_completes_once_end_time_passes_today(): void
+    {
+        $document = $this->makeDraftReservation();
+        $bookings = $document->roomBookings()->get();
+        $now = \Carbon\CarbonImmutable::now('Asia/Jakarta');
+        $ended = $bookings[0];
+        $ended->update([
+            'status' => 'APPROVED',
+            'booking_date' => $now->toDateString(),
+            'start_time' => '00:00:00',
+            'end_time' => $now->subMinute()->format('H:i:s'),
+        ]);
+        $future = $document->roomBookings()->whereKeyNot($ended->id)->first()
+            ?? tap($ended->replicate())->save();
+        $future->update(['status' => 'APPROVED', 'booking_date' => $now->addDay()->toDateString()]);
+
+        $this->artisan('bookings:complete')->assertSuccessful();
+
+        $this->assertDatabaseHas('room_bookings', ['id' => $ended->id, 'status' => 'COMPLETED']);
+        $this->assertDatabaseHas('room_bookings', ['id' => $future->id, 'status' => 'APPROVED']);
+    }
+
     public function test_manual_complete_is_admin_only(): void
     {
         $document = $this->makeDraftReservation();

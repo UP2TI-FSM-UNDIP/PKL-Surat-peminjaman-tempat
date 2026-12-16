@@ -157,7 +157,7 @@ Uji rollback sekali sebelum UAT.
 ## 11. Scheduler dan monitoring
 
 - `scheduler-staging` menjalankan `php artisan schedule:work`.
-- Cek `schedule:list`, log harian, expiry 00:05, dan completion 00:10.
+- Cek `schedule:list`, log harian, serta expiry dan completion yang berjalan tiap menit.
 - Pantau `/up`, `laravel.log` level ERROR/CRITICAL, respons 5xx, dan kegagalan upload.
 
 ## 12. Smoke test
