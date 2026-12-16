@@ -33,7 +33,7 @@ export function CancelApprovedAction({ documentId, onDone }: { documentId: strin
       <Button size="lg" variant="destructive" className="w-full" onClick={() => setOpen(true)}>
         <X className="size-4" /> Batalkan
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) setReason(''); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Batalkan peminjaman?</DialogTitle>
@@ -50,7 +50,7 @@ export function CancelApprovedAction({ documentId, onDone }: { documentId: strin
             onChange={(event) => setReason(event.target.value)}
           />
           <DialogFooter>
-            <Button variant="secondary" onClick={() => setOpen(false)}>Batal</Button>
+            <Button variant="secondary" onClick={() => { setOpen(false); setReason(''); }}>Batal</Button>
             <Button variant="destructive" disabled={!reason.trim() || cancel.isPending} onClick={() => cancel.mutate()}>
               Ya, batalkan
             </Button>
