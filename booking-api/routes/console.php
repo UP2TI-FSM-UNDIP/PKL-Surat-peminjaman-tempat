@@ -8,5 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('reservations:expire')->dailyAt('00:05')->timezone('Asia/Jakarta');
-Schedule::command('bookings:complete')->dailyAt('00:10')->timezone('Asia/Jakarta');
+Schedule::command('reservations:expire')->everyMinute()->withoutOverlapping();
+Schedule::command('bookings:complete')->everyMinute()->withoutOverlapping();
