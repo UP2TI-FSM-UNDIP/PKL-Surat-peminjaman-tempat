@@ -52,12 +52,13 @@ class ReservationExpiryTest extends TestCase
 
     public function test_submitted_reservation_expires_when_first_slot_starts_unapproved(): void
     {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-19 09:00:30', 'Asia/Jakarta'));
         $document = $this->makeDraftReservation();
         $document->update(['status' => 'IN_PROGRESS']);
         $document->roomBookings()->update([
-            'booking_date' => now('Asia/Jakarta')->toDateString(),
-            'start_time' => now('Asia/Jakarta')->subMinute()->format('H:i:s'),
-            'end_time' => '23:59:00',
+            'booking_date' => '2026-12-19',
+            'start_time' => '09:00:00',
+            'end_time' => '12:00:00',
         ]);
 
         $this->artisan('reservations:expire')->assertSuccessful();
@@ -79,5 +80,33 @@ class ReservationExpiryTest extends TestCase
         $this->artisan('reservations:expire')->assertSuccessful();
 
         $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'IN_PROGRESS']);
+    }
+
+    public function test_same_day_draft_expires_when_slot_starts(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-19 09:00:30', 'Asia/Jakarta'));
+        $document = $this->makeDraftReservation();
+        $document->update(['status' => 'REVISION', 'reservation_deadline' => '2026-12-19']);
+        $document->roomBookings()->update(['booking_date' => '2026-12-19', 'start_time' => '09:00:00', 'end_time' => '12:00:00']);
+
+        $this->artisan('reservations:expire')->assertSuccessful();
+
+        $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'EXPIRED']);
+    }
+
+    public function test_expiry_processes_more_than_one_chunk(): void
+    {
+        $source = $this->makeDraftReservation();
+        $source->update(['reservation_deadline' => now('Asia/Jakarta')->subDay()->toDateString()]);
+        foreach (range(1, 100) as $_) {
+            $copy = $source->replicate();
+            $copy->public_id = null;
+            $copy->save();
+        }
+
+        $this->artisan('reservations:expire --dry-run')->expectsOutputToContain('Expired: 101')->assertSuccessful();
+        $this->artisan('reservations:expire')->assertSuccessful();
+
+        $this->assertSame(101, \App\Models\Document::where('status', 'EXPIRED')->count());
     }
 }

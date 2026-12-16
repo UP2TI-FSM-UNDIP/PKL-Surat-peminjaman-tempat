@@ -37,13 +37,14 @@ class BookingCompletionTest extends TestCase
     {
         $document = $this->makeDraftReservation();
         $bookings = $document->roomBookings()->get();
-        $now = \Carbon\CarbonImmutable::now('Asia/Jakarta');
+        $now = \Carbon\CarbonImmutable::parse('2026-12-19 12:00:30', 'Asia/Jakarta');
+        $this->travelTo($now);
         $ended = $bookings[0];
         $ended->update([
             'status' => 'APPROVED',
             'booking_date' => $now->toDateString(),
             'start_time' => '00:00:00',
-            'end_time' => $now->subMinute()->format('H:i:s'),
+            'end_time' => '12:00:00',
         ]);
         $future = $document->roomBookings()->whereKeyNot($ended->id)->first()
             ?? tap($ended->replicate())->save();
