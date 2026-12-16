@@ -88,10 +88,13 @@ function SubmissionListPage() {
               <TableCell className="align-top"><SlotList slots={document.content?.slots} /></TableCell>
               <TableCell className="align-top">{['DRAFT', 'REVISION'].includes(document.status) ? formatDateShort(document.reservation_deadline) : <span className="text-muted-foreground">—</span>}</TableCell>
               <TableCell className="align-top"><DocumentStatusBadge doc={document} /></TableCell>
-              <TableCell className="align-top text-right">
-                <Link to="/peminjam/pinjam/$documentId" params={{ documentId: documentKey(document) }}>
-                  <Button size="sm" variant="outline">{['DRAFT', 'REVISION'].includes(document.status) ? 'Lengkapi' : 'Lihat'}</Button>
-                </Link>
+              <TableCell className="align-top">
+                {/* -my-1.5: tengah tombol (h-8) sejajar badge status (~20px) di sel align-top */}
+                <div className="-my-1.5 flex justify-end">
+                  <Link to="/peminjam/pinjam/$documentId" params={{ documentId: documentKey(document) }}>
+                    <Button size="sm" variant="outline">{['DRAFT', 'REVISION'].includes(document.status) ? 'Lengkapi' : 'Lihat'}</Button>
+                  </Link>
+                </div>
               </TableCell>
             </TableRow>
           ))}
