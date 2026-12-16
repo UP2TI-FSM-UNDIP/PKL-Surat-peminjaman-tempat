@@ -410,7 +410,6 @@ export function RoomAvailabilityMatrix({
 
 const ROOM_COL_WIDTH = 120;
 const DAY_COL_WIDTH = 104;
-const SUMMARY_COL_WIDTH = 88;
 const MIN_COL_WIDTH = 64;
 
 /** Pegangan di tepi kanan header untuk menggeser lebar kolom (mouse, sentuh, keyboard). */
@@ -493,11 +492,9 @@ function RangeMatrixTable({
   }, []);
 
   const roomWidth = widths.room ?? ROOM_COL_WIDTH;
-  const summaryWidth = widths.summary ?? SUMMARY_COL_WIDTH;
   const naturalDateWidth = (date: string) => widths[date] ?? DAY_COL_WIDTH;
   const naturalWidth =
     roomWidth +
-    summaryWidth +
     dates.reduce((sum, date) => sum + naturalDateWidth(date), 0);
   const extraWidth = Math.max(0, containerWidth - naturalWidth);
   const unsetDates = dates.filter((date) => widths[date] === undefined);
@@ -552,7 +549,6 @@ function RangeMatrixTable({
           {dates.map((date) => (
             <col key={date} style={{ width: `${dateWidthOf(date)}px` }} />
           ))}
-          <col style={{ width: `${summaryWidth}px` }} />
         </colgroup>
         <thead>
           <tr>
@@ -575,13 +571,6 @@ function RangeMatrixTable({
                 {resizer(date, dateWidthOf(date), format(parseISO(date), 'EEEE d MMMM', { locale: localeId }))}
               </th>
             ))}
-            <th
-              scope='col'
-              className='relative z-0 border-b border-border bg-[#f5f5f7] px-3 py-2 text-center font-medium text-muted-foreground'
-            >
-              Hari kosong
-              {resizer('summary', summaryWidth, 'Hari kosong')}
-            </th>
           </tr>
         </thead>
         <tbody>
@@ -644,18 +633,6 @@ function RangeMatrixTable({
                   </td>
                 );
               })}
-              <td className='border-b border-border px-3 py-2 text-center'>
-                <span
-                  className='inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[0.75rem] font-medium tabular-nums'
-                  style={
-                    row.emptyDays === dates.length
-                      ? EMPTY_CELL_STYLE
-                      : { backgroundColor: '#f5f5f7', color: 'var(--muted-foreground)' }
-                  }
-                >
-                  {row.emptyDays}/{dates.length} hari
-                </span>
-              </td>
             </tr>
           ))}
         </tbody>
