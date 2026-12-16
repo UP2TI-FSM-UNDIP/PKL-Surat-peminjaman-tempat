@@ -54,8 +54,8 @@ const EMPTY_CELL_STYLE = {
 };
 
 const thBase =
-  'border-b border-r border-border bg-[#f5f5f7] px-3 py-2 text-left font-medium text-muted-foreground';
-const tdBase = 'border-b border-r border-border p-1 align-top';
+  'border-b border-r border-border last:border-r-0 bg-[#f5f5f7] px-3 py-2 text-left font-medium text-muted-foreground';
+const tdBase = 'border-b border-r border-border last:border-r-0 p-1 align-top';
 
 function occupancyStyle(status: OccupyingStatus) {
   const color = CALENDAR_STATUS_META[status].color;
