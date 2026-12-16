@@ -122,6 +122,7 @@ export function ReservationDetail({ document, summary }: {
             ['Unit', document.unit?.name],
             ['Diajukan', formatDateShort(document.created_at)],
             ['Nama kegiatan', c.event_name || c.purpose, true],
+            ['Organisasi', c.nama_organisasi],
             ['Ketua pelaksana', c.ketua_pelaksana_nama],
             ['NIM/NIP/NIDN', c.ketua_pelaksana_identitas],
             ['Nomor HP', c.ketua_pelaksana_hp],
@@ -136,7 +137,6 @@ export function ReservationDetail({ document, summary }: {
         <Title>Proposal kegiatan</Title>
         <Fields
           rows={[
-            ['Sifat', c.event_nature],
             ['Bentuk', c.event_form],
             ['Sasaran peserta', c.target_audience],
             ['Tujuan kegiatan', c.objectives, true],

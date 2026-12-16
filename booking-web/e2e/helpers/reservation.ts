@@ -48,6 +48,7 @@ export async function createDraftReservation(
       }],
       purpose: options.purpose,
       ketua_pelaksana_nama: 'Budi',
+      nama_organisasi: 'BEM FSM',
       ketua_pelaksana_identitas: options.identity ?? '21040120140001',
       ketua_pelaksana_hp: '081234567890',
       expected_participants: null,
@@ -88,6 +89,7 @@ export async function createTwoSlotDraft(
       ],
       purpose: options.purpose,
       ketua_pelaksana_nama: 'Budi',
+      nama_organisasi: 'BEM FSM',
       ketua_pelaksana_identitas: options.identity ?? '21040120140001',
       ketua_pelaksana_hp: '081234567890',
       expected_participants: null,
@@ -112,7 +114,6 @@ export async function submitReservation(
     multipart: {
       _method: 'PUT',
       'content[event_name]': purpose,
-      'content[event_nature]': 'Seminar',
       'content[event_form]': 'Offline',
       'content[objectives]': 'Belajar',
       'content[benefits]': 'Ilmu',

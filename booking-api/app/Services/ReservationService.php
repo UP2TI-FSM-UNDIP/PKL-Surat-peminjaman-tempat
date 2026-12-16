@@ -113,7 +113,7 @@ class ReservationService
             throw ValidationException::withMessages(['status' => ['Status tidak dapat diubah.']]);
         }
 
-        $reservationKeys = ['mode', 'slots', 'room_id', 'booking_date', 'start_time', 'end_time', 'purpose', 'ketua_pelaksana_nama', 'ketua_pelaksana_identitas', 'ketua_pelaksana_hp', 'expected_participants', 'buka_sekat'];
+        $reservationKeys = ['mode', 'slots', 'room_id', 'booking_date', 'start_time', 'end_time', 'purpose', 'nama_organisasi', 'ketua_pelaksana_nama', 'ketua_pelaksana_identitas', 'ketua_pelaksana_hp', 'expected_participants', 'buka_sekat'];
         $content = $data['content'] ?? [];
         $current = $document->content ?? [];
 
@@ -123,7 +123,7 @@ class ReservationService
             }
         }
 
-        $allowed = ['event_name', 'event_nature', 'event_form', 'objectives', 'benefits', 'target_audience', 'equipment_items'];
+        $allowed = ['event_name', 'event_form', 'objectives', 'benefits', 'target_audience', 'equipment_items'];
         $merge = array_intersect_key($content, array_flip($allowed));
         if ((bool) ($data['clear_equipment'] ?? false)) {
             $merge['equipment_items'] = [];
@@ -376,6 +376,7 @@ class ReservationService
             'start_time' => $first['start_time'],
             'end_time' => $first['end_time'],
             'purpose' => $data['purpose'],
+            'nama_organisasi' => $data['nama_organisasi'],
             'ketua_pelaksana_nama' => $data['ketua_pelaksana_nama'],
             'ketua_pelaksana_identitas' => $data['ketua_pelaksana_identitas'],
             'ketua_pelaksana_hp' => $data['ketua_pelaksana_hp'],

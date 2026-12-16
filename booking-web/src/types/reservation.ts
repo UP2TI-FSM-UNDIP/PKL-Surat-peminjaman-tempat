@@ -20,13 +20,13 @@ export interface ReservationContent {
   mode?: ReservationMode;
   slots?: ReservationSlot[];
   purpose?: string;
+  nama_organisasi?: string;
   ketua_pelaksana_nama?: string;
   ketua_pelaksana_identitas?: string;
   ketua_pelaksana_hp?: string;
   expected_participants?: number | null;
   buka_sekat?: boolean;
   event_name?: string;
-  event_nature?: string;
   event_form?: string;
   objectives?: string;
   benefits?: string;
@@ -40,6 +40,7 @@ export interface ReservationPayload {
   mode: ReservationMode;
   slots: ReservationSlot[];
   purpose: string;
+  nama_organisasi: string;
   ketua_pelaksana_nama: string;
   ketua_pelaksana_identitas: string;
   ketua_pelaksana_hp: string;

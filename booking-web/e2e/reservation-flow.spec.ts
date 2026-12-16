@@ -16,6 +16,7 @@ test.describe('reservasi multi-slot', () => {
     await page.getByRole('option', { name: /F104/ }).click();
     await page.locator('#purpose').fill('Rapat Panitia');
     await page.getByLabel('Nama ketua pelaksana').fill('Budi');
+    await page.getByLabel('Nama organisasi').fill('BEM FSM');
     await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
     await page.getByLabel('Nomor HP').fill('081234567890');
     await page.getByRole('button', { name: 'Tambah tanggal' }).click();
@@ -59,13 +60,13 @@ test.describe('reservasi multi-slot', () => {
     await page.getByLabel('Buka Sekat').click();
     await page.locator('#purpose').fill(purpose);
     await page.getByLabel('Nama ketua pelaksana').fill('Budi');
+    await page.getByLabel('Nama organisasi').fill('BEM FSM');
     await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
     await page.getByLabel('Nomor HP').fill('081234567890');
     await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
     await openProposalFromToast(page);
 
     await page.getByLabel('Nama kegiatan', { exact: true }).fill(purpose);
-    await page.getByLabel('Sifat kegiatan', { exact: true }).fill('Seminar');
     await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
     await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');
     await page.getByLabel('Manfaat', { exact: true }).fill('Ilmu');
@@ -92,6 +93,7 @@ test.describe('reservasi multi-slot', () => {
     await page.getByRole('option', { name: /F104/ }).click();
     await page.locator('#purpose').fill('Read Only Test');
     await page.getByLabel('Nama ketua pelaksana').fill('Budi');
+    await page.getByLabel('Nama organisasi').fill('BEM FSM');
     await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
     await page.getByLabel('Nomor HP').fill('081234567890');
     await page.getByLabel('Tanggal').nth(0).fill(dates.j);
@@ -130,6 +132,7 @@ test.describe('reservasi multi-slot', () => {
     await page.getByRole('option', { name: /F104/ }).click();
     await page.locator('#purpose').fill(`Konflik Kedua${suffix}`);
     await page.getByLabel('Nama ketua pelaksana').fill('Budi');
+    await page.getByLabel('Nama organisasi').fill('BEM FSM');
     await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
     await page.getByLabel('Nomor HP').fill('081234567890');
     await page.getByLabel('Tanggal').nth(0).fill(dates.k);

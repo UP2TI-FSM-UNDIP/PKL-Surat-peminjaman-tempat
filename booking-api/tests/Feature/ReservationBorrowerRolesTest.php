@@ -45,6 +45,7 @@ class ReservationBorrowerRolesTest extends TestCase
             'slots' => [['room_id' => $room->id, 'booking_date' => $date, 'start_time' => '09:00', 'end_time' => '12:00']],
             'purpose' => 'Rapat',
             'ketua_pelaksana_nama' => 'Ketua',
+            'nama_organisasi' => 'BEM FSM',
             'ketua_pelaksana_identitas' => '24060121120001',
             'ketua_pelaksana_hp' => '081234567890',
             'intent' => 'reservation',

@@ -117,7 +117,7 @@ function ProposalPage() {
   const { register, control, handleSubmit, reset, getValues, clearErrors, formState: { errors } } = useForm<ProposalFormValues>({
     mode: 'onTouched',
     reValidateMode: 'onChange',
-    defaultValues: { event_name: '', event_nature: '', event_form: '', objectives: '', benefits: '', target_audience: '', equipment_items: [] },
+    defaultValues: { event_name: '', event_form: '', objectives: '', benefits: '', target_audience: '', equipment_items: [] },
   });
 
   useLayoutEffect(() => {
@@ -128,7 +128,6 @@ function ProposalPage() {
     reset({
       // Nama kegiatan sudah diisi saat reservasi; tinggal diperjelas bila perlu.
       event_name: content.event_name || content.purpose || '',
-      event_nature: content.event_nature ?? '',
       event_form: content.event_form ?? '',
       objectives: content.objectives ?? '',
       benefits: content.benefits ?? '',
@@ -246,13 +245,10 @@ function ProposalPage() {
               <ProposalField id="event_name" label="Nama kegiatan" error={errors.event_name?.message} className="md:col-span-2">
                 <Input id="event_name" placeholder="Contoh: Seminar Nasional Matematika 2026" {...register('event_name', { validate: (value) => value.trim().length > 0 || 'Wajib diisi' })} />
               </ProposalField>
-              <ProposalField id="event_nature" label="Sifat kegiatan" hint="Mis. akademik, non-akademik, internal" error={errors.event_nature?.message}>
-                <Input id="event_nature" placeholder="Contoh: Akademik" {...register('event_nature', { validate: (value) => value.trim().length > 0 || 'Wajib diisi' })} />
-              </ProposalField>
               <ProposalField id="event_form" label="Bentuk kegiatan" hint="Mis. seminar, rapat, lomba, workshop" error={errors.event_form?.message}>
                 <Input id="event_form" placeholder="Contoh: Seminar" {...register('event_form', { validate: (value) => value.trim().length > 0 || 'Wajib diisi' })} />
               </ProposalField>
-              <ProposalField id="target_audience" label="Sasaran peserta" className="md:col-span-2" error={errors.target_audience?.message}>
+              <ProposalField id="target_audience" label="Sasaran peserta" error={errors.target_audience?.message}>
                 <Input id="target_audience" placeholder="Contoh: Mahasiswa FSM angkatan 2024" {...register('target_audience', { validate: (value) => value.trim().length > 0 || 'Wajib diisi' })} />
               </ProposalField>
               <ProposalField id="objectives" label="Tujuan kegiatan" error={errors.objectives?.message}>

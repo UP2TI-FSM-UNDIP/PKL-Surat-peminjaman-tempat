@@ -2,7 +2,6 @@ import type { ReservationContent } from '@/types/reservation';
 
 const ALLOWED_TEXT_FIELDS = [
   'event_name',
-  'event_nature',
   'event_form',
   'objectives',
   'benefits',

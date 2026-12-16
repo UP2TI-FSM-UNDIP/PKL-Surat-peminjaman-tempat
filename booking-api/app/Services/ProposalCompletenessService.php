@@ -11,7 +11,7 @@ class ProposalCompletenessService
         $content = $document->content ?? [];
         $missing = [];
 
-        foreach (['event_name', 'event_nature', 'event_form', 'objectives', 'benefits', 'target_audience', 'ketua_pelaksana_nama', 'ketua_pelaksana_identitas', 'ketua_pelaksana_hp'] as $field) {
+        foreach (['event_name', 'event_form', 'objectives', 'benefits', 'target_audience', 'ketua_pelaksana_nama', 'ketua_pelaksana_identitas', 'ketua_pelaksana_hp'] as $field) {
             if (blank($content[$field] ?? null)) {
                 $missing[] = $field;
             }
