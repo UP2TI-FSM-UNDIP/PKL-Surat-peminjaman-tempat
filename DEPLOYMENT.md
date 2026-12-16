@@ -122,6 +122,17 @@ ke dalam release, bukan ke `shared/storage`.
     Ecosystem menetapkan `cwd`, `VITE_BASE_PATH`, dan port 20083/20084. Jangan memakai
     `vite preview` tanpa `cwd` dan `VITE_BASE_PATH`.
 
+    Limit upload PHP CLI bawaan (`upload_max_filesize=2M`, `post_max_size=8M`) lebih kecil
+    dari batas proposal 20 MB, dan `artisan serve` membuang env `PHP_INI_SCAN_DIR`. Karena itu
+    backend production dijalankan dengan `php -S` langsung:
+
+    ```js
+    { name: "backend-production", cwd: `${base}/booking-api/public`,
+      script: "../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php",
+      interpreter: "php", interpreter_args: "-d upload_max_filesize=20M -d post_max_size=25M -S 0.0.0.0:20082",
+      max_memory_restart: "512M", env: { APP_ENV: "production" } },
+    ```
+
 13. Tambahkan `ProxyPass` gateway.
 14. Jalankan smoke test.
 
