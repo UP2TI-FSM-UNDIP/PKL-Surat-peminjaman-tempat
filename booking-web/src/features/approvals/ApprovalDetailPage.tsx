@@ -31,6 +31,13 @@ export function ApprovalDetailPage({ documentId, basePath }: { documentId: strin
   const currentUserId = Number(authStorage.getItem('userId'));
   const canAct = document.status === 'IN_PROGRESS' && document.current_holder_id === currentUserId;
   const firstSlot = summaryQuery.data.slots[0];
+  const decision = (
+    <section className={panel}>
+      <h2 className="font-semibold tracking-tight text-[0.9375rem]">Keputusan Anda</h2>
+      <p className="mt-1 mb-4 text-[0.8125rem] text-muted-foreground">Pengajuan ini menunggu persetujuan Anda.</p>
+      <ApprovalActions documentId={documentId} onDone={() => navigate({ to: basePath })} />
+    </section>
+  );
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:gap-4">
@@ -53,17 +60,14 @@ export function ApprovalDetailPage({ documentId, basePath }: { documentId: strin
         </div>
       </div>
 
+      {/* Layar sempit (mis. split screen): keputusan di atas detail agar tidak tenggelam di bawah. */}
+      {canAct && <div className="lg:hidden">{decision}</div>}
+
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <ReservationDetail document={document} summary={summaryQuery.data} />
 
         <div className="flex flex-col gap-3 sm:gap-4 lg:sticky lg:top-24">
-          {canAct && (
-            <section className={panel}>
-              <h2 className="font-semibold tracking-tight text-[0.9375rem]">Keputusan Anda</h2>
-              <p className="mt-1 mb-4 text-[0.8125rem] text-muted-foreground">Pengajuan ini menunggu persetujuan Anda.</p>
-              <ApprovalActions documentId={documentId} onDone={() => navigate({ to: basePath })} />
-            </section>
-          )}
+          {canAct && <div className="hidden lg:block">{decision}</div>}
           <section className={panel}>
             <h2 className="mb-4 font-semibold tracking-tight text-[0.9375rem]">Riwayat & alur</h2>
             <DocumentTimeline document={document} />
