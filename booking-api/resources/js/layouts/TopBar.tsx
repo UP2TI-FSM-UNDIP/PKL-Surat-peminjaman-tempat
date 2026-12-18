@@ -9,6 +9,10 @@ import { Button } from '@/components/ui/button/button';
 const DevAccountSwitcher = lazy(() =>
   import('@/components/dev/DevAccountSwitcher').then((m) => ({ default: m.DevAccountSwitcher })),
 );
+// Dialog iframe kampus hanya untuk tamu; dimuat terpisah agar Radix Dialog tidak ikut di bundle awal.
+const CampusExplorerButton = lazy(() =>
+  import('@/components/common/CampusExplorer').then((m) => ({ default: m.CampusExplorerButton })),
+);
 
 type PageProps = {
   auth: { user: { id: number; name: string; role: { name: string } | null } | null };
@@ -84,6 +88,10 @@ export function TopBar({ onLoginClick, actionLabel = 'Login' }: TopBarProps) {
           </>
         ) : onLoginClick ? (
           <>
+            <Suspense fallback={null}>
+              <CampusExplorerButton />
+            </Suspense>
+
             {app?.devLogin && (
               <button
                 type='button'
