@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { inertiaProps, redirectPath, webSubmit } from './web';
 
 interface DraftOptions {
@@ -39,9 +39,12 @@ async function storeDraft(
       intent: 'reservation',
     },
   });
-  const match = redirectPath(response).match(/\/peminjam\/pinjam\/([^/]+)\/proposal$/);
-  if (!match) throw new Error(`Draft gagal dibuat; redirect ke ${redirectPath(response)}`);
-  return { key: match[1] };
+  const path = redirectPath(response);
+  if (path !== '/peminjam/pinjam') throw new Error(`Draft gagal dibuat; redirect ke ${path}`);
+  // Key reservasi baru dibawa flash `created` ke halaman daftar pengajuan.
+  const { flash } = await inertiaProps<{ flash: { created: string | null } }>(request, 'peminjam/pinjam');
+  if (!flash.created) throw new Error('Flash created tidak ada setelah menyimpan draft');
+  return { key: flash.created };
 }
 
 export function createDraftReservation(request: APIRequestContext, options: DraftOptions) {
@@ -73,4 +76,13 @@ export async function submitReservation(request: APIRequestContext, key: string,
 
   const submit = await webSubmit(request, 'POST', `peminjam/pinjam/${key}/submit`);
   expect(redirectPath(submit)).toMatch(new RegExp(`/peminjam/pinjam/${key}$`));
+}
+
+/** Setelah Simpan Reservasi: daftar pengajuan + toast, lalu buka proposal lewat aksi toast. */
+export async function openProposalFromToast(page: Page): Promise<void> {
+  await expect(page).toHaveURL(/\/peminjam\/pinjam(?:\?.*)?$/);
+  await expect(page.getByText('Reservasi berhasil disimpan.')).toBeVisible();
+  await page.getByRole('button', { name: 'Lengkapi proposal' }).click();
+  await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
+  await expect(page.getByRole('heading', { name: 'Proposal Kegiatan' })).toBeVisible();
 }

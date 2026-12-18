@@ -1,4 +1,7 @@
+import { router } from '@inertiajs/react';
+import { toast } from 'sonner';
 import RoleLayout from '@/layouts/RoleLayout';
+import { appPath } from '@/lib/http';
 import { ReservationWizardForm } from '@/features/bookings/ReservationWizardForm';
 import type { Room } from '@/types/room';
 
@@ -32,6 +35,17 @@ export default function NewReservationPage({ rooms, tanggal, jenis }: Props) {
         initialDate={tanggal ?? undefined}
         rooms={rooms}
         submitPath="/peminjam/pinjam"
+        onSuccess={(page) => {
+          const documentId = (page.props.flash as { created?: string | null } | undefined)?.created;
+          if (!documentId) return;
+          toast.success('Reservasi berhasil disimpan.', {
+            duration: 10000,
+            action: {
+              label: 'Lengkapi proposal',
+              onClick: () => router.visit(appPath(`/peminjam/pinjam/${documentId}/proposal`)),
+            },
+          });
+        }}
       />
     </div>
     </RoleLayout>

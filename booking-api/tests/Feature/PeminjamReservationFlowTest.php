@@ -76,14 +76,18 @@ class PeminjamReservationFlowTest extends TestCase
                 ->where('jenis', 'pinjam'));
     }
 
-    public function test_simpan_reservasi_mengarah_ke_proposal(): void
+    public function test_simpan_reservasi_mengarah_ke_daftar_pengajuan_dengan_flash_created(): void
     {
         $user = $this->userWithRole('peminjam');
 
         $response = $this->actingAs($user)->post('/peminjam/pinjam', $this->payload($this->room(), $this->weekday()));
 
         $document = Document::where('creator_id', $user->id)->firstOrFail();
-        $response->assertRedirect(route('peminjam.pinjam.proposal', $this->key($document)));
+        $response->assertRedirect(route('peminjam.pinjam.index'))
+            ->assertSessionHas('created', $this->key($document));
+
+        $this->actingAs($user)->get('/peminjam/pinjam')
+            ->assertInertia(fn (Assert $page) => $page->where('flash.created', $this->key($document)));
     }
 
     public function test_slot_bentrok_kembali_dengan_error(): void

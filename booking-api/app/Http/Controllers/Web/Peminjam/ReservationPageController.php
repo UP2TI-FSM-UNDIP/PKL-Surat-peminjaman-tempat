@@ -45,7 +45,8 @@ class ReservationPageController extends Controller
     {
         $document = $this->reservations->create($request->user(), $request->validated());
 
-        return redirect()->route('peminjam.pinjam.proposal', $this->key($document));
+        // Toast "Reservasi berhasil disimpan." dengan aksi ke proposal dirender klien dari flash `created`.
+        return redirect()->route('peminjam.pinjam.index')->with('created', $this->key($document));
     }
 
     public function show(Request $request, string $id): Response

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
+import { openProposalFromToast } from './helpers/reservation';
 import { bookingDates } from './helpers/date';
 
 test('mengisi proposal, validasi inline, lalu submit', async ({ page }) => {
@@ -18,8 +19,7 @@ test('mengisi proposal, validasi inline, lalu submit', async ({ page }) => {
   await page.getByLabel('Tanggal').nth(0).fill(dates.c);
   await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
 
-  await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
-  await expect(page.getByRole('heading', { name: 'Proposal Kegiatan' })).toBeVisible();
+  await openProposalFromToast(page);
 
   // Validasi proposal sekarang inline: field wajib menampilkan pesan saat diajukan.
   await page.getByLabel('Nama kegiatan', { exact: true }).fill('');

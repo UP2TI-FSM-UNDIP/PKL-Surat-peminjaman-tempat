@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
+import { openProposalFromToast } from './helpers/reservation';
 import { bookingDates } from './helpers/date';
 
 test('pembatalan reservasi mengubah status dan membatalkan booking', async ({ page }) => {
@@ -18,8 +19,7 @@ test('pembatalan reservasi mengubah status dan membatalkan booking', async ({ pa
   await page.getByLabel('Tanggal').nth(0).fill(dates.d);
   await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
 
-  await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
-  await expect(page.getByRole('heading', { name: 'Proposal Kegiatan' })).toBeVisible();
+  await openProposalFromToast(page);
 
   await page.getByRole('link', { name: 'Lihat detail' }).click();
   await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/?$/);

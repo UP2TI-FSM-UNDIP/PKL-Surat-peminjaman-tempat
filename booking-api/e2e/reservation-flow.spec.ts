@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
-import { createDraftReservation } from './helpers/reservation';
+import { createDraftReservation, openProposalFromToast } from './helpers/reservation';
 import { inertiaProps } from './helpers/web';
 
 test.describe('reservasi multi-slot', () => {
@@ -25,7 +25,7 @@ test.describe('reservasi multi-slot', () => {
     await dateInputs.nth(0).fill(dates.a);
     await dateInputs.nth(1).fill(dates.b);
     await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
-    await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
+    await openProposalFromToast(page);
   });
 
   test('menampilkan Buka Sekat hanya untuk ruang bersebelahan', async ({ page }) => {
@@ -66,7 +66,7 @@ test.describe('reservasi multi-slot', () => {
     await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
     await page.getByLabel('Nomor HP').fill('081234567890');
     await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
-    await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
+    await openProposalFromToast(page);
 
     await page.getByLabel('Nama kegiatan', { exact: true }).fill(purpose);
     await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
@@ -100,15 +100,16 @@ test.describe('reservasi multi-slot', () => {
     await page.getByLabel('Nomor HP').fill('081234567890');
     await page.getByLabel('Tanggal').nth(0).fill(dates.j);
     await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
-    await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
+    await openProposalFromToast(page);
 
     await page.getByRole('link', { name: 'Lihat detail' }).click();
     await expect(page.locator('#purpose')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Simpan Reservasi' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Lengkapi proposal' })).toBeVisible();
+    const completeButton = page.getByRole('main').getByRole('button', { name: 'Lengkapi proposal' });
+    await expect(completeButton).toBeVisible();
     await expect(page.getByText('Undangan')).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Lengkapi proposal' }).click();
+    await completeButton.click();
     await page.locator('#proposal').setInputFiles({
       name: 'catatan.txt',
       mimeType: 'text/plain',

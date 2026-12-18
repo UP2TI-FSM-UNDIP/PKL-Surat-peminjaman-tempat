@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
+import { openProposalFromToast } from './helpers/reservation';
 import { bookingDates } from './helpers/date';
 
 test('dosen menyelesaikan reservasi dan proposal dengan NIP 18 digit', async ({ page }) => {
@@ -18,7 +19,7 @@ test('dosen menyelesaikan reservasi dan proposal dengan NIP 18 digit', async ({ 
   await page.getByLabel('Tanggal').nth(0).fill(dates.h);
   await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
 
-  await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
+  await openProposalFromToast(page);
   await page.getByLabel('Nama kegiatan', { exact: true }).fill('Dosen Test');
   await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
   await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');

@@ -31,6 +31,8 @@ interface Props {
   rooms: Room[];
   /** Route web penyimpan; server me-redirect ke langkah berikutnya. */
   submitPath: string;
+  /** Dipanggil setelah server me-redirect; menerima halaman tujuan. */
+  onSuccess?: (page: { props: Record<string, unknown> }) => void;
 }
 
 const defaults: ReservationWizardValues = {
@@ -47,7 +49,7 @@ const defaults: ReservationWizardValues = {
   buka_sekat: false,
 };
 
-export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi', initialDate, rooms, submitPath }: Props) {
+export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi', initialDate, rooms, submitPath, onSuccess }: Props) {
   const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<ReservationWizardValues>({
     defaultValues: initialDate
       ? { ...defaults, booking_date: initialDate, slots: [{ ...defaults.slots[0], booking_date: initialDate }] }
@@ -132,6 +134,7 @@ export function ReservationWizardForm({ intent, submitLabel = 'Simpan Reservasi'
       preserveScroll: true,
       onStart: () => setProcessing(true),
       onFinish: () => setProcessing(false),
+      onSuccess,
       onError: (errors) => {
         const messages = Object.entries(errors)
           .filter(([key]) => key !== 'conflicts')
