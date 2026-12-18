@@ -49,12 +49,12 @@ class ObjectPolicyTest extends TestCase
         $this->assertTrue($this->document->creator->can('view', $this->booking));
         $this->assertTrue($this->userWithRole('admin')->can('view', $this->booking));
         $this->assertTrue($this->userWithRole('spv-sumberdaya')->can('view', $this->booking));
-        $this->assertFalse($this->userWithRole('wadek2')->can('view', $this->booking));
+        $this->assertFalse($this->userWithRole('wadek1')->can('view', $this->booking));
     }
 
     public function test_approver_booking_dapat_melihat_booking(): void
     {
-        $approver = $this->userWithRole('wadek2');
+        $approver = $this->userWithRole('wadek1');
         $this->booking->update(['approved_by' => $approver->id]);
 
         $this->assertTrue($approver->can('view', $this->booking->fresh()));
