@@ -15,7 +15,7 @@ import { FileDropZone } from '@/components/common/FileDropZone';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { buildProposalFormData } from '@/lib/proposalForm';
+import { buildProposalFormData, validateProposalFile } from '@/lib/proposalForm';
 import { EquipmentEditor } from '@/features/bookings/EquipmentEditor';
 import { ReservationSummaryCard } from '@/features/bookings/ReservationSummaryCard';
 import type { AvailabilityBatch, AvailabilityBatchSlot, ReservationContent, ReservationSummary } from '@/types/reservation';
@@ -87,6 +87,7 @@ export default function ProposalPage({ document, summary }: Props) {
         setFile(null);
         afterSave?.((page.props as unknown as Props).summary);
       },
+      onError: (errors) => toast.error(Object.values(errors)[0] || 'Gagal menyimpan proposal.'),
     });
   };
 
@@ -211,7 +212,11 @@ export default function ProposalPage({ document, summary }: Props) {
               error={fileError}
               disabled={processing}
               onError={(message) => setFileError(message || null)}
-              onFile={(next) => { setFile(next); setFileError(null); setDirty(true); }}
+              onFile={(next) => {
+                const error = validateProposalFile(next);
+                if (error) { setFileError(error); return; }
+                setFile(next); setFileError(null); setDirty(true);
+              }}
               onClear={() => setFile(null)}
             />
             {!file && document.file_proposal && (

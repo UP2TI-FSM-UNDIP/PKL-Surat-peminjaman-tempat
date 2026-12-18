@@ -8,6 +8,18 @@ const ALLOWED_TEXT_FIELDS = [
   'target_audience',
 ] as const;
 
+const PROPOSAL_MAX_BYTES = 20 * 1024 * 1024;
+
+/** Type MIME diutamakan; nama `.pdf` hanya dipercaya bila browser tidak memberi type. */
+export function validateProposalFile(candidate: File): string | null {
+  const isPdf =
+    candidate.type === 'application/pdf' ||
+    (!candidate.type && candidate.name.toLowerCase().endsWith('.pdf'));
+  if (!isPdf) return 'Hanya file PDF yang diperbolehkan.';
+  if (candidate.size > PROPOSAL_MAX_BYTES) return 'Ukuran file maksimal 20 MB.';
+  return null;
+}
+
 export function buildProposalFormData(input: {
   content: ReservationContent;
   proposal?: File | null;

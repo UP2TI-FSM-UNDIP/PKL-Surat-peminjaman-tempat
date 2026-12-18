@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildProposalFormData } from './proposalForm';
+import { buildProposalFormData, validateProposalFile } from './proposalForm';
 
 describe('buildProposalFormData', () => {
   it('mengirim _method PUT dan field content yang diizinkan', () => {
@@ -36,5 +36,24 @@ describe('buildProposalFormData', () => {
       proposal: null,
     });
     expect(form.get('clear_equipment')).toBeNull();
+  });
+});
+
+describe('validateProposalFile', () => {
+  const file = (name: string, type: string, size = 10) =>
+    Object.defineProperty(new File(['x'], name, { type }), 'size', { value: size });
+
+  it('menerima type application/pdf', () => {
+    expect(validateProposalFile(file('a.pdf', 'application/pdf'))).toBeNull();
+  });
+
+  it('menerima nama .pdf hanya bila type kosong', () => {
+    expect(validateProposalFile(file('a.PDF', ''))).toBeNull();
+    expect(validateProposalFile(file('a.pdf', 'text/plain'))).toBe('Hanya file PDF yang diperbolehkan.');
+  });
+
+  it('menolak non-PDF dan file di atas 20 MB', () => {
+    expect(validateProposalFile(file('a.docx', ''))).toBe('Hanya file PDF yang diperbolehkan.');
+    expect(validateProposalFile(file('a.pdf', 'application/pdf', 20 * 1024 * 1024 + 1))).toBe('Ukuran file maksimal 20 MB.');
   });
 });
