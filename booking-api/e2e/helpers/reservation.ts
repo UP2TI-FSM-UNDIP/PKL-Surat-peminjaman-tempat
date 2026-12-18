@@ -55,7 +55,7 @@ export function createTwoSlotDraft(request: APIRequestContext, options: TwoSlotO
   return storeDraft(request, options, [options.date, options.secondDate]);
 }
 
-export async function submitReservation(request: APIRequestContext, key: string, purpose: string): Promise<void> {
+export async function completeProposal(request: APIRequestContext, key: string, purpose: string): Promise<void> {
   const proposal = await webSubmit(request, 'PUT', `peminjam/pinjam/${key}/proposal`, {
     multipart: {
       'content[event_name]': purpose,
@@ -73,6 +73,10 @@ export async function submitReservation(request: APIRequestContext, key: string,
     `peminjam/pinjam/${key}/proposal`,
   );
   expect(summary.completeness.is_complete, 'proposal belum lengkap setelah PUT').toBeTruthy();
+}
+
+export async function submitReservation(request: APIRequestContext, key: string, purpose: string): Promise<void> {
+  await completeProposal(request, key, purpose);
 
   const submit = await webSubmit(request, 'POST', `peminjam/pinjam/${key}/submit`);
   expect(redirectPath(submit)).toMatch(new RegExp(`/peminjam/pinjam/${key}$`));

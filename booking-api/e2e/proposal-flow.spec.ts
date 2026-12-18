@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
-import { openProposalFromToast } from './helpers/reservation';
+import { completeProposal, createDraftReservation, openProposalFromToast } from './helpers/reservation';
 import { bookingDates } from './helpers/date';
 
 test('mengisi proposal, validasi inline, lalu submit', async ({ page }) => {
@@ -45,4 +45,27 @@ test('mengisi proposal, validasi inline, lalu submit', async ({ page }) => {
   await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
   await page.getByRole('button', { name: 'Ya, ajukan' }).click();
   await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+$/);
+});
+
+test('dialog ajukan tertutup saat workflow gagal dan server kembali dengan flash error', async ({ page }) => {
+  const dates = bookingDates(test.info().retry);
+  const purpose = `Submit Flash Error${test.info().retry ? ` #${test.info().retry}` : ''}`;
+  await loginAs(page, 'peminjam');
+  const { key } = await createDraftReservation(page.request, { purpose, date: dates.l });
+  await completeProposal(page.request, key, purpose);
+
+  // Tiru `back()->with('error', ...)`: respons Inertia halaman proposal yang sama dengan flash error.
+  await page.route(`**/peminjam/pinjam/${key}/submit`, async (route) => {
+    const response = await route.fetch({ method: 'GET', url: route.request().url().replace(/\/submit$/, '/proposal') });
+    const json = await response.json();
+    json.props.flash = { ...json.props.flash, error: 'Approver tidak ditemukan.' };
+    await route.fulfill({ response, json });
+  });
+
+  await page.goto(`/peminjam/pinjam/${key}/proposal`);
+  await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
+  await page.getByRole('button', { name: 'Ya, ajukan' }).click();
+  await expect(page.getByText('Approver tidak ditemukan.')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`/peminjam/pinjam/${key}/proposal$`));
 });
