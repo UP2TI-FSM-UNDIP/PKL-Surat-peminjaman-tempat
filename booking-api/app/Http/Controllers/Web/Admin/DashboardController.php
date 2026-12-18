@@ -26,6 +26,7 @@ class DashboardController extends Controller
                 'total_users' => User::count(),
             ],
             'calendar' => fn () => $calendar->forRange(...$this->calendarRange($request)),
+            'availability' => $this->availabilityProp($request, $calendar),
         ]);
     }
 }

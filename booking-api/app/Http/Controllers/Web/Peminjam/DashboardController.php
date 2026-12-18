@@ -28,6 +28,7 @@ class DashboardController extends Controller
             'approvalBase' => self::APPROVAL_BASE[$user->role?->slug] ?? null,
             'stats' => fn () => $this->stats($documents->listDocuments($user, ['mine' => 1, 'per_page' => 100])),
             'calendar' => fn () => $calendar->forRange(...$this->calendarRange($request)),
+            'availability' => $this->availabilityProp($request, $calendar),
         ]);
     }
 

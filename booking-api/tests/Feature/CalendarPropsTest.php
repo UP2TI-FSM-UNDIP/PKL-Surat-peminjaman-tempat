@@ -268,6 +268,86 @@ class CalendarPropsTest extends TestCase
         $this->assertBulanBerjalan($this->calendarPage('from=2026-01-01&to=2027-01-02'));
     }
 
+    /** Partial reload `only: ['availability']` dari RoomAvailabilityMatrix. */
+    private function availabilityPage(string $path, string $component, string $query): TestResponse
+    {
+        return $this->withHeaders([
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => (string) app(HandleInertiaRequests::class)->version(request()),
+            'X-Inertia-Partial-Component' => $component,
+            'X-Inertia-Partial-Data' => 'availability',
+        ])->get("{$path}?{$query}");
+    }
+
+    public function test_availability_is_optional_and_loaded_by_partial_reload(): void
+    {
+        $document = $this->reservationOn('2026-12-01');
+        $this->reservationOn('2026-12-05');
+        Room::create([
+            'code' => 'A000',
+            'name' => 'Ruang Nonaktif',
+            'status' => 'INACTIVE',
+            'is_bookable_weekday' => true,
+            'weekday_max_end_time' => '16:30',
+        ]);
+        $lapangan = Room::create([
+            'code' => 'LAP-BV',
+            'name' => 'Lapangan Basket/Voli',
+            'type' => 'LAPANGAN',
+            'status' => 'ACTIVE',
+            'is_bookable_weekday' => true,
+            'weekday_max_end_time' => '16:30',
+        ]);
+
+        $this->actingAs($document->creator);
+
+        // Kunjungan biasa tidak memuat matriks.
+        $this->calendarPage('from=2026-12-01&to=2026-12-31')
+            ->assertOk()
+            ->assertJsonMissingPath('props.availability');
+
+        $response = $this->availabilityPage('/peminjam', 'peminjam/index', 'availability_from=2026-12-01&availability_to=2026-12-03')
+            ->assertOk()
+            ->assertJsonMissingPath('props.calendar')
+            ->assertJsonPath('props.availability.from', '2026-12-01')
+            ->assertJsonPath('props.availability.to', '2026-12-03')
+            ->assertJsonCount(1, 'props.availability.events')
+            ->assertJsonPath('props.availability.events.0.document_id', $document->id);
+
+        // Hanya ruang aktif, urut kode, dengan tipe untuk filter.
+        $this->assertSame(['F107', 'LAP-BV'], collect($response->json('props.availability.rooms'))->pluck('code')->all());
+        $this->assertSame(
+            ['id' => $lapangan->id, 'code' => 'LAP-BV', 'name' => 'Lapangan Basket/Voli', 'type' => 'LAPANGAN'],
+            $response->json('props.availability.rooms.1'),
+        );
+    }
+
+    public function test_availability_range_is_limited_to_31_days(): void
+    {
+        $role = \App\Models\Role::firstOrCreate(['slug' => 'admin'], ['name' => 'Admin']);
+        $admin = User::factory()->create(['role_id' => $role->id, 'is_profile_completed' => true]);
+        $today = now('Asia/Jakarta')->toDateString();
+
+        $this->actingAs($admin);
+
+        $this->availabilityPage('/admin', 'admin/index', 'availability_from=2026-12-01&availability_to=2026-12-31')
+            ->assertOk()
+            ->assertJsonPath('props.availability.from', '2026-12-01')
+            ->assertJsonPath('props.availability.to', '2026-12-31');
+
+        foreach ([
+            'availability_from=2026-12-01&availability_to=2027-01-01',
+            'availability_from=2026-12-31&availability_to=2026-12-01',
+            'availability_from=bukan-tanggal&availability_to=2026-12-01',
+            '',
+        ] as $query) {
+            $this->availabilityPage('/admin', 'admin/index', $query)
+                ->assertOk()
+                ->assertJsonPath('props.availability.from', $today)
+                ->assertJsonPath('props.availability.to', $today);
+        }
+    }
+
     public function test_calendar_requires_authentication_and_assigned_role(): void
     {
         $this->get('/peminjam?from=2026-12-01&to=2026-12-31')->assertRedirect('/');
