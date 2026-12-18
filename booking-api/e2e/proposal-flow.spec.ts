@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
+import { openProposalFromToast } from './helpers/reservation';
 import { bookingDates } from './helpers/date';
 
-test('mengisi proposal, melihat checklist, lalu submit', async ({ page }) => {
+test('mengisi proposal, validasi inline, lalu submit', async ({ page }) => {
   const dates = bookingDates(test.info().retry);
   await loginAs(page, 'peminjam');
   await page.goto('/peminjam/pinjam/baru');
@@ -18,8 +19,14 @@ test('mengisi proposal, melihat checklist, lalu submit', async ({ page }) => {
   await page.getByLabel('Tanggal').nth(0).fill(dates.c);
   await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
 
-  await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
-  await expect(page.getByRole('heading', { name: 'Proposal Kegiatan' })).toBeVisible();
+  await openProposalFromToast(page);
+
+  // Validasi proposal sekarang inline: field wajib menampilkan pesan saat diajukan.
+  await page.getByLabel('Nama kegiatan', { exact: true }).fill('');
+  await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
+  await expect(page.getByText('Wajib diisi').first()).toBeVisible();
+  await expect(page.getByText('Proposal PDF wajib diunggah.')).toBeVisible();
+
   await page.getByLabel('Nama kegiatan', { exact: true }).fill('Seminar Fase 2');
   await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
   await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');
@@ -34,7 +41,8 @@ test('mengisi proposal, melihat checklist, lalu submit', async ({ page }) => {
   await page.getByLabel('Nama alat').fill('Proyektor');
   await page.getByLabel('Jumlah alat').fill('2');
   await page.getByRole('button', { name: 'Simpan draf' }).click();
-  await expect(page.getByText('Proposal PDF tersimpan')).toBeVisible();
-  await page.getByRole('button', { name: 'Lanjut ke ringkasan' }).click();
-  await expect(page).toHaveURL(/\/ringkasan$/);
+  await expect(page.getByText('proposal.pdf')).toBeVisible();
+  await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
+  await page.getByRole('button', { name: 'Ya, ajukan' }).click();
+  await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+$/);
 });

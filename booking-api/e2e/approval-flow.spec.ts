@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
+import { openProposalFromToast } from './helpers/reservation';
 import { bookingDates } from './helpers/date';
 import { approveAs, switchTo } from './helpers/approval';
 import { trackPageErrors } from './helpers/page';
@@ -24,8 +25,7 @@ test('rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui
   await page.getByLabel('Tanggal').nth(0).fill(dates.e);
   await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
 
-  await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
-  await expect(page.getByRole('heading', { name: 'Proposal Kegiatan' })).toBeVisible();
+  await openProposalFromToast(page);
   await page.getByLabel('Nama kegiatan', { exact: true }).fill(purpose);
   await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
   await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');
@@ -37,9 +37,7 @@ test('rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui
     buffer: Buffer.from('%PDF-1.4 test'),
   });
   await page.getByRole('button', { name: 'Simpan draf' }).click();
-  await expect(page.getByText('Proposal PDF tersimpan')).toBeVisible();
-  await page.getByRole('button', { name: 'Lanjut ke ringkasan' }).click();
-  await expect(page).toHaveURL(/\/ringkasan$/);
+  await expect(page.getByText('proposal.pdf')).toBeVisible();
   await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
   await page.getByRole('button', { name: 'Ya, ajukan' }).click();
   await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+$/);

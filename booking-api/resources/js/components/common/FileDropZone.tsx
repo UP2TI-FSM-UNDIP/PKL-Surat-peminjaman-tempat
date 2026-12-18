@@ -15,6 +15,10 @@ export type FileDropZoneProps = {
   onError?: (message: string) => void;
   onClear?: () => void;
   className?: string;
+  /** id untuk input file, mis. agar bisa dirujuk label atau tes. */
+  id?: string;
+  /** Pesan bila format tidak cocok dengan `accept`. */
+  typeError?: string;
 };
 
 function matchesAccept(file: File, accept: string) {
@@ -49,6 +53,8 @@ export function FileDropZone({
   onError,
   onClear,
   className,
+  id,
+  typeError,
 }: FileDropZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
@@ -64,7 +70,7 @@ export function FileDropZone({
     if (!nextFile || disabled) return;
 
     if (!matchesAccept(nextFile, accept)) {
-      reject(`Format file tidak didukung. Gunakan ${accept}.`);
+      reject(typeError ?? `Format file tidak didukung. Gunakan ${accept}.`);
       return;
     }
 
@@ -136,6 +142,7 @@ export function FileDropZone({
       >
         <input
           ref={inputRef}
+          id={id}
           type='file'
           accept={accept}
           disabled={disabled}

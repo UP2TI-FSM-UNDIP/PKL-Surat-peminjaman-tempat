@@ -49,6 +49,8 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
+                // public_id reservasi yang baru disimpan peminjam.
+                'created' => fn () => $request->session()->get('created'),
             ],
         ]);
     }
