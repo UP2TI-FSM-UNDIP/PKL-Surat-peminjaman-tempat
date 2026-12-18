@@ -1,8 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
+import { bookingDates } from './helpers/date';
 import { pickDate } from './helpers/date-picker';
 
 test('admin mengubah tier dan melihat simulasi', async ({ page }) => {
+  const dates = bookingDates(test.info().retry);
+  const applicationDate = dates.a;
+  const bookingDate = dates.f;
+  const deadline = new Date(`${dates.b}T00:00:00`).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
   await loginAs(page, 'admin');
   await page.goto('/admin/kebijakan-peminjaman');
   await expect(page.getByRole('heading', { name: 'Kebijakan Peminjaman' })).toBeVisible();
@@ -10,9 +20,9 @@ test('admin mengubah tier dan melihat simulasi', async ({ page }) => {
   await page.getByLabel('Minimal hari tier 1').fill('7');
   await page.getByLabel('Offset tier 1').fill('6');
 
-  await pickDate(page, 'Tanggal pengajuan', '2026-12-01');
-  await pickDate(page, 'Tanggal peminjaman (H)', '2026-12-08');
+  await pickDate(page, 'Tanggal pengajuan', applicationDate);
+  await pickDate(page, 'Tanggal peminjaman (H)', bookingDate);
 
   await expect(page.getByText(/minimal H-7/)).toBeVisible();
-  await expect(page.getByText(/2 Desember 2026/)).toBeVisible();
+  await expect(page.getByText(deadline)).toBeVisible();
 });

@@ -63,10 +63,10 @@ test('admin menambah, mengubah, lalu menghapus ruang uji', async ({ page }) => {
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Kode ruangan').fill(code);
     await dialog.getByLabel('Nama ruangan').fill('Ruang E2E');
-    await dialog.getByLabel('Kapasitas').fill('30');
-    await dialog.locator('#is-bookable-weekday').click();
+    await dialog.getByLabel('Kapasitas', { exact: true }).fill('30');
+    await dialog.getByLabel('Boleh dipinjam Senin–Jumat').check();
     await dialog.getByLabel('Grup sekat').click();
-    await page.getByRole('option', { name: '+ Buat grup baru' }).click();
+    await page.getByRole('option', { name: /Buat grup baru/ }).click();
     await dialog.getByLabel('Nama grup baru').fill('E2E');
     await dialog.getByRole('button', { name: 'Tambah', exact: true }).click();
     await expect(dialog).toBeHidden();
