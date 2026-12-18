@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
 
-test('mengisi proposal, melihat checklist, lalu submit', async ({ page }) => {
+test('mengisi proposal, validasi inline, lalu submit', async ({ page }) => {
   const dates = bookingDates(test.info().retry);
   await loginAs(page, 'peminjam');
   await page.goto('/peminjam/pinjam/baru');
@@ -20,6 +20,13 @@ test('mengisi proposal, melihat checklist, lalu submit', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
   await expect(page.getByRole('heading', { name: 'Proposal Kegiatan' })).toBeVisible();
+
+  // Validasi proposal sekarang inline: field wajib menampilkan pesan saat diajukan.
+  await page.getByLabel('Nama kegiatan', { exact: true }).fill('');
+  await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
+  await expect(page.getByText('Wajib diisi').first()).toBeVisible();
+  await expect(page.getByText('Proposal PDF wajib diunggah.')).toBeVisible();
+
   await page.getByLabel('Nama kegiatan', { exact: true }).fill('Seminar Fase 2');
   await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
   await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');
