@@ -71,7 +71,7 @@ test('pembatalan yang ditolak server menampilkan toast error dan menutup dialog'
   const dates = bookingDates(test.info().retry);
   const purpose = `Batal Gagal${test.info().retry ? ` #${test.info().retry}` : ''}`;
   await loginAs(page, 'peminjam');
-  const { key } = await createDraftReservation(page.request, { purpose, date: dates.m });
+  const { key } = await createDraftReservation(page.request, { purpose, date: dates.v });
 
   await page.goto(`/peminjam/pinjam/${key}`);
   await page.getByRole('button', { name: 'Batalkan' }).click();

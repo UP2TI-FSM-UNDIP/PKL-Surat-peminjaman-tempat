@@ -51,7 +51,7 @@ test('dialog ajukan tertutup saat workflow gagal dan server kembali dengan flash
   const dates = bookingDates(test.info().retry);
   const purpose = `Submit Flash Error${test.info().retry ? ` #${test.info().retry}` : ''}`;
   await loginAs(page, 'peminjam');
-  const { key } = await createDraftReservation(page.request, { purpose, date: dates.l });
+  const { key } = await createDraftReservation(page.request, { purpose, date: dates.u });
   await completeProposal(page.request, key, purpose);
 
   // Tiru `back()->with('error', ...)`: respons Inertia halaman proposal yang sama dengan flash error.
