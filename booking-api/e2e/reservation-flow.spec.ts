@@ -38,6 +38,7 @@ test.describe('reservasi multi-slot', () => {
     await page.getByRole('option', { name: /F104/ }).click();
     // Tunggu popover pertama selesai menutup agar opsi tidak ganda.
     await expect(page.getByRole('listbox', { name: 'Daftar ruang' })).toHaveCount(0);
+    await expect(page.getByLabel('Buka Sekat')).toHaveCount(0);
     await page.getByLabel('Ruang').nth(1).click();
     await page.getByRole('option', { name: /F107/ }).click();
     await expect(page.getByLabel('Buka Sekat')).toBeVisible();
