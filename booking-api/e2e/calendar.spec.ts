@@ -111,3 +111,24 @@ test('matriks ketersediaan ruang memuat jadwal per ruang dan tanggal', async ({ 
   await page.getByRole('dialog').getByText(purpose).click();
   await expect(page.getByRole('dialog').getByRole('heading', { name: purpose })).toBeVisible();
 });
+
+test('matriks ketersediaan ruang bisa dicoba ulang setelah partial reload gagal', async ({ page }) => {
+  await loginAs(page, 'peminjam');
+  // Jaringan putus untuk partial reload pertama; request berikutnya diteruskan.
+  let failed = false;
+  await page.route(/availability_from=/, (route) => {
+    if (failed) return route.continue();
+    failed = true;
+    return route.abort('internetdisconnected');
+  });
+
+  await page.goto('/peminjam/');
+  await page.getByRole('button', { name: 'Ruang', exact: true }).click();
+  const alert = page.getByRole('alert').filter({ hasText: 'Gagal memuat data ketersediaan ruang' });
+  await expect(alert).toBeVisible();
+  await expect(page.getByText('Memuat ketersediaan ruang…')).toHaveCount(0);
+
+  await alert.getByRole('button', { name: 'Coba lagi' }).click();
+  await expect(page.getByText(/ruang kosong di seluruh rentang/)).toBeVisible();
+  await expect(alert).toHaveCount(0);
+});

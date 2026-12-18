@@ -69,6 +69,7 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
   const [range, setRange] = useState<VisibleRange>({ from: data.from, to: data.to });
   const [isFetching, setIsFetching] = useState(false);
   const [isError, setIsError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [initialDate] = useState(() => middleOf(data.from, data.to));
   const [viewMode, setViewMode] = useState<'date' | 'room'>('date');
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -93,6 +94,7 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
 
   useEffect(() => {
     if (range.from === data.from && range.to === data.to) return;
+    let succeeded = false;
     router.reload({
       only: ['calendar'],
       data: { from: range.from, to: range.to },
@@ -100,10 +102,16 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
         setIsFetching(true);
         setIsError(false);
       },
-      onError: () => setIsError(true),
-      onFinish: () => setIsFetching(false),
+      onSuccess: () => {
+        succeeded = true;
+      },
+      // onFinish juga terpanggil untuk 422, 500, jaringan putus, dan request dibatalkan.
+      onFinish: () => {
+        setIsFetching(false);
+        if (!succeeded) setIsError(true);
+      },
     });
-  }, [range.from, range.to, data.from, data.to]);
+  }, [range.from, range.to, data.from, data.to, retry]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -300,7 +308,10 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
         </div>
 
         {isError && (
-          <Callout tone='danger' className='mb-4'>Gagal memuat data kalender. Silakan coba lagi.</Callout>
+          <Callout tone='danger' className='mb-4'>
+            Gagal memuat data kalender.
+            <button type='button' className='ml-1 font-semibold underline underline-offset-2' onClick={() => setRetry((n) => n + 1)}>Coba lagi</button>
+          </Callout>
         )}
 
         {!isFetching && hasNoEvents && (

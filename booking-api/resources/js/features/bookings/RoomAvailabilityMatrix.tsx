@@ -127,12 +127,14 @@ export function RoomAvailabilityMatrix({
   const current = data && data.from === from && data.to === to ? data : undefined;
   const [isFetching, setIsFetching] = useState(false);
   const [isError, setIsError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const requested = useRef<string | null>(null);
 
   useEffect(() => {
     const key = `${from}|${to}`;
     if (rangeError || current || requested.current === key) return;
     requested.current = key;
+    let succeeded = false;
     router.reload({
       only: ['availability'],
       data: { availability_from: from, availability_to: to },
@@ -140,10 +142,18 @@ export function RoomAvailabilityMatrix({
         setIsFetching(true);
         setIsError(false);
       },
-      onError: () => setIsError(true),
-      onFinish: () => setIsFetching(false),
+      onSuccess: () => {
+        succeeded = true;
+      },
+      // onFinish juga terpanggil untuk 422, 500, jaringan putus, dan request dibatalkan.
+      onFinish: () => {
+        setIsFetching(false);
+        if (succeeded) return;
+        if (requested.current === key) requested.current = null;
+        setIsError(true);
+      },
     });
-  }, [from, to, rangeError, current]);
+  }, [from, to, rangeError, current, retry]);
 
   // Data rentang sebelumnya tetap tampil selama rentang baru dimuat.
   const shown = current ?? data;
@@ -331,7 +341,8 @@ export function RoomAvailabilityMatrix({
 
       {isError && (
         <Callout tone='danger' className='mb-4'>
-          Gagal memuat data ketersediaan ruang. Silakan coba lagi.
+          Gagal memuat data ketersediaan ruang.
+          <button type='button' className='ml-1 font-semibold underline underline-offset-2' onClick={() => setRetry((n) => n + 1)}>Coba lagi</button>
         </Callout>
       )}
 
