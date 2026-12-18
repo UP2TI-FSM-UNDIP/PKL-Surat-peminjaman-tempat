@@ -53,8 +53,10 @@ class DocumentPublicIdTest extends TestCase
         $document = Document::latest('id')->firstOrFail();
         $publicId = $document->public_id;
 
-        // Public id dari respons create (redirect ke halaman proposal) dipakai untuk membuka dokumen.
-        $response->assertRedirect(route('peminjam.pinjam.proposal', $publicId))->assertSessionHasNoErrors();
+        // Public id dari respons create (flash `created` saat redirect ke daftar pengajuan) dipakai untuk membuka dokumen.
+        $response->assertRedirect(route('peminjam.pinjam.index'))
+            ->assertSessionHas('created', $publicId)
+            ->assertSessionHasNoErrors();
         $this->assertMatchesRegularExpression('/^[0-9a-z]{26}$/', $publicId);
 
         $this->get("/peminjam/pinjam/{$publicId}")
