@@ -9,6 +9,7 @@ type PageProps = {
   auth: {
     user: {
       name: string;
+      email: string;
       nim_nip: string | null;
       is_profile_completed: boolean;
     } | null;
@@ -22,7 +23,6 @@ export default function ProfileCompletionDialog() {
   const user = auth?.user ?? null;
 
   const { data, setData, patch, processing, errors } = useForm({
-    name: user?.name ?? '',
     nim_nip: user?.nim_nip ?? '',
   });
 
@@ -35,24 +35,21 @@ export default function ProfileCompletionDialog() {
     patch(`${app.basePath}/profile`, { preserveScroll: true });
   };
 
+  const showEmail = user.email && user.email !== user.name;
+
   return (
     <Dialog open>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px]" hideCloseButton>
         <DialogHeader>
           <DialogTitle>Lengkapi Profil Anda</DialogTitle>
-          <DialogDescription>Isi nama lengkap dan NIM/NIP. Unit ditetapkan oleh admin.</DialogDescription>
+          <DialogDescription>Isi NIM/NIP Anda. Nama mengikuti akun SSO.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="space-y-4 pt-4">
-          <div className="space-y-2">
-            <Label htmlFor="profile-name">Nama lengkap</Label>
-            <Input
-              id="profile-name"
-              value={data.name}
-              onChange={(event) => setData('name', event.target.value)}
-              required
-            />
-            {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
-          </div>
+        {/* Nama & email berasal dari akun SSO dan tidak dapat diubah pengguna. */}
+        <div className="rounded-xl bg-[#f5f5f7] px-4 py-3">
+          <p className="text-base font-semibold leading-tight text-foreground">{user.name || user.email}</p>
+          {showEmail && <p className="mt-1 text-[0.8125rem] text-muted-foreground">{user.email}</p>}
+        </div>
+        <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="profile-nim">NIM/NIP</Label>
             <Input
@@ -60,6 +57,7 @@ export default function ProfileCompletionDialog() {
               value={data.nim_nip}
               onChange={(event) => setData('nim_nip', event.target.value)}
               required
+              autoFocus
             />
             {errors.nim_nip && <p className="text-xs text-destructive">{errors.nim_nip}</p>}
           </div>
