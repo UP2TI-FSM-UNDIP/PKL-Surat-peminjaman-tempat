@@ -2,7 +2,7 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { loginAs } from './auth';
 import { inertiaProps } from './web';
 
-export type ApproverRole = 'spv-sumberdaya' | 'manajer-tata-usaha' | 'wadek2';
+export type ApproverRole = 'staff-akademik' | 'spv-akademik' | 'wadek1';
 
 /** Ganti user di context browser yang sama (cookie session lama dibuang). */
 export async function switchTo(page: Page, role: Parameters<typeof loginAs>[1]) {

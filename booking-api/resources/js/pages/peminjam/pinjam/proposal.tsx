@@ -36,7 +36,6 @@ export default function ProposalPage({ document, summary }: Props) {
     defaultValues: {
       // Nama kegiatan sudah diisi saat reservasi; tinggal diperjelas bila perlu.
       event_name: content.event_name || content.purpose || '',
-      event_nature: content.event_nature ?? '',
       event_form: content.event_form ?? '',
       objectives: content.objectives ?? '',
       benefits: content.benefits ?? '',
@@ -103,9 +102,6 @@ export default function ProposalPage({ document, summary }: Props) {
             <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
               <ProposalField id="event_name" label="Nama kegiatan" error={errors.event_name?.message} className="md:col-span-2">
                 <Input id="event_name" placeholder="Contoh: Seminar Nasional Matematika 2026" {...register('event_name', { required: 'Wajib diisi' })} />
-              </ProposalField>
-              <ProposalField id="event_nature" label="Sifat kegiatan" hint="Mis. akademik, non-akademik, internal">
-                <Input id="event_nature" placeholder="Contoh: Akademik" {...register('event_nature')} />
               </ProposalField>
               <ProposalField id="event_form" label="Bentuk kegiatan" hint="Mis. seminar, rapat, lomba, workshop">
                 <Input id="event_form" placeholder="Contoh: Seminar" {...register('event_form')} />

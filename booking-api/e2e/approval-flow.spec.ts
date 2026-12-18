@@ -4,7 +4,7 @@ import { bookingDates } from './helpers/date';
 import { approveAs, switchTo } from './helpers/approval';
 import { trackPageErrors } from './helpers/page';
 
-test('rantai SPV → TU → Wadek2 menyetujui pengajuan', async ({ page }) => {
+test('rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui pengajuan', async ({ page }) => {
   const assertNoPageErrors = trackPageErrors(page);
   const dates = bookingDates(test.info().retry);
   const suffix = test.info().retry ? ` #${test.info().retry}` : '';
@@ -16,6 +16,7 @@ test('rantai SPV → TU → Wadek2 menyetujui pengajuan', async ({ page }) => {
   await page.getByLabel('Ruang').click();
   await page.getByRole('option', { name: /F104/ }).click();
   await page.locator('#purpose').fill(purpose);
+  await page.getByLabel('Nama organisasi').fill('BEM FSM');
   await page.getByLabel('Nama ketua pelaksana').fill('Budi');
   await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
   await page.getByLabel('Nomor HP').fill('081234567890');
@@ -26,7 +27,6 @@ test('rantai SPV → TU → Wadek2 menyetujui pengajuan', async ({ page }) => {
   await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
   await expect(page.getByRole('heading', { name: 'Proposal Kegiatan' })).toBeVisible();
   await page.getByLabel('Nama kegiatan', { exact: true }).fill(purpose);
-  await page.getByLabel('Sifat kegiatan', { exact: true }).fill('Seminar');
   await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
   await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');
   await page.getByLabel('Manfaat', { exact: true }).fill('Ilmu');
@@ -44,14 +44,14 @@ test('rantai SPV → TU → Wadek2 menyetujui pengajuan', async ({ page }) => {
   await page.getByRole('button', { name: 'Ya, ajukan' }).click();
   await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+$/);
 
-  for (const role of ['spv-sumberdaya', 'manajer-tata-usaha', 'wadek2'] as const) {
+  for (const role of ['staff-akademik', 'spv-akademik', 'wadek1'] as const) {
     await approveAs(page, role, purpose);
     await expect(page.getByText('Keputusan tersimpan.')).toBeVisible();
     await expect(page.getByRole('row').filter({ hasText: purpose })).toHaveCount(0);
   }
 
   // Riwayat approver terakhir memuat keputusan.
-  await page.goto('/wadek2/riwayat');
+  await page.goto('/wadek1/riwayat');
   const decided = page.getByRole('row').filter({ hasText: purpose });
   await expect(decided.getByText('Disetujui')).toBeVisible();
 

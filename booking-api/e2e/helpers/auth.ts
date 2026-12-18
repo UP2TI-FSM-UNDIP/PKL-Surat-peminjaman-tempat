@@ -1,12 +1,13 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { inertiaProps } from './web';
 
-export type DevRole = 'admin' | 'wadek2' | 'manajer-tata-usaha' | 'spv-sumberdaya' | 'peminjam' | 'dosen';
+export type DevRole = 'admin' | 'staff-akademik' | 'spv-akademik' | 'wadek1' | 'spv-sumberdaya' | 'peminjam' | 'dosen';
 
 const ROLE_EMAILS: Record<DevRole, string> = {
   admin: 'admin@fsm.undip.ac.id',
-  wadek2: 'wadek2@fsm.undip.ac.id',
-  'manajer-tata-usaha': 'tu@fsm.undip.ac.id',
+  'staff-akademik': 'staff.akademik@fsm.undip.ac.id',
+  'spv-akademik': 'spv.akademik@fsm.undip.ac.id',
+  wadek1: 'wadek1@fsm.undip.ac.id',
   'spv-sumberdaya': 'spv@fsm.undip.ac.id',
   peminjam: 'mahasiswa@student.undip.ac.id',
   dosen: 'dosen@undip.ac.id',

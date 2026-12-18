@@ -15,6 +15,7 @@ export function ReservationSummaryCard({ document, summary, onOpenProposal }: {
   const equipment = summary?.equipment_items ?? document.content?.equipment_items ?? [];
   const rows: Array<[string, React.ReactNode]> = [
     ['Nama kegiatan', document.content?.event_name || document.content?.purpose || document.title],
+    ['Organisasi', document.content?.nama_organisasi || '—'],
     ['Ketua pelaksana', document.content?.ketua_pelaksana_nama || '—'],
     ['Peserta', document.content?.expected_participants ? `${document.content.expected_participants} orang` : '—'],
     ['Batas proposal', formatDateShort(summary?.reservation_deadline ?? document.reservation_deadline)],

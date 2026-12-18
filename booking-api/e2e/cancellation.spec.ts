@@ -10,6 +10,7 @@ test('pembatalan reservasi mengubah status dan membatalkan booking', async ({ pa
   await page.getByLabel('Ruang').click();
   await page.getByRole('option', { name: /F104/ }).click();
   await page.locator('#purpose').fill('Batal Test');
+  await page.getByLabel('Nama organisasi').fill('BEM FSM');
   await page.getByLabel('Nama ketua pelaksana').fill('Budi');
   await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
   await page.getByLabel('Nomor HP').fill('081234567890');

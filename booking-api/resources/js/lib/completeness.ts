@@ -1,6 +1,5 @@
 export const COMPLETENESS_LABELS: Record<string, string> = {
   event_name: 'Nama kegiatan',
-  event_nature: 'Sifat kegiatan',
   event_form: 'Bentuk kegiatan',
   objectives: 'Tujuan kegiatan',
   benefits: 'Manfaat',

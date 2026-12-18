@@ -16,6 +16,7 @@ test.describe('reservasi multi-slot', () => {
     await page.getByLabel('Ruang').click();
     await page.getByRole('option', { name: /F104/ }).click();
     await page.locator('#purpose').fill('Rapat Panitia');
+    await page.getByLabel('Nama organisasi').fill('BEM FSM');
     await page.getByLabel('Nama ketua pelaksana').fill('Budi');
     await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
     await page.getByLabel('Nomor HP').fill('081234567890');
@@ -28,9 +29,10 @@ test.describe('reservasi multi-slot', () => {
   });
 
   test('menampilkan Buka Sekat hanya untuk ruang bersebelahan', async ({ page }) => {
+    const dates = bookingDates(test.info().retry);
     await page.goto('/peminjam/pinjam/baru');
     await page.getByRole('button', { name: '1 tanggal, banyak ruang' }).click();
-    await page.getByLabel('Tanggal').fill('2026-12-01');
+    await page.getByLabel('Tanggal').fill(dates.a);
     await page.getByRole('button', { name: 'Tambah ruang' }).click();
     await page.getByLabel('Ruang').nth(0).click();
     await page.getByRole('option', { name: /F104/ }).click();
@@ -59,6 +61,7 @@ test.describe('reservasi multi-slot', () => {
     await page.getByRole('option', { name: /F107/ }).click();
     await page.getByLabel('Buka Sekat').click();
     await page.locator('#purpose').fill(purpose);
+    await page.getByLabel('Nama organisasi').fill('BEM FSM');
     await page.getByLabel('Nama ketua pelaksana').fill('Budi');
     await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
     await page.getByLabel('Nomor HP').fill('081234567890');
@@ -66,7 +69,6 @@ test.describe('reservasi multi-slot', () => {
     await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
 
     await page.getByLabel('Nama kegiatan', { exact: true }).fill(purpose);
-    await page.getByLabel('Sifat kegiatan', { exact: true }).fill('Seminar');
     await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
     await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');
     await page.getByLabel('Manfaat', { exact: true }).fill('Ilmu');
@@ -94,6 +96,7 @@ test.describe('reservasi multi-slot', () => {
     await page.getByLabel('Ruang').click();
     await page.getByRole('option', { name: /F104/ }).click();
     await page.locator('#purpose').fill('Read Only Test');
+    await page.getByLabel('Nama organisasi').fill('BEM FSM');
     await page.getByLabel('Nama ketua pelaksana').fill('Budi');
     await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
     await page.getByLabel('Nomor HP').fill('081234567890');
@@ -132,6 +135,7 @@ test.describe('reservasi multi-slot', () => {
     await page.getByLabel('Ruang').click();
     await page.getByRole('option', { name: /F104/ }).click();
     await page.locator('#purpose').fill(`Konflik Kedua${suffix}`);
+    await page.getByLabel('Nama organisasi').fill('BEM FSM');
     await page.getByLabel('Nama ketua pelaksana').fill('Budi');
     await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
     await page.getByLabel('Nomor HP').fill('081234567890');

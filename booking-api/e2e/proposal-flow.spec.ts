@@ -10,6 +10,7 @@ test('mengisi proposal, melihat checklist, lalu submit', async ({ page }) => {
   await page.getByLabel('Ruang').click();
   await page.getByRole('option', { name: /F104/ }).click();
   await page.locator('#purpose').fill('Seminar Fase 2');
+  await page.getByLabel('Nama organisasi').fill('BEM FSM');
   await page.getByLabel('Nama ketua pelaksana').fill('Budi');
   await page.getByLabel('NIM/NIP/NIDN').fill('21040120140001');
   await page.getByLabel('Nomor HP').fill('081234567890');
@@ -20,7 +21,6 @@ test('mengisi proposal, melihat checklist, lalu submit', async ({ page }) => {
   await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+\/proposal$/);
   await expect(page.getByRole('heading', { name: 'Proposal Kegiatan' })).toBeVisible();
   await page.getByLabel('Nama kegiatan', { exact: true }).fill('Seminar Fase 2');
-  await page.getByLabel('Sifat kegiatan', { exact: true }).fill('Seminar');
   await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
   await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');
   await page.getByLabel('Manfaat', { exact: true }).fill('Ilmu');

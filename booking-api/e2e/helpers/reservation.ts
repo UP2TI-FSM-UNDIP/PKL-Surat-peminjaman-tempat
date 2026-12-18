@@ -30,6 +30,7 @@ async function storeDraft(
       mode: 'one_room_many_dates',
       slots: dates.map((date) => ({ room_id: roomId, booking_date: date, start_time: '09:00', end_time: '11:00' })),
       purpose: options.purpose,
+      nama_organisasi: 'BEM FSM',
       ketua_pelaksana_nama: 'Budi',
       ketua_pelaksana_identitas: options.identity ?? '21040120140001',
       ketua_pelaksana_hp: '081234567890',
@@ -55,7 +56,6 @@ export async function submitReservation(request: APIRequestContext, key: string,
   const proposal = await webSubmit(request, 'PUT', `peminjam/pinjam/${key}/proposal`, {
     multipart: {
       'content[event_name]': purpose,
-      'content[event_nature]': 'Seminar',
       'content[event_form]': 'Offline',
       'content[objectives]': 'Belajar',
       'content[benefits]': 'Ilmu',

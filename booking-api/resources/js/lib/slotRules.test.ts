@@ -59,15 +59,15 @@ describe('validateSlotDay', () => {
   });
 
   it('menolak jam lewat max_end_time', () => {
-    expect(validateSlotDay(slot({ end_time: '17:00' }), dayRule)).toContain('Selesai paling lambat 16:30.');
+    expect(validateSlotDay(slot({ end_time: '17:00' }), dayRule, undefined, '2026-11-20')).toContain('Selesai paling lambat 16:30.');
   });
 
   it('menolak ruang yang tidak ada di daftar hari itu', () => {
-    expect(validateSlotDay(slot({ room_id: 99 }), dayRule)).toContain('Ruang tidak dibuka pada tanggal ini.');
+    expect(validateSlotDay(slot({ room_id: 99 }), dayRule, undefined, '2026-11-20')).toContain('Ruang tidak dibuka pada tanggal ini.');
   });
 
   it('menolak peserta melebihi kapasitas', () => {
-    expect(validateSlotDay(slot(), dayRule, 40)).toContain('Kapasitas F104 hanya 30.');
+    expect(validateSlotDay(slot(), dayRule, 40, '2026-11-20')).toContain('Kapasitas F104 hanya 30.');
   });
 });
 
