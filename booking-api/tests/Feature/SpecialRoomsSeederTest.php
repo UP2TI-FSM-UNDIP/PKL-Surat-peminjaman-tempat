@@ -57,9 +57,17 @@ class SpecialRoomsSeederTest extends TestCase
         $pendopo = Room::where('code', 'PENDOPO-FSM')->firstOrFail();
         $this->assertSame('16:30', $pendopo->weekday_max_end_time);
 
+        $lapangan = Room::where('code', 'LAP-BV')->firstOrFail();
+        $this->assertSame('Lapangan Basket/Voli', $lapangan->name);
+        $this->assertNull($lapangan->capacity);
+        $this->assertSame('LAPANGAN', $lapangan->type);
+        $this->assertSame('18:00', $lapangan->weekday_max_end_time);
+        $this->assertSame('Venue fakultas; kapasitas menunggu data FSM.', $lapangan->description);
+        $this->assertTrue($lapangan->is_bookable_weekday);
+
         $this->assertTrue($g201->fresh()->is_bookable_weekday);
         $this->assertFalse(Room::where('code', 'LK-01')->firstOrFail()->is_bookable_weekday);
-        $this->assertSame(9, Room::where('is_bookable_weekday', true)->count());
+        $this->assertSame(10, Room::where('is_bookable_weekday', true)->count());
 
         $seededAt = $f107->weekday_seeded_at;
         $f107->update(['capacity' => 35, 'status' => 'MAINTENANCE']);
@@ -74,7 +82,7 @@ class SpecialRoomsSeederTest extends TestCase
         $this->assertTrue($f107->is_bookable_weekday);
         $this->assertTrue($f107->weekday_seeded_at->equalTo($seededAt));
         $this->assertFalse($f104->fresh()->is_bookable_weekday);
-        $this->assertSame(8, Room::where('is_bookable_weekday', true)->count());
+        $this->assertSame(9, Room::where('is_bookable_weekday', true)->count());
 
         $f107->update([
             'type' => null,

@@ -21,7 +21,7 @@ class SelfApprovalSkipTest extends TestCase
         parent::setUp();
         $this->seed([BookingPolicySeeder::class, WorkflowSeeder::class]);
 
-        foreach (['spv-sumberdaya', 'manajer-tata-usaha', 'wadek2'] as $slug) {
+        foreach (['staff-akademik', 'spv-akademik', 'wadek1'] as $slug) {
             $this->approvers[$slug] = $this->userWithRole($slug);
         }
     }
@@ -44,35 +44,35 @@ class SelfApprovalSkipTest extends TestCase
         return $document->fresh();
     }
 
-    public function test_spv_submission_skips_own_step_to_mtu(): void
+    public function test_staff_submission_skips_own_step_to_spv_akademik(): void
     {
-        $document = $this->submitAs('spv-sumberdaya');
+        $document = $this->submitAs('staff-akademik');
 
-        $this->assertSame($this->approvers['manajer-tata-usaha']->id, $document->current_holder_id);
+        $this->assertSame($this->approvers['spv-akademik']->id, $document->current_holder_id);
         $this->assertSame(2, $document->current_step_order);
         $this->assertDatabaseHas('document_logs', ['document_id' => $document->id, 'action' => 'SKIPPED', 'step_snapshot' => 1]);
     }
 
-    public function test_mtu_submission_skips_middle_step(): void
+    public function test_spv_akademik_submission_skips_middle_step(): void
     {
-        $document = $this->submitAs('manajer-tata-usaha');
-        $this->assertSame($this->approvers['spv-sumberdaya']->id, $document->current_holder_id);
+        $document = $this->submitAs('spv-akademik');
+        $this->assertSame($this->approvers['staff-akademik']->id, $document->current_holder_id);
 
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->post("/spv-sumberdaya/{$this->key($document)}/approve", ['note' => 'OK'])
-            ->assertRedirect('/spv-sumberdaya')
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->post("/staff-akademik/{$this->key($document)}/approve", ['note' => 'OK'])
+            ->assertRedirect('/staff-akademik')
             ->assertSessionHas('success', 'Keputusan tersimpan.');
 
         $document->refresh();
-        $this->assertSame($this->approvers['wadek2']->id, $document->current_holder_id);
+        $this->assertSame($this->approvers['wadek1']->id, $document->current_holder_id);
         $this->assertSame(3, $document->current_step_order);
     }
 
-    public function test_wadek_submission_is_final_after_mtu(): void
+    public function test_wadek1_submission_is_final_after_two_approvals(): void
     {
-        $document = $this->submitAs('wadek2');
+        $document = $this->submitAs('wadek1');
 
-        foreach (['spv-sumberdaya', 'manajer-tata-usaha'] as $slug) {
+        foreach (['staff-akademik', 'spv-akademik'] as $slug) {
             $this->actingAs($this->approvers[$slug])
                 ->post("/{$slug}/{$this->key($document)}/approve", ['note' => 'OK'])
                 ->assertRedirect("/{$slug}");

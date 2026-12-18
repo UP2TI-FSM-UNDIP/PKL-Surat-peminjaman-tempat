@@ -65,9 +65,9 @@ class DevAuthTest extends TestCase
         $response = $this->getJson('/api/dev/session')->assertOk();
 
         $response->assertJsonPath('enabled', true);
-        $response->assertJsonCount(7, 'accounts');
+        $response->assertJsonCount(8, 'accounts');
         $response->assertJsonPath('accounts.0.role.slug', 'admin');
-        $response->assertJsonPath('accounts.1.role.slug', 'wadek2');
+        $response->assertJsonPath('accounts.1.role.slug', 'staff-akademik');
         $this->assertSame(
             ['mahasiswa@student.undip.ac.id', 'mahasiswi@student.undip.ac.id'],
             collect($response->json('accounts'))->where('role.slug', 'peminjam')->pluck('email')->values()->all(),
@@ -93,7 +93,7 @@ class DevAuthTest extends TestCase
 
         $response = $this->getJson('/api/dev/session')->assertOk();
 
-        $response->assertJsonCount(7, 'accounts');
+        $response->assertJsonCount(8, 'accounts');
         $this->assertNotContains(
             'sekretaris',
             collect($response->json('accounts'))->pluck('role.slug'),
@@ -118,11 +118,11 @@ class DevAuthTest extends TestCase
 
     public function test_login_bisa_memilih_user_lain(): void
     {
-        $wadek = User::where('email', 'wadek2@fsm.undip.ac.id')->firstOrFail();
+        $wadek = User::where('email', 'wadek1@fsm.undip.ac.id')->firstOrFail();
 
         $this->postJson('/api/dev/login', ['user_id' => $wadek->id])
             ->assertOk()
-            ->assertJsonPath('user.role.slug', 'wadek2');
+            ->assertJsonPath('user.role.slug', 'wadek1');
 
         $this->app['auth']->forgetGuards();
         $this->assertAuthenticatedAs($wadek, 'web');

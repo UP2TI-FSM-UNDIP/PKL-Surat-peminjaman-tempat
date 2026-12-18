@@ -111,6 +111,28 @@ class RoomAdminFieldsTest extends TestCase
         $this->assertNull($fresh->adjacent_position);
     }
 
+    public function test_tipe_lapangan_diterima_request_ruang(): void
+    {
+        Sanctum::actingAs($this->admin());
+
+        $room = Room::create([
+            'name' => 'Ruang Uji Lapangan',
+            'code' => 'UJI-LAP',
+            'capacity' => null,
+            'status' => 'ACTIVE',
+        ]);
+
+        $this->putJson("/api/rooms/{$room->id}", ['type' => 'LAPANGAN'])
+            ->assertOk()
+            ->assertJsonPath('data.type', 'LAPANGAN');
+
+        $this->postJson('/api/rooms', [
+            'name' => 'Lapangan Baru',
+            'code' => 'LAP-UJI',
+            'type' => 'LAPANGAN',
+        ])->assertCreated()->assertJsonPath('data.type', 'LAPANGAN');
+    }
+
     public function test_pengguna_biasa_tidak_boleh_mengubah_ruang(): void
     {
         $role = Role::create(['name' => 'Peminjam', 'slug' => 'peminjam']);

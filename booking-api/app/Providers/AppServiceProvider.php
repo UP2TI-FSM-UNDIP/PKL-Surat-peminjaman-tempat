@@ -44,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
             fn (Request $request) => RoleHome::path($request->user()?->role?->slug)
         );
 
-        if (app()->environment(['staging', 'production'])) {
+        if (app()->environment(['staging', 'production', 'development'])) {
             URL::forceScheme('https');
             URL::useOrigin(config('app.url'));
         }

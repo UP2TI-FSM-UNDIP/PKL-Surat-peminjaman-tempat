@@ -113,7 +113,7 @@ class ReservationService
             throw ValidationException::withMessages(['status' => ['Status tidak dapat diubah.']]);
         }
 
-        $reservationKeys = ['mode', 'slots', 'room_id', 'booking_date', 'start_time', 'end_time', 'purpose', 'ketua_pelaksana_nama', 'ketua_pelaksana_identitas', 'ketua_pelaksana_hp', 'expected_participants', 'buka_sekat'];
+        $reservationKeys = ['mode', 'slots', 'room_id', 'booking_date', 'start_time', 'end_time', 'purpose', 'nama_organisasi', 'ketua_pelaksana_nama', 'ketua_pelaksana_identitas', 'ketua_pelaksana_hp', 'expected_participants', 'buka_sekat'];
         $content = $data['content'] ?? [];
         $current = $document->content ?? [];
 
@@ -123,14 +123,31 @@ class ReservationService
             }
         }
 
-        $allowed = ['event_name', 'event_nature', 'event_form', 'objectives', 'benefits', 'target_audience', 'equipment_items'];
+        $allowed = ['event_name', 'event_form', 'objectives', 'benefits', 'target_audience', 'equipment_items'];
         $merge = array_intersect_key($content, array_flip($allowed));
         if ((bool) ($data['clear_equipment'] ?? false)) {
             $merge['equipment_items'] = [];
         }
+
+        $storedPath = null;
+        if ($file) {
+            $storedPath = $file->store('documents/proposals', 'private');
+            if ($storedPath === false) {
+                abort(503, 'Penyimpanan file tidak tersedia, coba lagi.');
+            }
+        }
+
+        $nextContent = array_merge($current, $merge);
+        if ($file) {
+            $nextContent['proposal_filename'] = $file->getClientOriginalName();
+            $nextContent['proposal_size'] = $file->getSize();
+        } elseif (blank($document->file_proposal)) {
+            unset($nextContent['proposal_filename'], $nextContent['proposal_size']);
+        }
+
         $document->update([
-            'content' => array_merge($current, $merge),
-            'file_proposal' => $file ? $file->store('documents/proposals', 'private') : $document->file_proposal,
+            'content' => $nextContent,
+            'file_proposal' => $storedPath ?? $document->file_proposal,
         ]);
 
         return $this->completeness->sync($document);
@@ -142,28 +159,144 @@ class ReservationService
             throw ValidationException::withMessages(['status' => ['Status tidak dapat dibatalkan.']]);
         }
 
-        DB::transaction(function () use ($document, $user, $reason) {
+        $this->markCancelled($document, $user, $reason ?? 'Dibatalkan', $reason, ['PENDING']);
+
+        return $document->fresh(['roomBookings', 'logs']);
+    }
+
+    /** Batalkan dokumen APPROVED yang belum dimulai beserta seluruh booking-nya. */
+    public function cancelApprovedDocument(Document $document, User $user, string $reason): Document
+    {
+        $cancelled = DB::transaction(function () use ($document, $user, $reason) {
+            $locked = Document::whereKey($document->getKey())->lockForUpdate()->firstOrFail();
+            $bookings = $locked->roomBookings()->lockForUpdate()->get();
+
+            if ($locked->status !== 'APPROVED') {
+                throw ValidationException::withMessages([
+                    'status' => ['Hanya peminjaman berstatus Disetujui yang dapat dibatalkan.'],
+                ]);
+            }
+
+            if ($bookings->contains(fn (RoomBooking $booking) => $booking->status === 'COMPLETED')) {
+                throw ValidationException::withMessages([
+                    'status' => ['Peminjaman yang sudah selesai tidak dapat dibatalkan.'],
+                ]);
+            }
+
+            $start = $this->earliestStartFromBookings($bookings->whereIn('status', ['PENDING', 'APPROVED']));
+
+            if (!$start || !CarbonImmutable::now('Asia/Jakarta')->lt($start)) {
+                throw ValidationException::withMessages([
+                    'status' => ['Peminjaman sudah dimulai atau tidak memiliki jadwal.'],
+                ]);
+            }
+
+            $locked->update([
+                'status' => 'CANCELLED',
+                'cancelled_at' => now(),
+                'cancelled_by' => $user->id,
+                'current_holder_id' => null,
+            ]);
+            $locked->roomBookings()->whereIn('status', ['PENDING', 'APPROVED'])->update([
+                'status' => 'CANCELLED',
+                'cancelled_at' => now(),
+                'cancelled_by' => $user->id,
+                'rejection_reason' => $reason,
+            ]);
+            DocumentLog::create([
+                'document_id' => $locked->id,
+                'user_id' => $user->id,
+                'action' => 'CANCELLED',
+                'note' => $reason,
+            ]);
+
+            return $locked;
+        });
+
+        return $cancelled->fresh(['roomBookings', 'logs']);
+    }
+
+    /** Daftar dokumen APPROVED yang booking pertamanya belum dimulai. */
+    public function cancellableApprovedDocuments(): array
+    {
+        $now = CarbonImmutable::now('Asia/Jakarta');
+
+        return Document::with([
+            'creator:id,name',
+            'unit:id,name,code',
+            'roomBookings' => fn ($query) => $query
+                ->with('room:id,code,name')
+                ->orderBy('booking_date')
+                ->orderBy('start_time'),
+        ])
+            ->where('status', 'APPROVED')
+            ->orderBy('id')
+            ->get()
+            ->filter(function (Document $document) use ($now) {
+                if ($document->roomBookings->contains(fn (RoomBooking $booking) => $booking->status === 'COMPLETED')) {
+                    return false;
+                }
+
+                $start = $this->earliestStartFromBookings(
+                    $document->roomBookings->whereIn('status', ['PENDING', 'APPROVED'])
+                );
+
+                return $start !== null && $now->lt($start);
+            })
+            ->values()
+            ->all();
+    }
+
+    public function earliestBookingStart(Document $document): ?CarbonImmutable
+    {
+        $first = $document->roomBookings()
+            ->whereIn('status', ['PENDING', 'APPROVED'])
+            ->orderBy('booking_date')
+            ->orderBy('start_time')
+            ->first();
+
+        return $first ? $this->bookingStart($first) : null;
+    }
+
+    private function earliestStartFromBookings(\Illuminate\Support\Collection $bookings): ?CarbonImmutable
+    {
+        $first = $bookings
+            ->sortBy(fn (RoomBooking $booking) => $booking->booking_date->format('Y-m-d') . ' ' . substr($booking->start_time, 0, 5))
+            ->first();
+
+        return $first ? $this->bookingStart($first) : null;
+    }
+
+    private function bookingStart(RoomBooking $booking): CarbonImmutable
+    {
+        return CarbonImmutable::parse(
+            $booking->booking_date->format('Y-m-d') . ' ' . substr($booking->start_time, 0, 5),
+            'Asia/Jakarta'
+        );
+    }
+
+    private function markCancelled(Document $document, User $user, string $bookingReason, ?string $logNote, array $bookingStatuses): void
+    {
+        DB::transaction(function () use ($document, $user, $bookingReason, $logNote, $bookingStatuses) {
             $document->update([
                 'status' => 'CANCELLED',
                 'cancelled_at' => now(),
                 'cancelled_by' => $user->id,
                 'current_holder_id' => null,
             ]);
-            $document->roomBookings()->where('status', 'PENDING')->update([
+            $document->roomBookings()->whereIn('status', $bookingStatuses)->update([
                 'status' => 'CANCELLED',
                 'cancelled_at' => now(),
                 'cancelled_by' => $user->id,
-                'rejection_reason' => $reason ?? 'Dibatalkan',
+                'rejection_reason' => $bookingReason,
             ]);
             DocumentLog::create([
                 'document_id' => $document->id,
                 'user_id' => $user->id,
                 'action' => 'CANCELLED',
-                'note' => $reason,
+                'note' => $logNote,
             ]);
         });
-
-        return $document->fresh(['roomBookings', 'logs']);
     }
 
     public function summary(Document $document): array
@@ -243,6 +376,7 @@ class ReservationService
             'start_time' => $first['start_time'],
             'end_time' => $first['end_time'],
             'purpose' => $data['purpose'],
+            'nama_organisasi' => $data['nama_organisasi'],
             'ketua_pelaksana_nama' => $data['ketua_pelaksana_nama'],
             'ketua_pelaksana_identitas' => $data['ketua_pelaksana_identitas'],
             'ketua_pelaksana_hp' => $data['ketua_pelaksana_hp'],

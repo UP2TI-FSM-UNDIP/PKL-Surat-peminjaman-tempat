@@ -75,13 +75,12 @@ class UserService
     }
 
     /**
-     * Lengkapi profil sendiri. Role TIDAK pernah diubah di sini (hanya admin);
+     * Lengkapi profil sendiri (NIM/NIP). Nama (dari SSO) dan role TIDAK pernah diubah di sini;
      * unit hanya ikut jika lolos validasi UpdateProfileRequest.
      */
     public function updateProfile(User $user, array $data): User
     {
         $user->update([
-            'name'                 => $data['name'],
             'nim_nip'              => $data['nim_nip'],
             'unit_id'              => $data['unit_id'] ?? $user->unit_id,
             'is_profile_completed' => true,

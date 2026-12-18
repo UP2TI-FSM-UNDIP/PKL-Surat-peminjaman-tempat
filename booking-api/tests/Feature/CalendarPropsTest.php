@@ -174,8 +174,8 @@ class CalendarPropsTest extends TestCase
         $this->assertSame('reservation', $events[$draft->id]['display_status']);
         $this->assertSame('Reservasi', $events[$draft->id]['status_label']);
         $this->assertSame('reservation', $events[$revision->id]['display_status']);
-        $this->assertSame('active', $events[$inProgress->id]['display_status']);
-        $this->assertSame('Aktif', $events[$inProgress->id]['status_label']);
+        $this->assertSame('process', $events[$inProgress->id]['display_status']);
+        $this->assertSame('Diproses', $events[$inProgress->id]['status_label']);
         $this->assertSame('active', $events[$approved->id]['display_status']);
         $this->assertSame('Disetujui', $events[$approved->id]['status_label']);
         $this->assertSame('cancelled', $events[$cancelled->id]['display_status']);

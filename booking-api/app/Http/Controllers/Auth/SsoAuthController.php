@@ -155,6 +155,9 @@ class SsoAuthController extends Controller
             }
         }
 
+        // Lengkapi NIM/NIP dari direktori (data Survei FSM) agar modal profil tidak perlu muncul.
+        app(\App\Services\ProfileDirectoryService::class)->autoComplete($user);
+
         // Step 5: Create a one-time code exchanged for the web session
         $code = Str::random(64);
         Cache::put('sso:exchange:'.$code, $user->id, now()->addMinutes(2));

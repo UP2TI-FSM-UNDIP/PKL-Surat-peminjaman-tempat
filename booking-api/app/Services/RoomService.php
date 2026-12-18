@@ -94,6 +94,9 @@ class RoomService
         try {
             foreach ($imageFiles as $image) {
                 $path = $image->store('rooms', 'private');
+                if ($path === false) {
+                    abort(503, 'Penyimpanan file tidak tersedia, coba lagi.');
+                }
                 $uploadedPaths[] = $path;
             }
 
@@ -136,6 +139,9 @@ class RoomService
     public function uploadImage(Room $room, UploadedFile $image): array
     {
         $path = $image->store('rooms', 'private');
+        if ($path === false) {
+            abort(503, 'Penyimpanan file tidak tersedia, coba lagi.');
+        }
 
         $images = $room->images ?? [];
         $images[] = $path;

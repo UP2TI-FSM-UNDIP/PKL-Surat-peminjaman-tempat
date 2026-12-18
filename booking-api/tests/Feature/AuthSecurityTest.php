@@ -103,10 +103,11 @@ class AuthSecurityTest extends TestCase
         $this->assertAuthenticated('web');
     }
 
-    public function test_update_profil_tidak_bisa_mengubah_role_atau_unit(): void
+    public function test_update_profil_tidak_bisa_mengubah_nama_role_atau_unit(): void
     {
         $user = $this->makeUser('mahasiswa@student.undip.ac.id', 'peminjam');
         $originalUnit = $user->unit_id;
+        $originalName = $user->name;
         $this->actingAs($user);
 
         $this->from('/peminjam')
@@ -122,7 +123,8 @@ class AuthSecurityTest extends TestCase
         $user->refresh();
         $this->assertSame('peminjam', $user->role?->slug, 'role_id dari client harus diabaikan');
         $this->assertSame($originalUnit, $user->unit_id, 'unit_id dari client harus diabaikan');
-        $this->assertSame('Nama Baru', $user->name);
+        $this->assertSame($originalName, $user->name, 'nama dari client harus diabaikan (mengikuti SSO)');
+        $this->assertSame('24060199990001', $user->nim_nip);
         $this->assertTrue((bool) $user->is_profile_completed);
     }
 

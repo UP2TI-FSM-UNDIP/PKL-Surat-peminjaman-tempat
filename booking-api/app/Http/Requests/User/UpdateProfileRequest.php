@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
  * Melengkapi profil sendiri (setelah login SSO pertama).
  *
  * - role_id TIDAK diterima: role hanya ditetapkan admin (atau otomatis dari SSO).
+ * - name TIDAK diterima: nama mengikuti akun SSO dan tidak diubah sendiri.
  * - unit_id TIDAK diterima: unit mengikuti data SSO/admin dan tidak diubah sendiri.
  */
 class UpdateProfileRequest extends FormRequest
@@ -23,7 +24,6 @@ class UpdateProfileRequest extends FormRequest
         $user = $this->user();
 
         return [
-            'name' => 'required|string|max:255',
             'nim_nip' => ['required', 'string', 'max:50', Rule::unique('users', 'nim_nip')->ignore($user->id)],
         ];
     }
@@ -31,7 +31,6 @@ class UpdateProfileRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama wajib diisi',
             'nim_nip.required' => 'NIM/NIP wajib diisi',
             'nim_nip.max' => 'NIM/NIP maksimal 50 karakter',
             'nim_nip.unique' => 'NIM/NIP sudah dipakai akun lain',

@@ -111,6 +111,10 @@ ke dalam release, bukan ke `shared/storage`.
 6. `php artisan app:verify-environment`.
 7. `php artisan migrate --force`.
 8. `php artisan db:seed --class=ProductionSeeder --force`.
+   Setelah role baru (Staff Akademik, Supervisor Akademik, Wakil Dekan 1) memiliki
+   pengguna, alihkan dokumen IN_PROGRESS ke tahap 1 alur baru:
+   `php artisan workflow:reroute-in-progress --dry-run` lalu jalankan tanpa `--dry-run`.
+   Perintah ini idempoten dan mencatat log `UPDATED` pada tiap dokumen yang dialihkan.
 9. `npm ci && npm run build`      # di booking-api, menghasilkan public/build
    `npm run budget` opsional di server untuk memeriksa ukuran bundle; gate utamanya di CI.
 10. `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
@@ -130,6 +134,17 @@ ke dalam release, bukan ke `shared/storage`.
     Ecosystem hanya menjalankan Laravel (`artisan serve` di port 20084) dan
     `schedule:work`. Tidak ada proses `frontend-staging`: aset sudah statis di
     `public/build` dan dilayani Laravel sendiri.
+
+    Limit upload PHP CLI bawaan (`upload_max_filesize=2M`, `post_max_size=8M`) lebih kecil
+    dari batas proposal 20 MB, dan `artisan serve` membuang env `PHP_INI_SCAN_DIR`. Karena itu
+    backend production dijalankan dengan `php -S` langsung:
+
+    ```js
+    { name: "backend-production", cwd: `${base}/booking-api/public`,
+      script: "../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php",
+      interpreter: "php", interpreter_args: "-d upload_max_filesize=20M -d post_max_size=25M -S 0.0.0.0:20082",
+      max_memory_restart: "512M", env: { APP_ENV: "production" } },
+    ```
 
 13. Tambahkan `ProxyPass` gateway.
 14. Jalankan smoke test.
@@ -173,7 +188,7 @@ Uji rollback sekali sebelum UAT.
 ## 11. Scheduler dan monitoring
 
 - `scheduler-staging` menjalankan `php artisan schedule:work`.
-- Cek `schedule:list`, log harian, expiry 00:05, dan completion 00:10.
+- Cek `schedule:list`, log harian, serta expiry dan completion yang berjalan tiap menit.
 - Pantau `/up`, `laravel.log` level ERROR/CRITICAL, respons 5xx, dan kegagalan upload.
 
 ## 12. Smoke test

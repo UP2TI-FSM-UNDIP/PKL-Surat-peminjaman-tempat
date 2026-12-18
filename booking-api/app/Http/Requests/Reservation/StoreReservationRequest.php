@@ -21,6 +21,7 @@ class StoreReservationRequest extends FormRequest
             'slots.*.start_time' => 'required|date_format:H:i',
             'slots.*.end_time' => 'required|date_format:H:i',
             'purpose' => 'required|string|max:255',
+            'nama_organisasi' => 'required|string|max:255',
             'ketua_pelaksana_nama' => 'required|string|max:255',
             'ketua_pelaksana_identitas' => ['required', 'regex:/^(?:\d{10}|\d{14}|\d{18})$/'],
             'ketua_pelaksana_hp' => 'required|regex:/^\d{12,13}$/',

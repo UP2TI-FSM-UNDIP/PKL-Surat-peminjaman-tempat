@@ -77,6 +77,7 @@ class ReservationMultiSlotTest extends TestCase
             ],
             'purpose' => 'Seminar',
             'ketua_pelaksana_nama' => 'Ketua',
+            'nama_organisasi' => 'BEM FSM',
             'ketua_pelaksana_identitas' => '24060121120001',
             'ketua_pelaksana_hp' => '081234567890',
             'intent' => 'reservation',
@@ -84,8 +85,30 @@ class ReservationMultiSlotTest extends TestCase
 
         $document = Document::latest('id')->firstOrFail();
         $this->assertSame(2, $document->roomBookings()->count());
+        $this->assertSame('BEM FSM', $document->content['nama_organisasi']);
         $this->assertDatabaseCount('room_bookings', 2);
         $this->assertDatabaseHas('documents', ['status' => 'DRAFT']);
+    }
+
+    public function test_nama_organisasi_is_required(): void
+    {
+        $this->actingAs($this->borrower());
+        $room = Room::create(['name' => 'F107', 'code' => 'F107', 'status' => 'ACTIVE', 'is_bookable_weekday' => true, 'weekday_max_end_time' => '16:30']);
+
+        $this->from('/peminjam/pinjam/baru')
+            ->post('/peminjam/pinjam', [
+                'mode' => 'one_room_many_dates',
+                'slots' => [['room_id' => $room->id, 'booking_date' => '2026-12-01', 'start_time' => '09:00', 'end_time' => '12:00']],
+                'purpose' => 'Seminar',
+                'ketua_pelaksana_nama' => 'Ketua',
+                'ketua_pelaksana_identitas' => '24060121120001',
+                'ketua_pelaksana_hp' => '081234567890',
+                'intent' => 'reservation',
+            ])
+            ->assertRedirect('/peminjam/pinjam/baru')
+            ->assertSessionHasErrors('nama_organisasi');
+
+        $this->assertDatabaseCount('documents', 0);
     }
 
     public function test_conflict_rolls_back_all_slots(): void
@@ -102,6 +125,7 @@ class ReservationMultiSlotTest extends TestCase
             ],
             'purpose' => 'Seminar',
             'ketua_pelaksana_nama' => 'Ketua',
+            'nama_organisasi' => 'BEM FSM',
             'ketua_pelaksana_identitas' => '24060121120001',
             'ketua_pelaksana_hp' => '081234567890',
             'intent' => 'reservation',
@@ -116,6 +140,7 @@ class ReservationMultiSlotTest extends TestCase
                 ],
                 'purpose' => 'Bentrok',
                 'ketua_pelaksana_nama' => 'Ketua',
+                'nama_organisasi' => 'BEM FSM',
                 'ketua_pelaksana_identitas' => '24060121120001',
                 'ketua_pelaksana_hp' => '081234567890',
                 'intent' => 'reservation',
@@ -137,6 +162,7 @@ class ReservationMultiSlotTest extends TestCase
             'mode' => 'one_date_many_rooms',
             'purpose' => 'Sekat',
             'ketua_pelaksana_nama' => 'Ketua',
+            'nama_organisasi' => 'BEM FSM',
             'ketua_pelaksana_identitas' => '24060121120001',
             'ketua_pelaksana_hp' => '081234567890',
             'intent' => 'reservation',
@@ -164,6 +190,7 @@ class ReservationMultiSlotTest extends TestCase
             'slots' => [['room_id' => $roomId, 'booking_date' => '2026-11-20', 'start_time' => $start, 'end_time' => $end]],
             'purpose' => 'Rapat mendadak',
             'ketua_pelaksana_nama' => 'Ketua',
+            'nama_organisasi' => 'BEM FSM',
             'ketua_pelaksana_identitas' => '24060121120001',
             'ketua_pelaksana_hp' => '081234567890',
             'intent' => $intent,

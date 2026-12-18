@@ -26,12 +26,12 @@ class ProposalCompletenessTest extends TestCase
         $document->update(['file_proposal' => 'documents/proposals/test.pdf']);
         $document->update(['content' => array_merge($document->content, [
             'event_name' => 'Seminar',
-            'event_nature' => 'Akademik',
             'event_form' => 'Offline',
             'objectives' => 'Tujuan',
             'benefits' => 'Manfaat',
             'target_audience' => 'Mahasiswa',
             'ketua_pelaksana_nama' => 'Ketua',
+            'nama_organisasi' => 'BEM FSM',
             'ketua_pelaksana_identitas' => '24060121120001',
             'ketua_pelaksana_hp' => '081234567890',
             'equipment_items' => [['nama' => 'Proyektor', 'jumlah' => 1]],

@@ -46,7 +46,7 @@ Start Laravel and Vite together from the repository root with `npm run dev` (or 
 Seeding behavior:
 
 - `ProductionSeeder` always runs: roles, units, booking policy, the `UMUM` workflow, classroom rooms, and special rooms.
-- `UserSeeder` runs only when `APP_ENV` is `local` or `testing`. It creates the seven demo accounts listed in the [root README](../README.md#demo-accounts).
+- `UserSeeder` runs only when `APP_ENV` is `local` or `testing`. It creates the eight demo accounts listed in the [root README](../README.md#demo-accounts).
 
 Run the scheduler in a separate terminal during development:
 
@@ -183,9 +183,10 @@ Users without a role land on `/menunggu-role` and can complete their profile (`P
 | Role | Slug | Home | Main responsibilities |
 | --- | --- | --- | --- |
 | Admin | `admin` | `/admin` | Full access, manual bookings, policy, users, units, workflows, rooms, dashboard. |
-| Wakil Dekan 2 | `wadek2` | `/peminjam` | Final approval, room management. |
-| Manajer Tata Usaha | `manajer-tata-usaha` | `/peminjam` | Second approval, room management. |
-| Supervisor Sumberdaya | `spv-sumberdaya` | `/peminjam` | First approval, room management. |
+| Staff Akademik | `staff-akademik` | `/peminjam` | First approval, room management. |
+| Supervisor Akademik | `spv-akademik` | `/peminjam` | Second approval, room management. |
+| Wakil Dekan 1 | `wadek1` | `/peminjam` | Final approval, room management. |
+| Supervisor Sumberdaya | `spv-sumberdaya` | `/peminjam` | Cancels approved bookings that have not started, room management. |
 | Mahasiswa | `peminjam` | `/peminjam` | Create and manage own reservations. |
 | Dosen | `dosen` | `/peminjam` | Create and manage own reservations. |
 
@@ -318,9 +319,11 @@ DRAFT ──submit──> IN_PROGRESS ──final approval──> APPROVED
 
 `WorkflowSeeder` creates one workflow, `Peminjaman Ruang Umum`, with `applies_to_category = UMUM`:
 
-1. Verifikasi Supervisor Sumberdaya
-2. Persetujuan Manajer Tata Usaha
-3. Persetujuan Wakil Dekan II
+1. Verifikasi Staff Akademik
+2. Persetujuan Supervisor Akademik
+3. Persetujuan Wakil Dekan I
+
+Documents still `IN_PROGRESS` under the old chain (Supervisor Sumberdaya, Manajer Tata Usaha, Wakil Dekan II) are moved to step 1 of the new chain with `php artisan workflow:reroute-in-progress` (`--dry-run` first; idempotent).
 
 The approver is the first user in the `FAKULTAS` unit holding the step's target role. If no such user exists, submit or approval fails with an explicit error.
 
@@ -348,14 +351,14 @@ Pages are Inertia responses; form actions redirect back with a flash message. Ev
 | `POST` | `/login` | Email/password login; gated by `AUTH_LOCAL_LOGIN`; throttled 5/min. |
 | `POST` | `/logout` | Ends the session. |
 | `GET` | `/menunggu-role` | Waiting page for users without a role. |
-| `PATCH` | `/profile` | Update `name` and `nim_nip`. |
+| `PATCH` | `/profile` | Update `nim_nip`; the name follows SSO. |
 | `POST` | `/forgot-password`, `/reset-password` | Password reset (no UI page yet; see follow-ups). |
 | `GET` | `/verify-email/{id}/{hash}` | Signed email verification. |
 | `POST` | `/email/verification-notification` | Resends verification mail. |
 
 ### Applicant (`/peminjam`)
 
-Roles: `peminjam`, `dosen`, `admin`, `spv-sumberdaya`, `manajer-tata-usaha`, `wadek2`.
+Roles: `peminjam`, `dosen`, `admin`, `spv-sumberdaya`, `staff-akademik`, `spv-akademik`, `wadek1`.
 
 | Method | Path | Notes |
 | --- | --- | --- |
@@ -366,7 +369,7 @@ Roles: `peminjam`, `dosen`, `admin`, `spv-sumberdaya`, `manajer-tata-usaha`, `wa
 | `GET`, `PUT` | `/peminjam/pinjam/{id}/proposal` | Proposal form and update (PDF upload). |
 | `POST` | `/peminjam/pinjam/{id}/submit`, `/peminjam/pinjam/{id}/cancel` | Submit for approval or cancel. |
 
-### Approvers (`/spv-sumberdaya`, `/manajer-tata-usaha`, `/wadek2`)
+### Approvers (`/staff-akademik`, `/spv-akademik`, `/wadek1`)
 
 Each approver role has the same routes under its own prefix.
 
@@ -376,6 +379,16 @@ Each approver role has the same routes under its own prefix.
 | `GET` | `/{role}/riwayat` | Processed documents. |
 | `GET` | `/{role}/{documentId}` | Document detail. |
 | `POST` | `/{role}/{documentId}/approve`, `/reject`, `/revise` | Approval actions; reject and revise require a note. |
+
+### Cancellation (`/spv-sumberdaya`)
+
+Roles: `spv-sumberdaya`, `admin`. Only `APPROVED` documents with no completed booking whose first slot has not started can be cancelled.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| `GET` | `/spv-sumberdaya` | Approved bookings that can still be cancelled. |
+| `GET` | `/spv-sumberdaya/{documentId}` | Document detail; `cancellable` tells whether cancellation is allowed. |
+| `POST` | `/spv-sumberdaya/{documentId}/cancel-approved` | Cancel the document and all its bookings; requires `reason`. |
 
 ### Admin (`/admin`)
 
@@ -394,7 +407,7 @@ Each approver role has the same routes under its own prefix.
 | `PUT`, `DELETE` | `/admin/workflows/{id}/steps/{stepId}` | `admin` | Update or delete a step. |
 | `GET`, `POST`, `PUT`, `DELETE` | `/admin/rooms`, `/admin/rooms/{id}/images` | room managers | Rooms and room photos. |
 
-Room managers are `admin`, `wadek2`, `manajer-tata-usaha`, and `spv-sumberdaya`.
+Room managers are `admin`, `staff-akademik`, `spv-akademik`, `wadek1`, and `spv-sumberdaya`.
 
 ### Files and JSON endpoints
 

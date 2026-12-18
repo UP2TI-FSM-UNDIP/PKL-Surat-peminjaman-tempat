@@ -21,8 +21,9 @@ class DevAuthController extends Controller
     /** Urutan role yang ditampilkan di menu dev. */
     private const ROLE_ORDER = [
         'admin',
-        'wadek2',
-        'manajer-tata-usaha',
+        'staff-akademik',
+        'spv-akademik',
+        'wadek1',
         'spv-sumberdaya',
         'peminjam',
         'dosen',
@@ -31,8 +32,9 @@ class DevAuthController extends Controller
     /** Akun seed yang diprioritaskan saat satu role punya beberapa user. */
     private const PREFERRED_EMAILS = [
         'admin@fsm.undip.ac.id',
-        'wadek2@fsm.undip.ac.id',
-        'tu@fsm.undip.ac.id',
+        'staff.akademik@fsm.undip.ac.id',
+        'spv.akademik@fsm.undip.ac.id',
+        'wadek1@fsm.undip.ac.id',
         'spv@fsm.undip.ac.id',
         'mahasiswa@student.undip.ac.id',
         'mahasiswi@student.undip.ac.id',

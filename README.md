@@ -10,7 +10,7 @@ The repository contains one deployable application:
 
 ## Overview
 
-A reservation immediately holds its room slots, so two applicants cannot claim the same room and time. The applicant then has until a policy-defined deadline to complete the proposal. Submitting sends the request to Supervisor Sumberdaya, then Manajer Tata Usaha, then Wakil Dekan 2. Final approval confirms the room bookings; rejection, cancellation, or expiry releases them.
+A reservation immediately holds its room slots, so two applicants cannot claim the same room and time. The applicant then has until a policy-defined deadline to complete the proposal. Submitting sends the request to Staff Akademik, then Supervisor Akademik, then Wakil Dekan 1. Final approval confirms the room bookings; rejection, cancellation, or expiry releases them.
 
 The system distinguishes two sources of truth:
 
@@ -41,7 +41,7 @@ flowchart LR
 - **Buka Sekat** — combine adjacent rooms for one event.
 - **Versioned booking policy** — minimum lead time, per-room and per-date limits, and deadline tiers.
 - **Proposal workflow** — structured fields plus a PDF, with completeness validation.
-- **Three-step approval** — Supervisor Sumberdaya → Manajer Tata Usaha → Wakil Dekan 2.
+- **Three-step approval** — Staff Akademik → Supervisor Akademik → Wakil Dekan 1.
 - **Automatic expiry** — incomplete reservations release their slots after the deadline.
 - **Calendar and room schedules** with day-level booking rules.
 - **Room management** — photos, capacity, facilities, weekday availability, maintenance status.
@@ -184,8 +184,9 @@ Without the scheduler, expired reservations and completed bookings are only proc
 | Role | Slug | Email |
 | --- | --- | --- |
 | Admin | `admin` | `admin@fsm.undip.ac.id` |
-| Wakil Dekan 2 | `wadek2` | `wadek2@fsm.undip.ac.id` |
-| Manajer Tata Usaha | `manajer-tata-usaha` | `tu@fsm.undip.ac.id` |
+| Staff Akademik | `staff-akademik` | `staff.akademik@fsm.undip.ac.id` |
+| Supervisor Akademik | `spv-akademik` | `spv.akademik@fsm.undip.ac.id` |
+| Wakil Dekan 1 | `wadek1` | `wadek1@fsm.undip.ac.id` |
 | Supervisor Sumberdaya | `spv-sumberdaya` | `spv@fsm.undip.ac.id` |
 | Mahasiswa | `peminjam` | `mahasiswa@student.undip.ac.id` |
 | Mahasiswi | `peminjam` | `mahasiswi@student.undip.ac.id` |
@@ -248,7 +249,7 @@ Only the most important variables are listed here. `booking-api/README.md` has t
 1. **Create** — the applicant chooses a mode, room slots, purpose, and person in charge. Slots are stored as `PENDING`, the document as `DRAFT`, and the proposal deadline is computed from the active policy.
 2. **Complete the proposal** — event details, person in charge, equipment, and a PDF. The API reports missing fields.
 3. **Submit** — the deadline must not have passed, the proposal must be complete, and the slots must still be free. The document moves to `IN_PROGRESS` and the first approver becomes the current holder.
-4. **Approve** — Supervisor Sumberdaya, then Manajer Tata Usaha, then Wakil Dekan 2. An approver can also reject or return the document for revision.
+4. **Approve** — Staff Akademik, then Supervisor Akademik, then Wakil Dekan 1. An approver can also reject or return the document for revision.
 5. **Finalize** — final approval re-checks every slot and marks the bookings `APPROVED`. Receipts and QR codes become available.
 
 Separately:
