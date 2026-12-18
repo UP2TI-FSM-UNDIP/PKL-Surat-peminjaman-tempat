@@ -17,32 +17,32 @@ async function submittedReservation(request: APIRequestContext, purpose: string,
   return document;
 }
 
-test('SPV mengembalikan pengajuan untuk revisi', async ({ page, request }) => {
+test('Staff Akademik mengembalikan pengajuan untuk revisi', async ({ page, request }) => {
   const purpose = label('Revisi Test');
   const doc = await submittedReservation(request, purpose, bookingDates(test.info().retry).l);
 
-  await switchTo(page, 'spv-sumberdaya');
-  await openFromQueue(page, 'spv-sumberdaya', purpose);
+  await switchTo(page, 'staff-akademik');
+  await openFromQueue(page, 'staff-akademik', purpose);
   await page.getByRole('button', { name: 'Revisi' }).click();
   await page.getByLabel('Catatan').fill('Lengkapi susunan acara.');
   await page.getByRole('button', { name: 'Kirim revisi' }).click();
-  await expect(page).toHaveURL(/\/spv-sumberdaya$/);
+  await expect(page).toHaveURL(/\/staff-akademik$/);
 
   expect(await documentStatus(request, doc.key)).toBe('REVISION');
 });
 
-test('SPV menolak pengajuan dengan catatan minimal', async ({ page, request }) => {
+test('Staff Akademik menolak pengajuan dengan catatan minimal', async ({ page, request }) => {
   const purpose = label('Tolak Test');
   const doc = await submittedReservation(request, purpose, bookingDates(test.info().retry).m);
 
-  await switchTo(page, 'spv-sumberdaya');
-  await openFromQueue(page, 'spv-sumberdaya', purpose);
+  await switchTo(page, 'staff-akademik');
+  await openFromQueue(page, 'staff-akademik', purpose);
   await page.getByRole('button', { name: 'Tolak' }).click();
   await page.getByLabel('Catatan').fill('pendek');
   await expect(page.getByRole('button', { name: 'Ya, tolak' })).toBeDisabled();
   await page.getByLabel('Catatan').fill('Jadwal tidak sesuai.');
   await page.getByRole('button', { name: 'Ya, tolak' }).click();
-  await expect(page).toHaveURL(/\/spv-sumberdaya$/);
+  await expect(page).toHaveURL(/\/staff-akademik$/);
 
   expect(await documentStatus(request, doc.key)).toBe('REJECTED');
 });
@@ -51,45 +51,45 @@ test('approver di luar giliran tidak melihat tombol Tinjau', async ({ page, requ
   const purpose = label('Out Of Turn');
   await submittedReservation(request, purpose, bookingDates(test.info().retry).n);
 
-  await switchTo(page, 'manajer-tata-usaha');
-  await page.goto('/manajer-tata-usaha');
+  await switchTo(page, 'spv-akademik');
+  await page.goto('/spv-akademik');
   await expect(page.getByRole('heading', { name: 'Antrean persetujuan' })).toBeVisible();
   const row = page.getByRole('row').filter({ hasText: purpose });
   await expect(row.getByRole('button', { name: 'Tinjau' })).toHaveCount(0);
 });
 
-test('TU mengembalikan pengajuan untuk revisi setelah SPV menyetujui', async ({ page, request }) => {
+test('Supervisor Akademik mengembalikan pengajuan untuk revisi setelah Staff Akademik menyetujui', async ({ page, request }) => {
   const purpose = label('TU Revisi Test');
   const doc = await submittedReservation(request, purpose, bookingDates(test.info().retry).q);
-  await approveAs(page, 'spv-sumberdaya', purpose);
+  await approveAs(page, 'staff-akademik', purpose);
 
-  await switchTo(page, 'manajer-tata-usaha');
-  await openFromQueue(page, 'manajer-tata-usaha', purpose);
+  await switchTo(page, 'spv-akademik');
+  await openFromQueue(page, 'spv-akademik', purpose);
   await page.getByRole('button', { name: 'Revisi' }).click();
   await page.getByLabel('Catatan').fill('Perbaiki berkas proposal.');
   await page.getByRole('button', { name: 'Kirim revisi' }).click();
-  await expect(page).toHaveURL(/\/manajer-tata-usaha$/);
+  await expect(page).toHaveURL(/\/spv-akademik$/);
 
   expect(await documentStatus(request, doc.key)).toBe('REVISION');
 });
 
-test('TU menolak pengajuan setelah SPV menyetujui', async ({ page, request }) => {
+test('Supervisor Akademik menolak pengajuan setelah Staff Akademik menyetujui', async ({ page, request }) => {
   const purpose = label('TU Tolak Test');
   const doc = await submittedReservation(request, purpose, bookingDates(test.info().retry).r);
-  await approveAs(page, 'spv-sumberdaya', purpose);
+  await approveAs(page, 'staff-akademik', purpose);
 
-  await switchTo(page, 'manajer-tata-usaha');
-  await openFromQueue(page, 'manajer-tata-usaha', purpose);
+  await switchTo(page, 'spv-akademik');
+  await openFromQueue(page, 'spv-akademik', purpose);
   await page.getByRole('button', { name: 'Tolak' }).click();
   await page.getByLabel('Catatan').fill('Dokumen tidak lengkap.');
   await page.getByRole('button', { name: 'Ya, tolak' }).click();
-  await expect(page).toHaveURL(/\/manajer-tata-usaha$/);
+  await expect(page).toHaveURL(/\/spv-akademik$/);
 
   expect(await documentStatus(request, doc.key)).toBe('REJECTED');
 
-  // Riwayat SPV tetap memuat pengajuan dan detailnya masih dapat dibuka.
-  await switchTo(page, 'spv-sumberdaya');
-  await page.goto('/spv-sumberdaya/riwayat');
+  // Riwayat Staff Akademik tetap memuat pengajuan dan detailnya masih dapat dibuka.
+  await switchTo(page, 'staff-akademik');
+  await page.goto('/staff-akademik/riwayat');
   const row = page.getByRole('row').filter({ hasText: purpose });
   await row.getByRole('button', { name: 'Lihat' }).click();
   await expect(page.getByRole('heading', { name: purpose })).toBeVisible();

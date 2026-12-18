@@ -29,18 +29,8 @@ class CancellationController extends Controller
 
     public function index(): Response
     {
-        $documents = $this->reservations->cancellableApprovedDocuments();
-
-        // shortcut: memakai halaman antrean approval; halaman khusus dibuat di fase 2.
-        return Inertia::render('approval/queue', [
-            'basePath' => self::BASE_PATH,
-            'documents' => $documents,
-            'pagination' => [
-                'current_page' => 1,
-                'last_page' => 1,
-                'per_page' => count($documents),
-                'total' => count($documents),
-            ],
+        return Inertia::render('spv-sumberdaya/index', [
+            'documents' => $this->reservations->cancellableApprovedDocuments(),
         ]);
     }
 

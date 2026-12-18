@@ -31,7 +31,7 @@ test('peminjam melihat daftar pengajuan dan wizard reservasi', async ({ page }) 
 test('beranda approver menampilkan ringkasan antrean dan menu peminjaman', async ({ page }) => {
   const assertNoPageErrors = trackPageErrors(page);
 
-  await loginAs(page, 'wadek2');
+  await loginAs(page, 'wadek1');
   await page.goto('/');
   await expect(page).toHaveURL(/\/peminjam$/);
   await expect(page.getByRole('heading', { name: 'Beranda' })).toBeVisible();

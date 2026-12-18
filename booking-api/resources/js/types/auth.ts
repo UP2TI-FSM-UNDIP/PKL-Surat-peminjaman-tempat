@@ -1,7 +1,8 @@
 export const ROLE_SLUGS = [
   'admin',
-  'wadek2',
-  'manajer-tata-usaha',
+  'staff-akademik',
+  'spv-akademik',
+  'wadek1',
   'spv-sumberdaya',
   'peminjam',
   'dosen',

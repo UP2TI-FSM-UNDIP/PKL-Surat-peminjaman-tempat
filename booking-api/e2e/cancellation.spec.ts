@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
+import { approveAs, documentStatus, switchTo } from './helpers/approval';
+import { createDraftReservation, submitReservation } from './helpers/reservation';
 
 test('pembatalan reservasi mengubah status dan membatalkan booking', async ({ page }) => {
   const dates = bookingDates(test.info().retry);
@@ -30,4 +32,37 @@ test('pembatalan reservasi mengubah status dan membatalkan booking', async ({ pa
   await page.getByLabel('Alasan (opsional)').fill('Jadwal berubah');
   await page.getByRole('button', { name: 'Ya, batalkan' }).click();
   await expect(page.getByText('Dibatalkan', { exact: true }).first()).toBeVisible();
+});
+
+test('SPV Sumber Daya membatalkan peminjaman yang sudah disetujui', async ({ page, request }) => {
+  const suffix = test.info().retry ? ` #${test.info().retry}` : '';
+  const purpose = `SPV Batal Test${suffix}`;
+  await loginAs(request, 'peminjam');
+  const doc = await createDraftReservation(request, { purpose, date: bookingDates(test.info().retry).p });
+  await submitReservation(request, doc.key, purpose);
+  for (const role of ['staff-akademik', 'spv-akademik', 'wadek1'] as const) {
+    await approveAs(page, role, purpose);
+  }
+  expect(await documentStatus(request, doc.key)).toBe('APPROVED');
+
+  await switchTo(page, 'spv-sumberdaya');
+  await page.goto('/spv-sumberdaya');
+  await expect(page.getByRole('heading', { name: 'Batalkan Peminjaman' })).toBeVisible();
+  await page.getByRole('row').filter({ hasText: purpose }).getByRole('button', { name: 'Tinjau' }).click();
+  await expect(page.getByRole('heading', { name: purpose })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Batalkan' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Batalkan peminjaman?' });
+  await expect(dialog.getByRole('button', { name: 'Ya, batalkan' })).toBeDisabled();
+  // Menutup dialog mengosongkan alasan.
+  await dialog.getByLabel('Alasan pembatalan').fill('Sementara');
+  await dialog.getByRole('button', { name: 'Batal', exact: true }).click();
+  await page.getByRole('button', { name: 'Batalkan' }).click();
+  await expect(dialog.getByLabel('Alasan pembatalan')).toHaveValue('');
+
+  await dialog.getByLabel('Alasan pembatalan').fill('Ruang dipakai acara fakultas');
+  await dialog.getByRole('button', { name: 'Ya, batalkan' }).click();
+  await expect(page).toHaveURL(/\/spv-sumberdaya$/);
+  await expect(page.getByRole('row').filter({ hasText: purpose })).toHaveCount(0);
+  expect(await documentStatus(request, doc.key)).toBe('CANCELLED');
 });

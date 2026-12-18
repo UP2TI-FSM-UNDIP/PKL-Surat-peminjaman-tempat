@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { loginAs, loginWithoutRole, type DevRole } from './helpers/auth';
 
-const APPROVERS = ['wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'] as const;
+const APPROVERS = ['staff-akademik', 'spv-akademik', 'wadek1'] as const;
 
 const ADMIN_ONLY = [
   '/admin',
@@ -17,7 +17,7 @@ const ADMIN_ONLY = [
 for (const role of ['peminjam', 'dosen'] as DevRole[]) {
   test(`${role} ditolak dari halaman admin dan approval`, async ({ page }) => {
     await loginAs(page, role);
-    for (const path of [...ADMIN_ONLY, '/admin/rooms', ...APPROVERS.map((slug) => `/${slug}`)]) {
+    for (const path of [...ADMIN_ONLY, '/admin/rooms', ...APPROVERS.map((slug) => `/${slug}`), '/spv-sumberdaya']) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(403);
       await expect(page.getByRole('heading', { name: 'Akses Ditolak' })).toBeVisible();
@@ -37,6 +37,7 @@ for (const role of APPROVERS) {
       const response = await page.goto(`/${other}`);
       expect(response?.status(), other).toBe(403);
     }
+    expect((await page.goto('/spv-sumberdaya'))?.status()).toBe(403);
     // Approver boleh manajemen ruang, tetapi tidak halaman admin lain.
     await page.goto('/admin/rooms');
     await expect(page.getByRole('heading', { name: 'Manajemen Ruang' })).toBeVisible();
@@ -46,6 +47,18 @@ for (const role of APPROVERS) {
     }
   });
 }
+
+test('spv-sumberdaya hanya boleh pembatalan dan manajemen ruang', async ({ page }) => {
+  await loginAs(page, 'spv-sumberdaya');
+  await page.goto('/spv-sumberdaya');
+  await expect(page.getByRole('heading', { name: 'Batalkan Peminjaman' })).toBeVisible();
+  await page.goto('/admin/rooms');
+  await expect(page.getByRole('heading', { name: 'Manajemen Ruang' })).toBeVisible();
+  for (const path of [...ADMIN_ONLY, ...APPROVERS.map((slug) => `/${slug}`)]) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(403);
+  }
+});
 
 test('admin boleh kebijakan dan ruang', async ({ page }) => {
   await loginAs(page, 'admin');

@@ -37,7 +37,7 @@ Sudah di fase 1:
 ## 1. Commit `booking-web` di `main` (43)
 
 | Hash | Perilaku | Sumber `booking-web/` | Target Inertia | Area | Status |
-|---|---|---|---|---|---|
+|---|---|---|---|
 | 3b2296d | Animasi buka-tutup detail baris pengguna | `src/routes/admin/users/index.tsx` | `pages/admin/users/index.tsx`, `features/admin-users/UserTable.tsx` | U | sudah (7983384) |
 | dfee568 | Ukuran font seragam di layar kecil (49 file) | banyak, lihat `git show --stat dfee568` | komponen padanan (`components/common/*`, `components/ui/*`, `features/*`, `pages/*`) | U | sebagian (980ff2f untuk tabel pengguna; sisanya belum) |
 | 65b608d | Tabel pengguna adaptif tanpa scroll horizontal | `src/routes/admin/users/index.tsx` | `features/admin-users/UserTable.tsx` | U | sudah (bac6955, 07fcda9) |
@@ -45,8 +45,8 @@ Sudah di fase 1:
 | 32b97b8 | `CAMPUS_SIM_URL` tidak diekspor (lint react-refresh) | `src/components/common/CampusExplorer.tsx` | `components/common/CampusExplorer.tsx` | U | belum |
 | a0092a9 | Palet warna status seragam | `src/index.css`, `src/components/DocumentStatusBadge.tsx`, `src/components/common/DocumentTimeline.tsx`, `src/features/bookings/{BookingCalendar,CalendarEventModal,DayBookingsModal,StatusBadge,calendarStatus(.test)}.ts(x)`, `src/routes/peminjam/index.tsx` | `resources/css/app.css`, file padanan di `components/`, `features/bookings/`, `pages/peminjam/index.tsx` | B | sudah (4818b9c; token kalender lama jadi alias palet terpadu) |
 | 5300319 | Status "Diproses" di kalender | `src/features/bookings/{BookingCalendar.tsx,calendarStatus.ts,calendarStatus.test.ts}`, `src/types/calendar.ts` | `features/bookings/BookingCalendar.tsx`, `features/bookings/calendarStatus.ts`, `types/calendar.ts` | B | sudah (5b9d2f8) |
-| 0df8a60 | Alur persetujuan Staff Akademik → Supervisor Akademik → Wadek 1 | `src/features/approvals/routes.ts`, `src/layouts/menu-config.ts`, `src/lib/{borrowerRoles,roleRoutes}.ts`, `src/routes/{staff-akademik,spv-akademik,wadek1}/*`, `src/types/auth.ts`, e2e | `config/navigation.php`, `Web/ApprovalController`, `lib/borrowerRoles.ts`, `types/auth.ts`, e2e | A | sebagian (route, menu, dan RoleHome di 4a1cd69; `lib/borrowerRoles.ts` dan `types/auth.ts` belum) |
-| 49819f4 | Halaman pembatalan peminjaman disetujui untuk SPV Sumberdaya | `src/routes/spv-sumberdaya/index.tsx`, `src/services/reservation.service.ts`, `src/layouts/menu-config.ts` | halaman baru `pages/spv-sumberdaya/index.tsx` (props `documents` dari `CancellationController@index`) | A | sebagian (route web `/spv-sumberdaya` merender `approval/queue` generik) |
+| 0df8a60 | Alur persetujuan Staff Akademik → Supervisor Akademik → Wadek 1 | `src/features/approvals/routes.ts`, `src/layouts/menu-config.ts`, `src/lib/{borrowerRoles,roleRoutes}.ts`, `src/routes/{staff-akademik,spv-akademik,wadek1}/*`, `src/types/auth.ts`, e2e | `config/navigation.php`, `Web/ApprovalController`, `lib/borrowerRoles.ts`, `types/auth.ts`, e2e | A | sudah (4a1cd69, edd8c79; e2e ff350ca) |
+| 49819f4 | Halaman pembatalan peminjaman disetujui untuk SPV Sumberdaya | `src/routes/spv-sumberdaya/index.tsx`, `src/services/reservation.service.ts`, `src/layouts/menu-config.ts` | halaman baru `pages/spv-sumberdaya/index.tsx` (props `documents` dari `CancellationController@index`) | A | sudah (26c2763: `pages/spv-sumberdaya/index.tsx`) |
 | c5dec68 | Tipe ruang LAPANGAN | `src/features/rooms/components/RoomEditWarnings.tsx`, `src/services/room.service.ts` | `features/rooms/RoomEditWarnings.tsx`, `types/room*.ts`, opsi tipe di `features/rooms/RoomForm.tsx` | B | sudah (1cf94b1) |
 | 8bdc791 | Tampilan kalender per ruang | `src/features/bookings/BookingCalendar.tsx` | `features/bookings/BookingCalendar.tsx` (data dari props Inertia, bukan `bookingService`) | B | sudah (362673e; di main akhirnya diganti matriks ruang, bukan RoomPicker) |
 | 62dbd91 | Breakpoint, padding kolom, seleksi teks tabel pengguna | `src/routes/admin/users/index.tsx` | `features/admin-users/UserTable.tsx` | U | belum (cek terhadap 980ff2f) |
@@ -76,19 +76,19 @@ Sudah di fase 1:
 | d888f14 | Garis kanan ganda kolom tanggal terakhir | `RoomAvailabilityMatrix.tsx` | idem | B | sudah (362673e) |
 | 9e1a027 | Hapus field Sifat kegiatan | `ReservationDetail.tsx`, `proposalForm.types.ts`, `src/lib/proposalForm.ts`, `.../proposal.tsx`, `src/types/reservation.ts`, e2e | idem | C | sudah (8ba7569) |
 | 0ddc0c8 | Field Nama organisasi | `ReservationWizardForm.tsx`, `reservationForm.types.ts`, `ReservationDetail.tsx`, `ReservationSummaryCard.tsx`, `src/types/reservation.ts`, e2e | idem | C | sudah (8ba7569) |
-| f71fd80 | Panel keputusan di atas detail di layar sempit | `src/features/approvals/ApprovalDetailPage.tsx` | `pages/approval/show.tsx` | A | belum |
-| 507739c | Ringkasan peminjaman di dialog pembatalan SPV | `src/routes/spv-sumberdaya/index.tsx` | `pages/spv-sumberdaya/index.tsx` / dialog batal | A | belum |
-| d392aaa | Batasi tinggi dialog pembatalan | idem | idem | A | belum |
-| 52c0645 | Tombol Tinjau ke detail dengan aksi Batalkan untuk SPV | `src/features/approvals/{ApprovalDetailPage,CancelApprovedAction}.tsx`, `src/routes/spv-sumberdaya/*` | `pages/approval/show.tsx` + `pages/approval/CancelApprovedAction.tsx` (baru); POST `/spv-sumberdaya/{id}/cancel-approved` | A | sebagian (route + prop `cancellable` di `CancellationController@show`; tombol belum) |
-| 6864784 | Sembunyikan Batalkan bila sudah dimulai; reset alasan saat dialog ditutup | `CancelApprovedAction.tsx`, `src/routes/spv-sumberdaya/$documentId.tsx` | idem | A | sebagian (aturan "sudah dimulai" ada di `ReservationService::isCancellableApproved`) |
+| f71fd80 | Panel keputusan di atas detail di layar sempit | `src/features/approvals/ApprovalDetailPage.tsx` | `pages/approval/show.tsx` | A | sudah (3700f2c) |
+| 507739c | Ringkasan peminjaman di dialog pembatalan SPV | `src/routes/spv-sumberdaya/index.tsx` | `pages/spv-sumberdaya/index.tsx` / dialog batal | A | sudah, digantikan 52c0645 (di `main` dialog pindah ke detail; detail memuat ringkasan) |
+| d392aaa | Batasi tinggi dialog pembatalan | idem | idem | A | sudah, digantikan 52c0645 (dialog daftar dihapus di `main`) |
+| 52c0645 | Tombol Tinjau ke detail dengan aksi Batalkan untuk SPV | `src/features/approvals/{ApprovalDetailPage,CancelApprovedAction}.tsx`, `src/routes/spv-sumberdaya/*` | `pages/approval/show.tsx` + `pages/approval/CancelApprovedAction.tsx` (baru); POST `/spv-sumberdaya/{id}/cancel-approved` | A | sudah (e419fd1: `features/approvals/CancelApprovedAction.tsx`, bukan di `pages/`) |
+| 6864784 | Sembunyikan Batalkan bila sudah dimulai; reset alasan saat dialog ditutup | `CancelApprovedAction.tsx`, `src/routes/spv-sumberdaya/$documentId.tsx` | idem | A | sudah (e419fd1: tombol mengikuti prop `cancellable`; alasan direset saat dialog ditutup) |
 
 ## 2. Perubahan route yang ditunda atau diubah bentuk
 
 | Route `main` (bearer API) | Di `feat/inertia` | Sisa fase 2 |
-|---|---|---|
-| `GET /api/reservations/cancellable-approved` | `GET /spv-sumberdaya` (`CancellationController@index`, role `spv-sumberdaya`/`admin`) | Halaman khusus: daftar, ringkasan, dialog batal (A: 49819f4, 507739c, d392aaa) |
-| `POST /api/reservations/{document}/cancel-approved` | `POST /spv-sumberdaya/{documentId}/cancel-approved` | Tombol + dialog di detail (A: 52c0645, 6864784) |
-| Halaman SPA `/spv-sumberdaya/$documentId` (detail) | `GET /spv-sumberdaya/{documentId}` → `approval/show` + prop `cancellable` | Render aksi batal bila `cancellable` |
+|---|---|---|---|
+| `GET /api/reservations/cancellable-approved` | `GET /spv-sumberdaya` (`CancellationController@index`, role `spv-sumberdaya`/`admin`) | sudah (26c2763) |
+| `POST /api/reservations/{document}/cancel-approved` | `POST /spv-sumberdaya/{documentId}/cancel-approved` | sudah (e419fd1) |
+| Halaman SPA `/spv-sumberdaya/$documentId` (detail) | `GET /spv-sumberdaya/{documentId}` → `approval/show` + prop `cancellable` | sudah (e419fd1) |
 | Role pengelola ruang `/api/admin/rooms` | `/admin/rooms` web untuk `admin`, `staff-akademik`, `spv-akademik`, `wadek1`, `spv-sumberdaya` | — |
 | Approver `/api/{staff-akademik,spv-akademik,wadek1}` | Route web `/{role}`, `/{role}/riwayat`, `/{role}/{id}` | — |
 | `complete` booking admin-only | Sudah admin-only di web | — |
@@ -102,50 +102,50 @@ Status merge: `UU` = konflik isi, `UA` = file baru di `main` yang dibuang,
 
 | Status | File Inertia | Sumber `booking-web/` | Commit |
 |---|---|---|---|
-| M | `e2e/admin-manual-booking.spec.ts` | `e2e/admin-manual-booking.spec.ts` | 0ddc0c8 |
-| UU | `e2e/admin-policy.spec.ts` | `e2e/admin-policy.spec.ts` | 16666f7 |
-| UU | `e2e/approval-flow.spec.ts` | `e2e/approval-flow.spec.ts` | 0df8a60 a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 |
-| UU | `e2e/calendar.spec.ts` | `e2e/calendar.spec.ts` | 9e3adc7 |
-| UU | `e2e/cancellation.spec.ts` | `e2e/cancellation.spec.ts` | a4d7bc2 0ddc0c8 |
-| UU | `e2e/cursor.spec.ts` | `e2e/cursor.spec.ts` | 9e3adc7 |
-| UU | `e2e/dosen.spec.ts` | `e2e/dosen.spec.ts` | a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 |
-| UU | `e2e/proposal-flow.spec.ts` | `e2e/proposal-flow.spec.ts` | a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 |
-| UU | `e2e/reservation-flow.spec.ts` | `e2e/reservation-flow.spec.ts` | a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 |
-| UU | `e2e/roles.spec.ts` | `e2e/roles.spec.ts` | 0df8a60 d006fac |
-| M | `resources/css/app.css` | `src/index.css` | a0092a9 |
-| UU | `components/DocumentStatusBadge.tsx` | `src/components/DocumentStatusBadge.tsx` | a0092a9 |
-| UA | `components/common/CampusExplorer.tsx` | `src/components/common/CampusExplorer.tsx` | 1cb1d04 32b97b8 |
-| M | `components/common/DocumentTimeline.tsx` | `src/components/common/DocumentTimeline.tsx` | dfee568 a0092a9 |
-| M | `components/ui/dialog.tsx` | `src/components/ui/dialog.tsx` | 1cb1d04 |
-| UU | `features/bookings/BookingCalendar.tsx` | `src/features/bookings/BookingCalendar.tsx` | dfee568 a0092a9 5300319 8bdc791 bf4ff86 ac24078 7825977 |
-| UU | `features/bookings/CalendarEventModal.tsx` | `src/features/bookings/CalendarEventModal.tsx` | dfee568 a0092a9 |
-| M | `features/bookings/DayBookingsModal.tsx` | `src/features/bookings/DayBookingsModal.tsx` | dfee568 a0092a9 |
-| M | `features/bookings/ReservationDetail.tsx` | `src/features/bookings/ReservationDetail.tsx` | dfee568 9e1a027* 0ddc0c8* |
-| M | `features/bookings/ReservationSummaryCard.tsx` | `src/features/bookings/ReservationSummaryCard.tsx` | dfee568 0ddc0c8* |
-| UU | `features/bookings/ReservationWizardForm.tsx` | `src/features/bookings/ReservationWizardForm.tsx` | dfee568 d01d78d 33bf203 cca5946 0ddc0c8* |
-| UA | `features/bookings/RoomAvailabilityMatrix.tsx` | `src/features/bookings/RoomAvailabilityMatrix.tsx` | ac24078 7825977 7493279 0c1f561 33e28d5 6755aba 4d69e5e d888f14 |
-| M | `features/bookings/SlotEditor.tsx` | `src/features/bookings/SlotEditor.tsx` | dfee568 d01d78d 33bf203 |
-| M | `features/bookings/StatusBadge.tsx` | `src/features/bookings/StatusBadge.tsx` | a0092a9 |
-| UU | `features/bookings/calendarStatus.ts` | `src/features/bookings/calendarStatus.ts` | a0092a9 5300319 |
-| UU | `features/bookings/calendarStatus.test.ts` | `src/features/bookings/calendarStatus.test.ts` | a0092a9 5300319 |
-| M | `features/bookings/proposalForm.types.ts` | `src/features/bookings/proposalForm.types.ts` | 9e1a027* |
-| M | `features/bookings/reservationForm.types.ts` | `src/features/bookings/reservationForm.types.ts` | 0ddc0c8* |
-| UA | `features/bookings/roomAvailability.ts` | `src/features/bookings/roomAvailability.ts` | ac24078 7825977 4d69e5e |
-| UA | `features/bookings/roomAvailability.test.ts` | `src/features/bookings/roomAvailability.test.ts` | ac24078 7825977 4d69e5e |
-| M | `features/rooms/RoomEditWarnings.tsx` | `src/features/rooms/components/RoomEditWarnings.tsx` | c5dec68 |
-| UU | `features/workflows/WorkflowTable.tsx` | `src/components/ui/workflows/WorkflowTable.tsx` | dfee568 |
-| M | `lib/borrowerRoles.ts` | `src/lib/borrowerRoles.ts` | 0df8a60 |
-| UD | `lib/completeness.ts` | `src/lib/completeness.ts` | 9129d78 |
-| UD | `lib/completeness.test.ts` | `src/lib/completeness.test.ts` | 9129d78 |
-| M | `lib/proposalForm.ts` | `src/lib/proposalForm.ts` | 9e1a027* |
-| M | `lib/slotRules.test.ts` | `src/lib/slotRules.test.ts` | 990c94a* |
-| UA | `pages/approval/CancelApprovedAction.tsx` | `src/features/approvals/CancelApprovedAction.tsx` | 52c0645 6864784 |
-| UU | `pages/landing.tsx` | `src/routes/index.tsx` | dfee568 1cb1d04 |
-| UU | `pages/peminjam/pinjam/index.tsx` | `src/routes/peminjam/pinjam/index.tsx` | dfee568 8c786c3 |
-| UU | `pages/peminjam/pinjam/proposal.tsx` | `src/routes/peminjam/pinjam/$documentId/proposal.tsx` | dfee568 a38c5dc 96d6c68 bf4ff86 01af214 7825977 d6377f3 9129d78 990c94a 9e1a027* |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
 | UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
-| M | `types/auth.ts` | `src/types/auth.ts` | 0df8a60 |
-| M | `types/calendar.ts` | `src/types/calendar.ts` | 5300319 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UA | `pages/approval/CancelApprovedAction.tsx` | `src/features/approvals/CancelApprovedAction.tsx` | 52c0645 6864784 |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UA | `pages/approval/CancelApprovedAction.tsx` | `src/features/approvals/CancelApprovedAction.tsx` | 52c0645 6864784 |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| UA | `pages/approval/CancelApprovedAction.tsx` | `src/features/approvals/CancelApprovedAction.tsx` | 52c0645 6864784 |
+| UA | `pages/approval/CancelApprovedAction.tsx` | `src/features/approvals/CancelApprovedAction.tsx` | 52c0645 6864784 |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| UD | `lib/completeness.test.ts` | `src/lib/completeness.test.ts` | 9129d78 |
+| UD | `lib/completeness.test.ts` | `src/lib/completeness.test.ts` | 9129d78 |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| UA | `pages/approval/CancelApprovedAction.tsx` | `src/features/approvals/CancelApprovedAction.tsx` | 52c0645 6864784 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| UU | `pages/peminjam/pinjam/show.tsx` | `src/routes/peminjam/pinjam/$documentId/index.tsx` | dfee568 |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
+| M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
 | M | `types/reservation.ts` | `src/types/reservation.ts` | a38c5dc 9e1a027* 0ddc0c8* |
 
 `*` = sudah di-port di 8ba7569 (hanya bagian kontrak form).
@@ -161,28 +161,27 @@ terdeteksi) tetap perlu dicek lewat bagian 1, misalnya
 
 | Spec `main` (`booking-web/e2e/`) | Spec Inertia (`booking-api/e2e/`) | Commit | Status |
 |---|---|---|---|
-| `access-matrix.spec.ts` | `access-matrix.spec.ts` | 0df8a60 | belum: masih role lama (`wadek2`, `manajer-tata-usaha`, `spv-sumberdaya` sebagai approver) |
+| `access-matrix.spec.ts` | `access-matrix.spec.ts` | 0df8a60 | sudah (ff350ca) |
 | `admin-manual-booking.spec.ts` | `admin-manual-booking.spec.ts` | 0ddc0c8 | sudah (8ba7569) |
 | `admin-policy.spec.ts` | `admin-policy.spec.ts` | 16666f7 | sudah (4c0b94c) |
-| `admin-rooms.spec.ts` | `admin-rooms.spec.ts` | 0df8a60 | belum: role pengelola ruang lama |
+| `admin-rooms.spec.ts` | `admin-rooms.spec.ts` | 0df8a60 | sudah (ff350ca) |
 | `admin-write.spec.ts` | `admin-write.spec.ts` | 16666f7 | sudah (4c0b94c) |
-| `approval-branches.spec.ts` | `approval-branches.spec.ts` | 0df8a60 | belum: alur cabang masih SPV → TU → Wadek2 |
+| `approval-branches.spec.ts` | `approval-branches.spec.ts` | 0df8a60 | sudah (ff350ca) |
 | `approval-flow.spec.ts` | `approval-flow.spec.ts` | 0df8a60 a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 | sebagian: role baru + nama organisasi (8ba7569); ringkasan di proposal (96d6c68) belum |
 | `calendar.spec.ts` | `calendar.spec.ts` | 9e3adc7 | sudah (37a2ca1, + e2e matriks) |
-| `cancellation.spec.ts` | `cancellation.spec.ts` | a4d7bc2 0ddc0c8 | sebagian (nama organisasi) |
+| `cancellation.spec.ts` | `cancellation.spec.ts` | a4d7bc2 0ddc0c8 | sudah; ditambah tes pembatalan SPV (fd379ed) |
 | `cursor.spec.ts` | `cursor.spec.ts` | 9e3adc7 | sudah (Inertia sudah setara; tidak diubah) |
 | `dosen.spec.ts` | `dosen.spec.ts` | a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 | sebagian (nama organisasi, sifat kegiatan) |
 | `helpers/auth.ts` | `helpers/auth.ts` | 0df8a60 | sudah: role dev baru (8ba7569) |
 | `helpers/reservation.ts` | `helpers/reservation.ts` | a4d7bc2 9e1a027 0ddc0c8 | sudah untuk kontrak form (8ba7569) |
 | `motion.spec.ts` | `motion.spec.ts` | 9e3adc7 | sudah (37a2ca1; judul landing menunggu area U) |
-| `peminjam.spec.ts` | `peminjam.spec.ts` | d006fac | belum: login `wadek2` |
+| `peminjam.spec.ts` | `peminjam.spec.ts` | d006fac | sebagian: login `wadek1` (ff350ca); sisa d006fac area D |
 | `profile.spec.ts` | `profile.spec.ts` | d006fac | belum: dialog profil tanpa nama |
 | `proposal-flow.spec.ts` | `proposal-flow.spec.ts` | a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 | sebagian |
 | `reservation-flow.spec.ts` | `reservation-flow.spec.ts` | a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 | sebagian (nama organisasi, tanggal relatif) |
-| `roles.spec.ts` | `roles.spec.ts` | 0df8a60 d006fac | belum: role lama |
+| `roles.spec.ts` | `roles.spec.ts` | 0df8a60 d006fac | sebagian: role baru (ff350ca); sisa d006fac area D |
 
-Juga `e2e/dev-switcher.spec.ts` (khusus Inertia) memilih akun `wadek2`, yang
-sudah tidak di-seed.
+Juga `e2e/dev-switcher.spec.ts` (khusus Inertia): sudah pindah ke `wadek1` (ff350ca).
 
 Hasil e2e penuh setelah 8ba7569: lihat bagian 5.
 
