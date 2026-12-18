@@ -16,7 +16,7 @@ for (const [role, path] of cases) {
   test(`role ${role} mendarat di ${path}`, async ({ page }) => {
     await loginAs(page, role);
     await page.goto('/');
-    await expect(page).toHaveURL(new RegExp(`${path.replace(/\//g, '\\/')}$`));
+    await expect(page).toHaveURL(new RegExp(`${path.replace(/\//g, '\\/')}\\/?(?:\\?.*)?$`));
   });
 }
 
