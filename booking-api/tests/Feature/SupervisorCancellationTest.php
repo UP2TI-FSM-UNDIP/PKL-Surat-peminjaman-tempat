@@ -202,8 +202,7 @@ class SupervisorCancellationTest extends TestCase
             ->get('/spv-sumberdaya')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('approval/queue')
-                ->where('basePath', '/spv-sumberdaya'))
+                ->component('spv-sumberdaya/index'))
             ->viewData('page')['props'];
 
         $ids = collect($props['documents'])->pluck('id')->all();
