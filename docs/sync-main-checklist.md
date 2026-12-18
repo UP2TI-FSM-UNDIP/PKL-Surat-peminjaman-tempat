@@ -43,37 +43,37 @@ Sudah di fase 1:
 | 65b608d | Tabel pengguna adaptif tanpa scroll horizontal | `src/routes/admin/users/index.tsx` | `features/admin-users/UserTable.tsx` | U | sudah (bac6955, 07fcda9) |
 | 1cb1d04 | Patch production: tombol CampusExplorer di TopBar dan landing, dialog, profil hanya `nim_nip` | `src/components/common/CampusExplorer.tsx`, `src/components/ui/dialog.tsx`, `src/layouts/TopBar.tsx`, `src/routes/index.tsx`, `src/components/Auth/ProfileCompletionModal.tsx`, `src/services/auth.service.ts` | `components/common/CampusExplorer.tsx` (baru), `components/ui/Dialog.tsx`, layout top bar, `pages/landing.tsx`, `components/Auth/ProfileCompletion*.tsx` | U | sebagian (backend mengabaikan `name`; input nama di dialog profil masih tampil) |
 | 32b97b8 | `CAMPUS_SIM_URL` tidak diekspor (lint react-refresh) | `src/components/common/CampusExplorer.tsx` | `components/common/CampusExplorer.tsx` | U | belum |
-| a0092a9 | Palet warna status seragam | `src/index.css`, `src/components/DocumentStatusBadge.tsx`, `src/components/common/DocumentTimeline.tsx`, `src/features/bookings/{BookingCalendar,CalendarEventModal,DayBookingsModal,StatusBadge,calendarStatus(.test)}.ts(x)`, `src/routes/peminjam/index.tsx` | `resources/css/app.css`, file padanan di `components/`, `features/bookings/`, `pages/peminjam/index.tsx` | B | belum |
-| 5300319 | Status "Diproses" di kalender | `src/features/bookings/{BookingCalendar.tsx,calendarStatus.ts,calendarStatus.test.ts}`, `src/types/calendar.ts` | `features/bookings/BookingCalendar.tsx`, `features/bookings/calendarStatus.ts`, `types/calendar.ts` | B | sebagian (backend mengirim status; UI belum) |
+| a0092a9 | Palet warna status seragam | `src/index.css`, `src/components/DocumentStatusBadge.tsx`, `src/components/common/DocumentTimeline.tsx`, `src/features/bookings/{BookingCalendar,CalendarEventModal,DayBookingsModal,StatusBadge,calendarStatus(.test)}.ts(x)`, `src/routes/peminjam/index.tsx` | `resources/css/app.css`, file padanan di `components/`, `features/bookings/`, `pages/peminjam/index.tsx` | B | sudah (4818b9c; token kalender lama jadi alias palet terpadu) |
+| 5300319 | Status "Diproses" di kalender | `src/features/bookings/{BookingCalendar.tsx,calendarStatus.ts,calendarStatus.test.ts}`, `src/types/calendar.ts` | `features/bookings/BookingCalendar.tsx`, `features/bookings/calendarStatus.ts`, `types/calendar.ts` | B | sudah (5b9d2f8) |
 | 0df8a60 | Alur persetujuan Staff Akademik → Supervisor Akademik → Wadek 1 | `src/features/approvals/routes.ts`, `src/layouts/menu-config.ts`, `src/lib/{borrowerRoles,roleRoutes}.ts`, `src/routes/{staff-akademik,spv-akademik,wadek1}/*`, `src/types/auth.ts`, e2e | `config/navigation.php`, `Web/ApprovalController`, `lib/borrowerRoles.ts`, `types/auth.ts`, e2e | A | sebagian (route, menu, dan RoleHome di 4a1cd69; `lib/borrowerRoles.ts` dan `types/auth.ts` belum) |
 | 49819f4 | Halaman pembatalan peminjaman disetujui untuk SPV Sumberdaya | `src/routes/spv-sumberdaya/index.tsx`, `src/services/reservation.service.ts`, `src/layouts/menu-config.ts` | halaman baru `pages/spv-sumberdaya/index.tsx` (props `documents` dari `CancellationController@index`) | A | sebagian (route web `/spv-sumberdaya` merender `approval/queue` generik) |
-| c5dec68 | Tipe ruang LAPANGAN | `src/features/rooms/components/RoomEditWarnings.tsx`, `src/services/room.service.ts` | `features/rooms/RoomEditWarnings.tsx`, `types/room*.ts`, opsi tipe di `features/rooms/RoomForm.tsx` | B | belum (backend menerima LAPANGAN) |
-| 8bdc791 | Tampilan kalender per ruang | `src/features/bookings/BookingCalendar.tsx` | `features/bookings/BookingCalendar.tsx` (data dari props Inertia, bukan `bookingService`) | B | belum |
+| c5dec68 | Tipe ruang LAPANGAN | `src/features/rooms/components/RoomEditWarnings.tsx`, `src/services/room.service.ts` | `features/rooms/RoomEditWarnings.tsx`, `types/room*.ts`, opsi tipe di `features/rooms/RoomForm.tsx` | B | sudah (1cf94b1) |
+| 8bdc791 | Tampilan kalender per ruang | `src/features/bookings/BookingCalendar.tsx` | `features/bookings/BookingCalendar.tsx` (data dari props Inertia, bukan `bookingService`) | B | sudah (362673e; di main akhirnya diganti matriks ruang, bukan RoomPicker) |
 | 62dbd91 | Breakpoint, padding kolom, seleksi teks tabel pengguna | `src/routes/admin/users/index.tsx` | `features/admin-users/UserTable.tsx` | U | belum (cek terhadap 980ff2f) |
 | a38c5dc | Tampilkan nama file proposal yang sudah diunggah | `src/routes/peminjam/pinjam/$documentId/proposal.tsx`, `src/types/reservation.ts` | `pages/peminjam/pinjam/proposal.tsx`, `types/reservation.ts` | C | belum |
 | 96d6c68 | Ringkasan digabung ke halaman proposal | `.../proposal.tsx`, `.../ringkasan.tsx` | `pages/peminjam/pinjam/proposal.tsx`, `pages/peminjam/pinjam/ringkasan.tsx` (+ route web) | C | belum |
-| bf4ff86 | Status kosong kalender ruang, guard `matchMedia` | `src/features/bookings/BookingCalendar.tsx`, `src/routes/admin/users/index.tsx`, `.../proposal.tsx` | `features/bookings/BookingCalendar.tsx`, `pages/peminjam/pinjam/proposal.tsx` | B | belum |
-| ac24078 | Matriks ketersediaan ruang | `src/features/bookings/{RoomAvailabilityMatrix.tsx,roomAvailability.ts,roomAvailability.test.ts}`, `BookingCalendar.tsx` | `features/bookings/RoomAvailabilityMatrix.tsx` (baru), `features/bookings/roomAvailability.ts` (baru) | B | belum (SPA memakai `roomService.getRooms` + `bookingService.getCalendar`; di Inertia perlu props rooms aktif + kalender per rentang, mis. partial reload) |
+| bf4ff86 | Status kosong kalender ruang, guard `matchMedia` | `src/features/bookings/BookingCalendar.tsx`, `src/routes/admin/users/index.tsx`, `.../proposal.tsx` | `features/bookings/BookingCalendar.tsx`, `pages/peminjam/pinjam/proposal.tsx` | B | sebagian (status kosong ruang ikut matriks 362673e; guard `matchMedia` UserTable (U) dan label proposal (C) belum) |
+| ac24078 | Matriks ketersediaan ruang | `src/features/bookings/{RoomAvailabilityMatrix.tsx,roomAvailability.ts,roomAvailability.test.ts}`, `BookingCalendar.tsx` | `features/bookings/RoomAvailabilityMatrix.tsx` (baru), `features/bookings/roomAvailability.ts` (baru) | B | sudah (032b3ba prop `availability` optional + partial reload, 362673e komponen) |
 | 01af214 | Seret dan lepas file proposal | `.../proposal.tsx` | `pages/peminjam/pinjam/proposal.tsx` (pakai `components/common/FileDropZone`) | C | belum |
-| 7825977 | Alur ketersediaan ruang dan validasi file proposal | `RoomAvailabilityMatrix.tsx`, `roomAvailability(.test).ts`, `BookingCalendar.tsx`, `.../proposal.tsx` | idem | B, C | belum |
-| 7493279 | Tinggi filter, kolom matriks bisa diubah lebarnya | `src/features/bookings/RoomAvailabilityMatrix.tsx` | `features/bookings/RoomAvailabilityMatrix.tsx` | B | belum |
-| 0c1f561 | Lapisan, aksesibilitas, pegangan lebar kolom | idem | idem | B | belum |
-| 33e28d5 | Tinggi trek timeline, lebar tabel ketersediaan | idem | idem | B | belum |
+| 7825977 | Alur ketersediaan ruang dan validasi file proposal | `RoomAvailabilityMatrix.tsx`, `roomAvailability(.test).ts`, `BookingCalendar.tsx`, `.../proposal.tsx` | idem | B, C | sebagian (bagian matriks sudah di 362673e; validasi file proposal milik C) |
+| 7493279 | Tinggi filter, kolom matriks bisa diubah lebarnya | `src/features/bookings/RoomAvailabilityMatrix.tsx` | `features/bookings/RoomAvailabilityMatrix.tsx` | B | sudah (362673e) |
+| 0c1f561 | Lapisan, aksesibilitas, pegangan lebar kolom | idem | idem | B | sudah (362673e) |
+| 33e28d5 | Tinggi trek timeline, lebar tabel ketersediaan | idem | idem | B | sudah (362673e) |
 | e7a0d17 | Simpan reservasi diarahkan ke daftar pengajuan + toast | `src/routes/peminjam/pinjam/baru.tsx` | `Web/Peminjam/ReservationController@store` redirect + `pages/peminjam/pinjam/baru.tsx` | C | belum (sekarang redirect ke `/proposal`; e2e mengandalkan itu) |
 | d01d78d | Validasi real-time form reservasi, teks ringkas | `src/features/bookings/{ReservationWizardForm,SlotEditor}.tsx` | `features/bookings/ReservationWizardForm.tsx`, `features/bookings/SlotEditor.tsx` | C | belum |
 | d6377f3 | Validasi real-time proposal, kartu kelengkapan dihapus | `.../proposal.tsx` | `pages/peminjam/pinjam/proposal.tsx` | C | belum |
 | 9129d78 | Simpan draf proposal tanpa validasi, PDF wajib; `lib/completeness` dihapus | `src/lib/completeness(.test).ts`, `.../proposal.tsx` | `lib/completeness.ts` (hapus), `pages/peminjam/pinjam/proposal.tsx`, `pages/peminjam/pinjam/ringkasan.tsx` | C | belum (label `event_nature` sudah dihapus di 8ba7569) |
 | 33bf203 | Tunda error baris slot kosong, sinkron tanggal aturan | `ReservationWizardForm.tsx`, `SlotEditor.tsx` | idem | C | belum |
-| 6755aba | Bulatkan lebar resizer kolom matriks | `RoomAvailabilityMatrix.tsx` | idem | B | belum |
+| 6755aba | Bulatkan lebar resizer kolom matriks | `RoomAvailabilityMatrix.tsx` | idem | B | sudah (362673e) |
 | 990c94a | Hapus teks petunjuk draf proposal; kunci tanggal tes slotRules | `src/lib/slotRules.test.ts`, `.../proposal.tsx` | `lib/slotRules.test.ts`, `pages/peminjam/pinjam/proposal.tsx` | C | sebagian (tes sudah di 8ba7569; teks petunjuk belum) |
 | a4d7bc2 | e2e alur reservasi, proposal, persetujuan | e2e | lihat bagian 3 | D | sebagian |
-| 9e3adc7 | e2e kalender, kursor, landing | e2e | lihat bagian 3 | D | belum |
+| 9e3adc7 | e2e kalender, kursor, landing | e2e | lihat bagian 3 | D | sudah untuk `calendar`, `cursor`, `motion` (37a2ca1; judul landing "Peminjaman Ruang" menunggu port landing area U) |
 | d006fac | e2e filter pengajuan, dialog profil, rute role | e2e | lihat bagian 3 | D | belum |
-| 16666f7 | e2e form ruang admin, tanggal relatif | e2e | lihat bagian 3 | D | belum |
+| 16666f7 | e2e form ruang admin, tanggal relatif | e2e | lihat bagian 3 | D | sudah (4c0b94c) |
 | cca5946 | Teks slot kosong mengikuti mode | `ReservationWizardForm.tsx` | idem | C | belum |
 | 8c786c3 | Tombol Lengkapi sejajar badge status | `src/routes/peminjam/pinjam/index.tsx` | `pages/peminjam/pinjam/index.tsx` | C | belum |
-| 4d69e5e | Kolom Hari kosong di matriks dihapus | `RoomAvailabilityMatrix.tsx`, `roomAvailability(.test).ts` | idem | B | belum |
-| d888f14 | Garis kanan ganda kolom tanggal terakhir | `RoomAvailabilityMatrix.tsx` | idem | B | belum |
+| 4d69e5e | Kolom Hari kosong di matriks dihapus | `RoomAvailabilityMatrix.tsx`, `roomAvailability(.test).ts` | idem | B | sudah (362673e) |
+| d888f14 | Garis kanan ganda kolom tanggal terakhir | `RoomAvailabilityMatrix.tsx` | idem | B | sudah (362673e) |
 | 9e1a027 | Hapus field Sifat kegiatan | `ReservationDetail.tsx`, `proposalForm.types.ts`, `src/lib/proposalForm.ts`, `.../proposal.tsx`, `src/types/reservation.ts`, e2e | idem | C | sudah (8ba7569) |
 | 0ddc0c8 | Field Nama organisasi | `ReservationWizardForm.tsx`, `reservationForm.types.ts`, `ReservationDetail.tsx`, `ReservationSummaryCard.tsx`, `src/types/reservation.ts`, e2e | idem | C | sudah (8ba7569) |
 | f71fd80 | Panel keputusan di atas detail di layar sempit | `src/features/approvals/ApprovalDetailPage.tsx` | `pages/approval/show.tsx` | A | belum |
@@ -92,7 +92,7 @@ Sudah di fase 1:
 | Role pengelola ruang `/api/admin/rooms` | `/admin/rooms` web untuk `admin`, `staff-akademik`, `spv-akademik`, `wadek1`, `spv-sumberdaya` | — |
 | Approver `/api/{staff-akademik,spv-akademik,wadek1}` | Route web `/{role}`, `/{role}/riwayat`, `/{role}/{id}` | — |
 | `complete` booking admin-only | Sudah admin-only di web | — |
-| `GET /api/rooms`, `GET /api/bookings/calendar` (matriks, kalender per ruang) | Tidak ada API; kalender lewat props halaman | Props/partial reload untuk matriks (B: ac24078, 8bdc791) |
+| `GET /api/rooms`, `GET /api/bookings/calendar` (matriks, kalender per ruang) | Prop optional `availability` (`availability_from`/`availability_to`, maks. 31 hari) di `/peminjam` dan `/admin` | — (032b3ba) |
 | `PUT /api/profile` hanya `nim_nip` | Web `/profile` mengabaikan `name` | Hapus input nama di dialog profil (U: 1cb1d04) |
 
 ## 3. File yang dikembalikan ke `feat/inertia` saat merge
@@ -163,18 +163,18 @@ terdeteksi) tetap perlu dicek lewat bagian 1, misalnya
 |---|---|---|---|
 | `access-matrix.spec.ts` | `access-matrix.spec.ts` | 0df8a60 | belum: masih role lama (`wadek2`, `manajer-tata-usaha`, `spv-sumberdaya` sebagai approver) |
 | `admin-manual-booking.spec.ts` | `admin-manual-booking.spec.ts` | 0ddc0c8 | sudah (8ba7569) |
-| `admin-policy.spec.ts` | `admin-policy.spec.ts` | 16666f7 | belum (tanggal relatif) |
+| `admin-policy.spec.ts` | `admin-policy.spec.ts` | 16666f7 | sudah (4c0b94c) |
 | `admin-rooms.spec.ts` | `admin-rooms.spec.ts` | 0df8a60 | belum: role pengelola ruang lama |
-| `admin-write.spec.ts` | `admin-write.spec.ts` | 16666f7 | belum (form ruang admin, tanggal relatif) |
+| `admin-write.spec.ts` | `admin-write.spec.ts` | 16666f7 | sudah (4c0b94c) |
 | `approval-branches.spec.ts` | `approval-branches.spec.ts` | 0df8a60 | belum: alur cabang masih SPV → TU → Wadek2 |
 | `approval-flow.spec.ts` | `approval-flow.spec.ts` | 0df8a60 a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 | sebagian: role baru + nama organisasi (8ba7569); ringkasan di proposal (96d6c68) belum |
-| `calendar.spec.ts` | `calendar.spec.ts` | 9e3adc7 | belum |
+| `calendar.spec.ts` | `calendar.spec.ts` | 9e3adc7 | sudah (37a2ca1, + e2e matriks) |
 | `cancellation.spec.ts` | `cancellation.spec.ts` | a4d7bc2 0ddc0c8 | sebagian (nama organisasi) |
-| `cursor.spec.ts` | `cursor.spec.ts` | 9e3adc7 | belum |
+| `cursor.spec.ts` | `cursor.spec.ts` | 9e3adc7 | sudah (Inertia sudah setara; tidak diubah) |
 | `dosen.spec.ts` | `dosen.spec.ts` | a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 | sebagian (nama organisasi, sifat kegiatan) |
 | `helpers/auth.ts` | `helpers/auth.ts` | 0df8a60 | sudah: role dev baru (8ba7569) |
 | `helpers/reservation.ts` | `helpers/reservation.ts` | a4d7bc2 9e1a027 0ddc0c8 | sudah untuk kontrak form (8ba7569) |
-| `motion.spec.ts` | `motion.spec.ts` | 9e3adc7 | belum |
+| `motion.spec.ts` | `motion.spec.ts` | 9e3adc7 | sudah (37a2ca1; judul landing menunggu area U) |
 | `peminjam.spec.ts` | `peminjam.spec.ts` | d006fac | belum: login `wadek2` |
 | `profile.spec.ts` | `profile.spec.ts` | d006fac | belum: dialog profil tanpa nama |
 | `proposal-flow.spec.ts` | `proposal-flow.spec.ts` | a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 | sebagian |
