@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
+import { pickDate } from './helpers/date-picker';
 import { createTwoSlotDraft } from './helpers/reservation';
 
 test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async ({ page }) => {
@@ -28,27 +29,32 @@ test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async (
   }
 
   await expect(events.first()).toBeVisible();
-  // Bandingkan warna terkomputasi, bukan teks variabel CSS (format oklch bisa berbeda).
-  const reservationColor = await page.evaluate(() => {
-    const probe = document.createElement('span');
-    probe.style.backgroundColor = 'var(--status-reservation)';
-    document.body.appendChild(probe);
-    const color = getComputedStyle(probe).backgroundColor;
-    probe.remove();
-    return color;
-  });
-  await expect(events.first().locator('.fsm-event-dot')).toHaveCSS(
-    'background-color',
-    reservationColor,
-  );
+  // Status reservasi memakai warna pink pada garis kiri event.
+  await expect(events.first()).toHaveCSS('border-left-color', 'rgb(236, 72, 153)');
   await events.first().click();
 
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: purpose })).toBeVisible();
   await expect(dialog.getByText('F104', { exact: false }).first()).toBeVisible();
   await expect(dialog.getByRole('row').filter({ hasText: 'F104' })).toHaveCount(2);
-  await expect(dialog.getByText('Rangkuman slot')).toBeVisible();
+  await expect(dialog.getByText('Proposal belum lengkap')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Lengkapi pengajuan' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Tutup' }).click();
+
+  // Dua slot dibuat pada tanggal berbeda; pastikan event tanggal kedua juga tampil.
+  const targetSecond = new Date(`${dates.o}T00:00:00`);
+  const secondMonthDiff =
+    (targetSecond.getFullYear() - target.getFullYear()) * 12 +
+    targetSecond.getMonth() - target.getMonth();
+  for (let index = 0; index < secondMonthDiff; index += 1) {
+    await page.locator('.fc-next-button').click();
+  }
+  await expect(
+    page.locator(`.fc-daygrid-day[data-date="${dates.o}"] .fc-event`, { hasText: purpose }),
+  ).toBeVisible();
+  for (let index = 0; index < secondMonthDiff; index += 1) {
+    await page.locator('.fc-prev-button').click();
+  }
 
   const filter = page.locator('button[aria-pressed]').filter({ hasText: 'Reservasi' });
   await filter.click();
@@ -59,6 +65,48 @@ test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async (
   await page
     .locator(`.fc-daygrid-day[data-date="${dates.g}"] .fc-daygrid-day-number`)
     .click();
-  await expect(page.getByRole('heading', { name: 'Pilih Jenis Pengajuan' })).toBeVisible();
-  await expect(page.getByRole('dialog').getByText('Reservasi', { exact: true })).toBeVisible();
+  const dateDialog = page.getByRole('dialog');
+  await expect(
+    dateDialog.getByRole('heading', { name: 'Pilih jenis pengajuan' }),
+  ).toBeVisible();
+  const expectedDate = new Date(`${dates.g}T00:00:00`).toLocaleDateString('id-ID', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+  await expect(dateDialog.getByText(expectedDate)).toBeVisible();
+  await dateDialog.getByRole('button', { name: /Reservasi/ }).click();
+  await expect(page).toHaveURL(/\/peminjam\/pinjam\/baru\?/);
+  await expect(page.getByLabel('Tanggal')).toHaveValue(dates.g);
+});
+
+test('matriks ketersediaan ruang memuat jadwal per ruang dan tanggal', async ({ page }) => {
+  const dates = bookingDates(test.info().retry);
+  const suffix = test.info().retry ? ` #${test.info().retry}` : '';
+  const purpose = `Matrix Test${suffix}`;
+  await loginAs(page, 'peminjam');
+
+  await createTwoSlotDraft(page.request, {
+    purpose,
+    date: dates.h,
+    secondDate: dates.i,
+  });
+
+  await page.goto('/peminjam/');
+  await page.getByRole('button', { name: 'Ruang', exact: true }).click();
+  // Rentang awal hari ini; data datang dari partial reload prop `availability`.
+  await expect(page.getByText(/ruang kosong di seluruh rentang/)).toBeVisible();
+
+  await pickDate(page, 'Tanggal Dari', dates.h);
+  await pickDate(page, 'Tanggal Sampai', dates.i);
+
+  const row = page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: /F104/ }) });
+  const booked = row.locator(`button[title*="${purpose}"]`);
+  await expect(booked).toHaveCount(2);
+  await expect(booked.first()).toContainText('1 jadwal');
+
+  await booked.first().click();
+  await page.getByRole('dialog').getByText(purpose).click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: purpose })).toBeVisible();
 });

@@ -46,9 +46,11 @@ test('checkbox menampilkan animasi check-pop', async ({ page }) => {
   await expect(checkbox.locator('[data-slot="checkbox-indicator"]')).toHaveCSS('animation-name', 'check-pop');
 });
 
-test('landing memakai roll link', async ({ page }) => {
+test('landing menampilkan judul dan roll link', async ({ page }) => {
   await page.goto('/');
 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Pinjam ruang');
-  await expect(page.locator('.roll-link')).toHaveCount(1);
+  const rollLink = page.locator('.roll-link');
+  await expect(rollLink).toHaveCount(1);
+  await expect(rollLink).toContainText('Masuk dengan SSO UNDIP');
 });
