@@ -89,8 +89,9 @@ test('matriks ketersediaan ruang memuat jadwal per ruang dan tanggal', async ({ 
 
   await createTwoSlotDraft(page.request, {
     purpose,
-    date: dates.h,
-    secondDate: dates.i,
+    // Offset s/t khusus tes ini: draft F104 di tanggal spec lain membuat slot mereka bentrok.
+    date: dates.s,
+    secondDate: dates.t,
   });
 
   await page.goto('/peminjam/');
@@ -98,8 +99,8 @@ test('matriks ketersediaan ruang memuat jadwal per ruang dan tanggal', async ({ 
   // Rentang awal hari ini; data datang dari partial reload prop `availability`.
   await expect(page.getByText(/ruang kosong di seluruh rentang/)).toBeVisible();
 
-  await pickDate(page, 'Tanggal Dari', dates.h);
-  await pickDate(page, 'Tanggal Sampai', dates.i);
+  await pickDate(page, 'Tanggal Dari', dates.s);
+  await pickDate(page, 'Tanggal Sampai', dates.t);
 
   const row = page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: /F104/ }) });
   const booked = row.locator(`button[title*="${purpose}"]`);
