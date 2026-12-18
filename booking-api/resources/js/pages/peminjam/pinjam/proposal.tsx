@@ -11,6 +11,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Callout } from '@/components/ui/callout';
 import type { ReactNode } from 'react';
+import { FileText } from 'lucide-react';
+import { FileDropZone } from '@/components/common/FileDropZone';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
@@ -36,6 +38,7 @@ function formatFileSize(bytes?: number | null): string | null {
 export default function ProposalPage({ document, summary }: Props) {
   const documentId = documentKey(document);
   const [file, setFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [open, setOpen] = useState(false);
@@ -186,32 +189,26 @@ export default function ProposalPage({ document, summary }: Props) {
 
           <section className={sectionClass}>
             <SectionTitle step={3} title="Proposal PDF" description="PDF, maks. 20 MB." />
-            <label
-              htmlFor="proposal"
-              className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-black/15 bg-muted/50 p-4 transition-colors hover:bg-muted"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#ff3b30] text-[0.625rem] font-bold text-white">PDF</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[0.875rem] font-semibold">
-                  {file ? file.name : document.file_proposal ? (savedProposalName || 'Proposal PDF tersimpan') : 'Pilih file proposal'}
-                </span>
-                <span className="block text-[0.8125rem] text-muted-foreground">
-                  {file ? (
-                    `${(file.size / 1024 / 1024).toFixed(2)} MB · akan diunggah saat disimpan`
-                  ) : document.file_proposal && savedProposalName ? (
-                    <>
-                      {savedProposalSize ? `${savedProposalSize} · ` : ''}
-                      <span className="font-medium text-green-700">Terunggah</span>
-                    </>
-                  ) : 'Klik untuk memilih file PDF'}
-                </span>
-              </span>
-              <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[0.8125rem] font-medium ring-1 ring-black/[0.08]">{file || document.file_proposal ? 'Ganti' : 'Pilih'}</span>
-            </label>
-            <input id="proposal" aria-label="Proposal PDF (maks. 20 MB)" type="file" accept="application/pdf" className="sr-only" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setDirty(true); }} />
+            <FileDropZone
+              id="proposal"
+              accept="application/pdf,.pdf"
+              maxSizeMb={20}
+              typeError="Hanya file PDF yang diperbolehkan."
+              title={document.file_proposal ? 'Ganti file proposal' : 'Pilih file proposal'}
+              hint="Klik untuk memilih file PDF, atau seret file ke sini"
+              file={file}
+              error={fileError}
+              disabled={processing}
+              onError={(message) => setFileError(message || null)}
+              onFile={(next) => { setFile(next); setFileError(null); setDirty(true); }}
+              onClear={() => setFile(null)}
+            />
             {!file && document.file_proposal && (
-              <div className="flex justify-end">
-                <a href={appPath(`/documents/${documentId}/file/proposal`)} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-primary underline underline-offset-2">Lihat</a>
+              <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
+                <FileText className="size-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{savedProposalName || 'Proposal PDF tersimpan'}</span>
+                <span className="shrink-0 text-xs">{savedProposalSize ? `${savedProposalSize} · ` : ''}Terunggah</span>
+                <a href={appPath(`/documents/${documentId}/file/proposal`)} target="_blank" rel="noopener noreferrer" className="shrink-0 text-xs font-medium text-primary underline underline-offset-2">Lihat</a>
               </div>
             )}
           </section>

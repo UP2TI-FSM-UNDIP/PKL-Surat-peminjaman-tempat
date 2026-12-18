@@ -114,8 +114,7 @@ test.describe('reservasi multi-slot', () => {
       mimeType: 'text/plain',
       buffer: Buffer.from('bukan pdf'),
     });
-    await page.getByRole('button', { name: 'Simpan draf' }).click();
-    await expect(page.getByText(/Gagal menyimpan proposal|pdf/i).first()).toBeVisible();
+    await expect(page.getByText('Hanya file PDF yang diperbolehkan.')).toBeVisible();
   });
 
   test('slot yang sudah dipesan ditolak dan tidak membuat booking kedua', async ({ page }) => {
