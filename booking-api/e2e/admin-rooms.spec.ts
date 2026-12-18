@@ -37,7 +37,7 @@ test('detail dan edit ruang menampilkan data ruang', async ({ page }) => {
   await expect(edit.getByLabel('Kode ruangan')).toHaveValue('F104');
 });
 
-for (const role of ['wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'] as const) {
+for (const role of ['staff-akademik', 'spv-akademik', 'wadek1', 'spv-sumberdaya'] as const) {
   test(`${role} dapat membuka manajemen ruang`, async ({ page }) => {
     await loginAs(page, role);
     await page.goto('/admin/rooms');

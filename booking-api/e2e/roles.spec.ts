@@ -4,8 +4,9 @@ import { loginAs, loginWithoutRole } from './helpers/auth';
 // Approver dan admin juga meminjam; approver mendarat di beranda peminjam (RoleHome).
 const cases = [
   ['admin', '/admin'],
-  ['wadek2', '/peminjam'],
-  ['manajer-tata-usaha', '/peminjam'],
+  ['staff-akademik', '/peminjam'],
+  ['spv-akademik', '/peminjam'],
+  ['wadek1', '/peminjam'],
   ['spv-sumberdaya', '/peminjam'],
   ['peminjam', '/peminjam'],
   ['dosen', '/peminjam'],
