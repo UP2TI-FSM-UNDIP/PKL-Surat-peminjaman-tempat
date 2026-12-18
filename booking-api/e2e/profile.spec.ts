@@ -17,7 +17,8 @@ test('melengkapi profil hanya NIM/NIP dengan nama terkunci dari SSO', async ({ p
   await dialog.getByLabel('NIM/NIP').fill('21040120140099');
   await dialog.getByRole('button', { name: 'Simpan' }).click();
 
-  await expect(page).toHaveURL(/\/peminjam\/?$/);
+  // Kalender beranda menambah ?from=&to= rentang grid setelah mount.
+  await expect(page).toHaveURL(/\/peminjam\/?(?:\?.*)?$/);
   await expect(page.getByText('Lengkapi Profil Anda')).toBeHidden();
   await expect(page.locator('input[placeholder="Unit"]')).toHaveCount(0);
 });
