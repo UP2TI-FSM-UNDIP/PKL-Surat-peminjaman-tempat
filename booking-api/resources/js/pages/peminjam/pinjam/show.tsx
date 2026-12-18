@@ -13,6 +13,7 @@ import { ReservationDetail, detailPanel } from '@/features/bookings/ReservationD
 import { formatDateShort } from '@/lib/date';
 import { ChevronLeft } from 'lucide-react';
 import { BookingQr } from '@/features/bookings/BookingQr';
+import { toast } from 'sonner';
 
 interface Props {
   document: Document<ReservationContent>;
@@ -31,6 +32,10 @@ export default function DetailPage({ document, summary }: Props) {
       onStart: () => setCancelling(true),
       onFinish: () => setCancelling(false),
       onSuccess: () => setCancelOpen(false),
+      onError: (errors) => {
+        setCancelOpen(false);
+        toast.error(Object.values(errors)[0] || 'Gagal membatalkan reservasi.');
+      },
     });
 
   const terminalReason = [...(document.logs ?? [])]

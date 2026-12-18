@@ -66,3 +66,19 @@ test('SPV Sumber Daya membatalkan peminjaman yang sudah disetujui', async ({ pag
   await expect(page.getByRole('row').filter({ hasText: purpose })).toHaveCount(0);
   expect(await documentStatus(request, doc.key)).toBe('CANCELLED');
 });
+
+test('pembatalan yang ditolak server menampilkan toast error dan menutup dialog', async ({ page }) => {
+  const dates = bookingDates(test.info().retry);
+  const purpose = `Batal Gagal${test.info().retry ? ` #${test.info().retry}` : ''}`;
+  await loginAs(page, 'peminjam');
+  const { key } = await createDraftReservation(page.request, { purpose, date: dates.m });
+
+  await page.goto(`/peminjam/pinjam/${key}`);
+  await page.getByRole('button', { name: 'Batalkan' }).click();
+  // Alasan > 500 karakter ditolak validasi server (422 Inertia).
+  await page.getByLabel('Alasan (opsional)').fill('x'.repeat(501));
+  await page.getByRole('button', { name: 'Ya, batalkan' }).click();
+  await expect(page.getByText(/reason|alasan/i).filter({ hasText: '500' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Draft', { exact: true })).toBeVisible();
+});
