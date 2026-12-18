@@ -49,6 +49,6 @@ test('checkbox menampilkan animasi check-pop', async ({ page }) => {
 test('landing memakai roll link', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pinjam ruang');
+  await expect(page.getByRole('heading', { level: 1, name: 'Peminjaman Ruang' })).toBeVisible();
   await expect(page.locator('.roll-link')).toHaveCount(1);
 });
