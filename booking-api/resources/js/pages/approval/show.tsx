@@ -19,8 +19,14 @@ interface Props {
 
 export default function ApprovalDetailPage({ basePath, document, summary }: Props) {
   const user = useAuthUser();
-  const canAct = document.status === 'IN_PROGRESS' && document.current_holder_id === user?.id;
   const firstSlot = summary.slots[0];
+  const decision = document.status === 'IN_PROGRESS' && document.current_holder_id === user?.id && (
+      <section className={panel}>
+        <h2 className="font-semibold tracking-tight text-[0.9375rem]">Keputusan Anda</h2>
+        <p className="mt-1 mb-4 text-[0.8125rem] text-muted-foreground">Pengajuan ini menunggu persetujuan Anda.</p>
+        <ApprovalActions basePath={basePath} documentId={documentKey(document)} />
+      </section>
+    );
 
   return (
     <RoleLayout>
@@ -44,17 +50,14 @@ export default function ApprovalDetailPage({ basePath, document, summary }: Prop
         </div>
       </div>
 
+      {/* Layar sempit (mis. split screen): keputusan di atas detail agar tidak tenggelam di bawah. */}
+      {decision && <div className="lg:hidden">{decision}</div>}
+
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <ReservationDetail document={document} summary={summary} />
 
         <div className="flex flex-col gap-3 sm:gap-4 lg:sticky lg:top-24">
-          {canAct && (
-            <section className={panel}>
-              <h2 className="font-semibold tracking-tight text-[0.9375rem]">Keputusan Anda</h2>
-              <p className="mt-1 mb-4 text-[0.8125rem] text-muted-foreground">Pengajuan ini menunggu persetujuan Anda.</p>
-              <ApprovalActions basePath={basePath} documentId={documentKey(document)} />
-            </section>
-          )}
+          {decision && <div className="hidden lg:block">{decision}</div>}
           <section className={panel}>
             <h2 className="mb-4 font-semibold tracking-tight text-[0.9375rem]">Riwayat & alur</h2>
             <DocumentTimeline document={document} />
