@@ -37,13 +37,12 @@ export default function Landing() {
 
       <main className='mx-auto grid min-h-0 w-full max-w-6xl flex-1 items-center gap-8 px-6 py-6 md:grid-cols-2 md:gap-12'>
         <section className='text-center md:text-left animate-in fade-in slide-in-from-bottom-2 duration-700'>
-          <p className='text-sm font-semibold text-primary'>Peminjaman Ruang FSM</p>
+          <p className='text-sm font-semibold text-primary'>Fakultas Sains dan Matematika UNDIP</p>
           <h1 className='mt-3 font-semibold leading-[1.05] tracking-[-0.03em] text-foreground text-[2.75rem] lg:text-[3.5rem]'>
-            Pinjam ruang dan fasilitas,
-            <span className='text-muted-foreground'> tanpa ribet.</span>
+            Peminjaman Ruang
           </h1>
           <p className='mx-auto mt-4 max-w-md text-[0.9375rem] leading-relaxed text-muted-foreground md:mx-0 lg:text-[1.0625rem]'>
-            Reservasi, pengajuan proposal, dan persetujuan peminjaman ruang Fakultas Sains dan Matematika UNDIP dalam satu tempat.
+            Ajukan dan pantau peminjaman ruang secara daring.
           </p>
           <div className='mt-7'>
             <Button size='lg' onClick={handleLogin} className='w-full sm:w-auto'>

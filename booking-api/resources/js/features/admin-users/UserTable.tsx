@@ -40,7 +40,10 @@ const BREAKPOINT_QUERY: Record<Breakpoint, string> = {
   '2xl': '(min-width: 96rem)',
 };
 
+const hasMatchMedia = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function';
+
 const subscribeBreakpointChange = (onChange: () => void) => {
+  if (!hasMatchMedia()) return () => {};
   const mediaQueries = Object.values(BREAKPOINT_QUERY).map((query) => window.matchMedia(query));
   mediaQueries.forEach((mediaQuery) => mediaQuery.addEventListener('change', onChange));
   return () => mediaQueries.forEach((mediaQuery) => mediaQuery.removeEventListener('change', onChange));
@@ -53,7 +56,9 @@ const subscribeBreakpointChange = (onChange: () => void) => {
  */
 const useVisibleColumnCount = () =>
   useSyncExternalStore(subscribeBreakpointChange, () =>
-    2 + Object.values(COLUMN_BREAKPOINT).filter((bp) => window.matchMedia(BREAKPOINT_QUERY[bp]).matches).length,
+    hasMatchMedia()
+      ? 2 + Object.values(COLUMN_BREAKPOINT).filter((bp) => window.matchMedia(BREAKPOINT_QUERY[bp]).matches).length
+      : 2,
   );
 
 const formatTanggal = (value: string) => new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
