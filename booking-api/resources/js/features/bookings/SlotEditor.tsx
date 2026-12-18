@@ -21,9 +21,12 @@ interface Props {
   availability?: Record<number, boolean>;
   /** Aturan tanggal sedang dimuat; di mode "1 tanggal, banyak ruang", pilihan ruang menunggu ini selesai. */
   rulesLoading: boolean;
+  /** Baris yang sudah disentuh; error tanggal/ruang kosong baru tampil setelahnya. */
+  onRowTouch: (index: number) => void;
+  onRowRemove: (index: number) => void;
 }
 
-export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRows, rowErrors, availability, rulesLoading }: Props) {
+export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRows, rowErrors, availability, rulesLoading, onRowTouch, onRowRemove }: Props) {
   const { fields, append, remove } = useFieldArray({ control, name: 'slots' });
   const roomId = useWatch({ control, name: 'room_id' });
   const bookingDate = useWatch({ control, name: 'booking_date' });
@@ -100,8 +103,10 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
                         id={`slot-${index}-booking-date`}
                         min={todayIso()}
                         value={dateField.value}
-                        onChange={dateField.onChange}
+                        onChange={(value) => { dateField.onChange(value); onRowTouch(index); }}
+                        onBlur={() => { dateField.onBlur(); onRowTouch(index); }}
                         aria-label="Tanggal"
+                        aria-invalid={!!rowErrors[index]?.length || conflict}
                         isDateDisabled={weekendOnly ? isWeekday : undefined}
                         disabled={rowsLocked}
                         placeholder={rowsLocked ? 'Pilih ruang dulu' : undefined}
@@ -116,7 +121,8 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
                       <RoomPicker
                         rooms={rooms}
                         value={roomField.value || null}
-                        onChange={(id) => roomField.onChange(id)}
+                        onChange={(id) => { roomField.onChange(id); onRowTouch(index); }}
+                        invalid={!!rowErrors[index]?.length || conflict}
                         disabled={rowsLocked}
                         placeholder={bookingDate ? undefined : 'Pilih tanggal dulu'}
                       />
@@ -128,17 +134,17 @@ export function SlotEditor({ control, setValue, mode, rooms, rulesByDate, maxRow
                 control={control}
                 name={`slots.${index}.start_time`}
                 render={({ field: timeField }) => (
-                  <TimeSelect label="Jam mulai" value={timeField.value} onChange={timeField.onChange} min={rule?.same_day ? rule.min_start_time ?? undefined : undefined} />
+                  <TimeSelect label="Jam mulai" value={timeField.value} onChange={(value) => { timeField.onChange(value); onRowTouch(index); }} min={rule?.same_day ? rule.min_start_time ?? undefined : undefined} />
                 )}
               />
               <Controller
                 control={control}
                 name={`slots.${index}.end_time`}
                 render={({ field: timeField }) => (
-                  <TimeSelect label="Jam selesai" value={timeField.value} onChange={timeField.onChange} min={rowSlot?.start_time} max={maxEnd} />
+                  <TimeSelect label="Jam selesai" value={timeField.value} onChange={(value) => { timeField.onChange(value); onRowTouch(index); }} min={rowSlot?.start_time} max={maxEnd} />
                 )}
               />
-              <Button type="button" variant="ghost" size="icon" aria-label="Hapus slot" onClick={() => remove(index)} disabled={fields.length === 1}>
+              <Button type="button" variant="ghost" size="icon" aria-label="Hapus slot" onClick={() => { remove(index); onRowRemove(index); }} disabled={fields.length === 1}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
