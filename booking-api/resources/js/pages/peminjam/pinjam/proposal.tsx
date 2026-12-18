@@ -24,6 +24,13 @@ interface Props {
   summary: ReservationSummary;
 }
 
+function formatFileSize(bytes?: number | null): string | null {
+  if (!bytes || bytes <= 0) return null;
+  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+  if (bytes >= 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${bytes} B`;
+}
+
 export default function ProposalPage({ document, summary }: Props) {
   const documentId = documentKey(document);
   const [file, setFile] = useState<File | null>(null);
@@ -31,6 +38,8 @@ export default function ProposalPage({ document, summary }: Props) {
   const [processing, setProcessing] = useState(false);
   const editable = document.status === 'DRAFT' || document.status === 'REVISION';
   const content = (document.content ?? {}) as ReservationContent;
+  const savedProposalName = content.proposal_filename ?? null;
+  const savedProposalSize = formatFileSize(content.proposal_size);
 
   const { register, control, handleSubmit, formState: { errors } } = useForm<ProposalFormValues>({
     defaultValues: {
@@ -132,15 +141,27 @@ export default function ProposalPage({ document, summary }: Props) {
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#ff3b30] text-[0.625rem] font-bold text-white">PDF</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[0.875rem] font-semibold">
-                  {file ? file.name : document.file_proposal ? 'Proposal PDF tersimpan' : 'Pilih file proposal'}
+                  {file ? file.name : document.file_proposal ? (savedProposalName || 'Proposal PDF tersimpan') : 'Pilih file proposal'}
                 </span>
                 <span className="block text-[0.8125rem] text-muted-foreground">
-                  {file ? `${(file.size / 1024 / 1024).toFixed(2)} MB · akan diunggah saat disimpan` : 'Klik untuk memilih file PDF'}
+                  {file ? (
+                    `${(file.size / 1024 / 1024).toFixed(2)} MB · akan diunggah saat disimpan`
+                  ) : document.file_proposal && savedProposalName ? (
+                    <>
+                      {savedProposalSize ? `${savedProposalSize} · ` : ''}
+                      <span className="font-medium text-green-700">Terunggah</span>
+                    </>
+                  ) : 'Klik untuk memilih file PDF'}
                 </span>
               </span>
               <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[0.8125rem] font-medium ring-1 ring-black/[0.08]">{file || document.file_proposal ? 'Ganti' : 'Pilih'}</span>
             </label>
             <input id="proposal" aria-label="Proposal PDF (maks. 20 MB)" type="file" accept="application/pdf" className="sr-only" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setDirty(true); }} />
+            {!file && document.file_proposal && (
+              <div className="flex justify-end">
+                <a href={appPath(`/documents/${documentId}/file/proposal`)} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-primary underline underline-offset-2">Lihat</a>
+              </div>
+            )}
           </section>
 
           {!summary.completeness.is_complete && (
