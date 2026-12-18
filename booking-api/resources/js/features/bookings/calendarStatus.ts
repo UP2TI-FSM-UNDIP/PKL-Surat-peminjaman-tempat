@@ -4,7 +4,8 @@ export const CALENDAR_STATUS_META: Record<
   CalendarDisplayStatus,
   { color: string; label: string }
 > = {
-  active: { color: 'var(--status-active)', label: 'Aktif' },
+  active: { color: 'var(--status-active)', label: 'Disetujui' },
+  process: { color: 'var(--status-process)', label: 'Diproses' },
   reservation: { color: 'var(--status-reservation)', label: 'Reservasi' },
   cancelled: { color: 'var(--status-cancelled)', label: 'Dibatalkan' },
   expired: { color: 'var(--status-expired)', label: 'Kedaluwarsa' },
@@ -14,6 +15,7 @@ export const CALENDAR_STATUS_META: Record<
 
 export const CALENDAR_STATUS_ORDER: CalendarDisplayStatus[] = [
   'active',
+  'process',
   'reservation',
   'cancelled',
   'expired',
@@ -29,6 +31,7 @@ export const TERMINAL_STATUSES: CalendarDisplayStatus[] = [
 
 export const DEFAULT_VISIBLE_STATUSES: CalendarDisplayStatus[] = [
   'active',
+  'process',
   'reservation',
   'completed',
 ];

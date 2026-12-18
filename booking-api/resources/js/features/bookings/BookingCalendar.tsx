@@ -37,7 +37,8 @@ function EmptyBanner({ children }: { children: ReactNode }) {
 }
 
 const STATUS_HINT: Partial<Record<CalendarDisplayStatus, string>> = {
-  active: 'Proposal lengkap — klik event untuk rangkuman',
+  active: 'Disetujui — klik event untuk rangkuman',
+  process: 'Proposal lengkap, menunggu persetujuan',
   reservation: 'Proposal belum lengkap',
 };
 
