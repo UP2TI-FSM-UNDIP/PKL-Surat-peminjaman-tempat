@@ -239,6 +239,18 @@
     --chart-4: #af52de;
     --chart-5: #ff375f;
 
+    /* Palet status terpadu: warna utama + teks lebih gelap untuk badge. */
+    --status-approved: #34c759;
+    --status-approved-text: #248a3d;
+    --status-process: #ff9f0a;
+    --status-process-text: #c93400;
+    --status-rejected: #ff3b30;
+    --status-rejected-text: #d70015;
+    --status-cancelled: #8e8e93;
+    --status-cancelled-text: #6e6e73;
+    --status-expired: #a2845e;
+    --status-expired-text: #7f6545;
+
     --sidebar: #ffffff;
     --sidebar-foreground: #1d1d1f;
     --sidebar-primary: #0071e3;
@@ -259,13 +271,10 @@
     --info: oklch(0.546 0.215 262.9);
     --info-foreground: oklch(0.98 0 0);
 
-    /* Warna status kalender: satu sumber kebenaran di CSS. */
-    --status-active: var(--success);
-    --status-reservation: oklch(0.591 0.257 322.9);
-    --status-cancelled: oklch(0.446 0.026 256.8);
-    --status-expired: var(--warning);
-    --status-rejected: var(--error);
-    --status-completed: var(--info);
+    /* Warna status kalender: alias ke palet status terpadu di atas. */
+    --status-active: var(--status-approved);
+    --status-reservation: #ec4899;
+    --status-completed: #0071e3;
   }
 
   /* --- DARK MODE VALUES --- */

@@ -39,17 +39,17 @@ function StatStrip({ stats }: { stats: Stat[] }) {
           } ${index % 2 === 1 ? 'border-l' : ''} ${index >= 2 ? 'border-t lg:border-t-0' : ''} ${index === 2 ? 'lg:border-l' : ''}`}
         >
           <span className="min-w-0">
-            <span className={`flex items-center gap-1.5 sm:gap-2 text-[0.8125rem] ${stat.alert ? 'font-semibold text-[#d70015]' : 'text-muted-foreground'}`}>
+            <span className={`flex items-center gap-1.5 sm:gap-2 text-[0.8125rem] ${stat.alert ? 'font-semibold text-[var(--status-rejected-text)]' : 'text-muted-foreground'}`}>
               <span className={`size-2 shrink-0 rounded-full ${stat.dot} ${stat.alert ? 'animate-pulse' : ''}`} />
               <span className="truncate">{stat.label}</span>
             </span>
             {stat.hint && (
-              <span className={`mt-0.5 flex items-center gap-0.5 truncate text-[0.6875rem] ${stat.alert ? 'text-[#d70015]/80' : 'text-muted-foreground/80'}`}>
+              <span className={`mt-0.5 flex items-center gap-0.5 truncate text-[0.6875rem] ${stat.alert ? 'text-[var(--status-rejected-text)]/80' : 'text-muted-foreground/80'}`}>
                 {stat.hint} <ChevronRight className="size-3 transition-transform group-hover:translate-x-0.5" />
               </span>
             )}
           </span>
-          <span className={`text-xl font-semibold tabular-nums tracking-tight ${stat.alert ? 'text-[#d70015]' : 'text-foreground'}`}>{stat.value}</span>
+          <span className={`text-xl font-semibold tabular-nums tracking-tight ${stat.alert ? 'text-[var(--status-rejected-text)]' : 'text-foreground'}`}>{stat.value}</span>
         </button>
       ))}
     </div>
@@ -69,25 +69,25 @@ export default function PeminjamDashboard({ approvalBase, stats: counts, calenda
       {
         label: 'Perlu tindakan',
         value: pending,
-        dot: pending > 0 ? 'bg-[#ff3b30]' : 'bg-[#34c759]',
+        dot: pending > 0 ? 'bg-[var(--status-rejected)]' : 'bg-[var(--status-approved)]',
         hint: pending > 0 ? 'Buka antrean' : 'Antrean kosong',
         alert: pending > 0,
         go: go(approvalBase),
       },
       { label: 'Sudah diproses', value: processed, dot: 'bg-[#0071e3]', hint: 'Lihat riwayat', go: go(`${approvalBase}/riwayat`) },
       { label: 'Pengajuan saya', value: counts.total, dot: 'bg-[#af52de]', hint: 'Lihat daftar', go: toList('') },
-      { label: 'Pengajuan diproses', value: counts.in_progress, dot: 'bg-[#ff9f0a]', hint: 'Lihat daftar', go: toList('IN_PROGRESS') },
+      { label: 'Pengajuan diproses', value: counts.in_progress, dot: 'bg-[var(--status-process)]', hint: 'Lihat daftar', go: toList('IN_PROGRESS') },
     ];
   } else {
     const needs = counts.needs_action;
     stats = [
       { label: 'Total pengajuan', value: counts.total, dot: 'bg-[#0071e3]', go: toList('') },
-      { label: 'Disetujui', value: counts.approved, dot: 'bg-[#34c759]', go: toList('APPROVED') },
-      { label: 'Sedang diproses', value: counts.in_progress, dot: 'bg-[#ff9f0a]', go: toList('IN_PROGRESS') },
+      { label: 'Disetujui', value: counts.approved, dot: 'bg-[var(--status-approved)]', go: toList('APPROVED') },
+      { label: 'Sedang diproses', value: counts.in_progress, dot: 'bg-[var(--status-process)]', go: toList('IN_PROGRESS') },
       {
         label: 'Perlu tindakan',
         value: needs,
-        dot: 'bg-[#ff3b30]',
+        dot: 'bg-[var(--status-rejected)]',
         hint: needs > 0 ? 'Lengkapi proposal' : undefined,
         alert: needs > 0,
         go: toList('DRAFT,REVISION'),

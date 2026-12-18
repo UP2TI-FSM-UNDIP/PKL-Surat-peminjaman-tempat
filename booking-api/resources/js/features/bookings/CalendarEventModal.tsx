@@ -89,7 +89,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
         {/* Header bernuansa warna status */}
         <div
           className='px-6 pt-6 pb-5'
-          style={{ background: `linear-gradient(180deg, ${meta.color}1f 0%, ${meta.color}08 70%, transparent 100%)` }}
+          style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${meta.color} 12%, transparent) 0%, color-mix(in srgb, ${meta.color} 3%, transparent) 70%, transparent 100%)` }}
         >
           <DialogHeader className='space-y-3 text-left'>
             <span
@@ -124,7 +124,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
               <button
                 type='button'
                 onClick={onShowDay}
-                className='inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#ecf8ef] px-3 py-1.5 text-[0.8125rem] font-medium text-[#248a3d] transition-colors hover:bg-[#dcf2e2]'
+                className='inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--status-approved)_12%,transparent)] px-3 py-1.5 text-[0.8125rem] font-medium text-[var(--status-approved-text)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-approved)_20%,transparent)]'
               >
                 <Table2 className='size-3.5' />
                 <span className='hidden sm:inline'>Semua hari ini</span>
@@ -152,7 +152,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
             />
             <DetailRow
               icon={<Users className='size-4' />}
-              tint='bg-[#ecf8ef] text-[#248a3d]'
+              tint='bg-[color-mix(in_srgb,var(--status-approved)_12%,transparent)] text-[var(--status-approved-text)]'
               label='Peserta'
               value={document?.expected_participants == null ? '—' : `${document.expected_participants} orang`}
             />
@@ -204,11 +204,11 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
                     {otherSlots.map((slot, index) => {
                       const isCurrent = slot.booking_date === event.booking_date && slot.start_time.slice(0, 5) === event.start_time.slice(0, 5) && (slot.room_code ?? '') === event.room.code;
                       return (
-                        <tr key={`${slot.room_id}-${slot.booking_date}-${index}`} className={isCurrent ? 'bg-[#ecf8ef]' : index % 2 ? 'bg-[#fafafb]' : 'bg-white'}>
+                        <tr key={`${slot.room_id}-${slot.booking_date}-${index}`} className={isCurrent ? 'bg-[color-mix(in_srgb,var(--status-approved)_8%,white)]' : index % 2 ? 'bg-[#fafafb]' : 'bg-white'}>
                           <td className='border-r border-b border-border px-3 py-2 text-center text-muted-foreground'>{index + 1}</td>
                           <td className='border-r border-b border-border px-3 py-2 font-medium'>
                             {slot.room_code ?? slot.room_name ?? slot.room_id}
-                            {isCurrent && <span className='ml-2 rounded-full bg-[#34c759] px-1.5 py-px text-[0.625rem] font-semibold text-white'>dipilih</span>}
+                            {isCurrent && <span className='ml-2 rounded-full bg-[var(--status-approved)] px-1.5 py-px text-[0.625rem] font-semibold text-white'>dipilih</span>}
                           </td>
                           <td className='border-r border-b border-border px-3 py-2'>{formatDateShort(slot.booking_date)}</td>
                           <td className='border-r border-b border-border px-3 py-2'>{slot.start_time.slice(0, 5)}</td>
