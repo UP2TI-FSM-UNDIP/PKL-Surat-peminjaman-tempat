@@ -1,4 +1,5 @@
 import type { DocumentStatus } from './document';
+import type { Room } from './room';
 import type { EquipmentItem, ReservationSlot } from './reservation';
 
 export type CalendarDisplayStatus =
@@ -47,4 +48,11 @@ export interface CalendarResponse {
   to: string;
   events: CalendarEvent[];
   documents: Record<string, CalendarDocument>;
+}
+
+export type AvailabilityRoom = Pick<Room, 'id' | 'code' | 'name' | 'type'>;
+
+/** Prop `availability` halaman dashboard untuk matriks ketersediaan ruang. */
+export interface AvailabilityResponse extends CalendarResponse {
+  rooms: AvailabilityRoom[];
 }

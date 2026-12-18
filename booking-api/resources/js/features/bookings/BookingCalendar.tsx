@@ -17,6 +17,8 @@ import type {
 import { CalendarEventModal } from './CalendarEventModal';
 import { DateSelectionModal } from './DateSelectionModal';
 import { DayBookingsModal } from './DayBookingsModal';
+import { RoomAvailabilityMatrix } from './RoomAvailabilityMatrix';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Callout } from '@/components/ui/callout';
 import {
   CALENDAR_STATUS_META,
@@ -68,6 +70,7 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
   const [isFetching, setIsFetching] = useState(false);
   const [isError, setIsError] = useState(false);
   const [initialDate] = useState(() => middleOf(data.from, data.to));
+  const [viewMode, setViewMode] = useState<'date' | 'room'>('date');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [visibleStatuses, setVisibleStatuses] =
     useState<CalendarDisplayStatus[]>(DEFAULT_VISIBLE_STATUSES);
@@ -79,6 +82,11 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
   const [dayListDate, setDayListDate] = useState<string | null>(null);
   const [isDayListOpen, setIsDayListOpen] = useState(false);
   const [dayListMode, setDayListMode] = useState<'active' | 'all'>('active');
+  // Sumber data modal bila event dibuka dari matriks ruang (rentang berbeda dari kalender).
+  const [modalSource, setModalSource] = useState<{
+    documents: Record<string, CalendarDocument>;
+    events: CalendarEvent[];
+  } | null>(null);
 
   const calendarRef = useRef<FullCalendar>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -107,7 +115,7 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
 
     observer.observe(container);
     return () => observer.disconnect();
-  }, []);
+  }, [viewMode]);
 
   const visibleEvents = filterCalendarEvents(data.events, visibleStatuses);
 
@@ -173,12 +181,22 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
   };
 
   // Peminjaman aktif (hijau) per tanggal, untuk tabel "semua hari ini".
-  const activeOn = (date: string | null) =>
-    date ? data.events.filter((e) => e.display_status === 'active' && e.booking_date === date) : [];
+  const modalEvents = modalSource?.events ?? data.events;
+  const modalDocuments = modalSource?.documents ?? data.documents;
 
-  const openEvent = (event: CalendarEvent) => {
+  const activeOn = (date: string | null) =>
+    date ? modalEvents.filter((e) => e.display_status === 'active' && e.booking_date === date) : [];
+
+  const openEvent = (
+    event: CalendarEvent,
+    source?: {
+      documents: Record<string, CalendarDocument>;
+      events: CalendarEvent[];
+    },
+  ) => {
     setSelectedEvent(event);
-    setSelectedDocument(data.documents[String(event.document_id)]);
+    setSelectedDocument((source?.documents ?? data.documents)[String(event.document_id)]);
+    setModalSource(source ?? null);
     setIsModalOpen(true);
   };
 
@@ -188,14 +206,19 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
       | undefined;
 
     if (!event) return;
+    setModalSource(null);
     openEvent(event);
   };
 
-  const handleDateClick = (dateInfo: DateClickArg) => {
+  const handleSelectDate = (date: string) => {
     // Tanggal yang sudah lewat tidak bisa diajukan, jadi tidak membuka pilihan pengajuan.
-    if (dateInfo.dateStr.slice(0, 10) < format(new Date(), 'yyyy-MM-dd')) return;
-    setSelectedDate(dateInfo.dateStr);
+    if (date.slice(0, 10) < format(new Date(), 'yyyy-MM-dd')) return;
+    setSelectedDate(date.slice(0, 10));
     setIsDateSelectionModalOpen(true);
+  };
+
+  const handleDateClick = (dateInfo: DateClickArg) => {
+    handleSelectDate(dateInfo.dateStr);
   };
 
   const toggleStatus = (status: CalendarDisplayStatus) => {
@@ -213,6 +236,27 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
   return (
     <>
       <div className='bg-white rounded-2xl border border-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)] p-4 sm:p-6 fc-responsive'>
+        <div className='mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+          <SegmentedControl
+            ariaLabel='Tampilan kalender'
+            value={viewMode}
+            onChange={(mode) => {
+              setViewMode(mode);
+              setModalSource(null);
+            }}
+            options={[
+              { value: 'date', label: 'Tanggal' },
+              { value: 'room', label: 'Ruang' },
+            ]}
+          />
+        </div>
+        {viewMode === 'room' ? (
+          <RoomAvailabilityMatrix
+            onOpenEvent={openEvent}
+            onSelectDate={handleSelectDate}
+          />
+        ) : (
+        <>
         <div className='mb-4 sm:mb-5'>
           <button
             type='button'
@@ -325,6 +369,7 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
             moreLinkClick={(arg) => {
               // Ganti popover bawaan (berantakan bila event banyak) dengan tabel semua peminjaman hari itu.
               setDayListMode('all');
+              setModalSource(null);
               setDayListDate(format(arg.date, 'yyyy-MM-dd'));
               setIsDayListOpen(true);
               // Nilai truthy non-string: FullCalendar tidak membuka popover maupun pindah view.
@@ -334,6 +379,8 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
             expandRows
           />
         </div>
+        </>
+        )}
       </div>
 
       <CalendarEventModal
@@ -356,10 +403,10 @@ export default function BookingCalendar({ data }: { data: CalendarResponse }) {
         date={dayListDate}
         mode={dayListMode}
         events={dayListMode === 'all' ? visibleEvents.filter((e) => e.booking_date === dayListDate) : activeOn(dayListDate)}
-        documents={data.documents}
+        documents={modalDocuments}
         onSelect={(event) => {
           setIsDayListOpen(false);
-          openEvent(event);
+          openEvent(event, modalSource ?? undefined);
         }}
       />
 
