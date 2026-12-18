@@ -18,13 +18,14 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Antrean, riwayat, detail, dan aksi approval untuk ketiga role approver.
+ * Antrean, riwayat, detail, dan aksi approval untuk ketiga role approver
+ * (Staff Akademik, Supervisor Akademik, Wakil Dekan 1).
  * Role (dan base path halaman) diambil dari prefix route; logika workflow
  * tetap di DocumentService.
  */
 class ApprovalController extends Controller
 {
-    public const ROLES = ['spv-sumberdaya', 'manajer-tata-usaha', 'wadek2'];
+    public const ROLES = ['staff-akademik', 'spv-akademik', 'wadek1'];
 
     private const FAILURE_MESSAGES = [
         'approve' => 'Gagal menyetujui dokumen. Silakan coba lagi.',
@@ -120,7 +121,7 @@ class ApprovalController extends Controller
         ];
     }
 
-    /** `wadek2`, `manajer-tata-usaha`, atau `spv-sumberdaya` dari prefix route. */
+    /** `staff-akademik`, `spv-akademik`, atau `wadek1` dari prefix route. */
     private function role(Request $request): string
     {
         return trim((string) $request->route()->getPrefix(), '/');

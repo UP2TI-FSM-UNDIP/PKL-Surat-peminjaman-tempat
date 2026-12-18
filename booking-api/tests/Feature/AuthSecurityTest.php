@@ -171,7 +171,7 @@ class AuthSecurityTest extends TestCase
             ->assertSessionHas('success', 'Profil berhasil dilengkapi.');
 
         $user->refresh();
-        $this->assertSame('Akun Baru SSO', $user->name, 'Data profil tersimpan');
+        $this->assertSame('24060199990003', $user->nim_nip, 'Data profil tersimpan');
         $this->assertNull($user->role_id, 'Melengkapi profil tidak mengubah role');
 
         foreach (['/peminjam', '/peminjam/pinjam', '/admin/rooms', '/admin/users', '/admin/workflows', '/booking-rules'] as $url) {

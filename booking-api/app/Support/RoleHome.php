@@ -7,8 +7,9 @@ class RoleHome
     public const PATHS = [
         'admin' => '/admin',
         // Approver mendarat di beranda peminjam yang memuat ringkasan antrean.
-        'wadek2' => '/peminjam',
-        'manajer-tata-usaha' => '/peminjam',
+        'staff-akademik' => '/peminjam',
+        'spv-akademik' => '/peminjam',
+        'wadek1' => '/peminjam',
         'spv-sumberdaya' => '/peminjam',
         'peminjam' => '/peminjam',
         'dosen' => '/peminjam',

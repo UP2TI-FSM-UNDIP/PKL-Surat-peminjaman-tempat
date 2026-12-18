@@ -23,7 +23,7 @@ class AdminUserUnitPagesTest extends TestCase
     {
         $target = $this->userWithRole('peminjam');
 
-        foreach (['peminjam', 'wadek2', 'spv-sumberdaya'] as $slug) {
+        foreach (['peminjam', 'wadek1', 'spv-sumberdaya'] as $slug) {
             $user = $this->userWithRole($slug);
             $this->actingAs($user)->get('/admin/users')->assertForbidden();
             $this->actingAs($user)->get('/admin/units')->assertForbidden();

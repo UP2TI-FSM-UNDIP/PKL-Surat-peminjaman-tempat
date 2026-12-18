@@ -39,10 +39,10 @@ class PeminjamPagesTest extends TestCase
 
     public function test_dashboard_approver_menampilkan_basis_antrean(): void
     {
-        $this->actingAs($this->userWithRole('wadek2'))
+        $this->actingAs($this->userWithRole('wadek1'))
             ->get('/peminjam')
             ->assertInertia(fn (Assert $page) => $page
-                ->where('approvalBase', '/wadek2')
+                ->where('approvalBase', '/wadek1')
                 ->where('stats.pending', 0));
     }
 

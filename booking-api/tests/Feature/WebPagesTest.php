@@ -52,7 +52,9 @@ class WebPagesTest extends TestCase
             ])
             ->assertRedirect('/peminjam');
 
-        $this->assertSame('Nama Baru', $user->fresh()->name);
+        // Nama mengikuti SSO dan tidak bisa diubah lewat profil.
+        $this->assertSame($user->name, $user->fresh()->name);
+        $this->assertSame('123456789012345678', $user->fresh()->nim_nip);
         $this->assertTrue($user->fresh()->is_profile_completed);
     }
 

@@ -66,7 +66,7 @@ class AdminPagesTest extends TestCase
 
     public function test_halaman_admin_hanya_untuk_admin(): void
     {
-        foreach (['peminjam', 'dosen', 'wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'] as $slug) {
+        foreach (['peminjam', 'dosen', 'staff-akademik', 'spv-akademik', 'wadek1', 'spv-sumberdaya'] as $slug) {
             $user = $this->userWithRole($slug);
             foreach (['/admin', '/admin/peminjaman', '/admin/peminjaman/baru'] as $path) {
                 $this->actingAs($user)->get($path)->assertForbidden();
@@ -152,6 +152,7 @@ class AdminPagesTest extends TestCase
                 'slots' => [['room_id' => $room->id, 'booking_date' => $wednesday->toDateString(), 'start_time' => '09:00', 'end_time' => '12:00']],
                 'purpose' => 'Manual',
                 'ketua_pelaksana_nama' => 'Admin',
+                'nama_organisasi' => 'BEM FSM',
                 'ketua_pelaksana_identitas' => '197001011995031001',
                 'ketua_pelaksana_hp' => '081234567890',
                 'intent' => 'submit',

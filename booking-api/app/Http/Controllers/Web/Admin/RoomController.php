@@ -16,12 +16,12 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Manajemen ruang untuk admin dan tiga role pengelola (wadek2,
- * manajer-tata-usaha, spv-sumberdaya). Logika tetap di RoomService.
+ * Manajemen ruang untuk admin dan empat role pengelola (staff-akademik,
+ * spv-akademik, wadek1, spv-sumberdaya). Logika tetap di RoomService.
  */
 class RoomController extends Controller
 {
-    public const ROLES = ['admin', 'wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'];
+    public const ROLES = ['admin', 'staff-akademik', 'spv-akademik', 'wadek1', 'spv-sumberdaya'];
 
     public function __construct(private RoomService $rooms)
     {
@@ -43,6 +43,8 @@ class RoomController extends Controller
         try {
             $images = $request->hasFile('images') ? $request->file('images') : [];
             $this->rooms->createRoom($request->validated(), $images);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('Failed to create room', ['error' => $e->getMessage()]);
 

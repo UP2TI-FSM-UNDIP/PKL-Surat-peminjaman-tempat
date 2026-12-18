@@ -15,9 +15,9 @@ class DashboardController extends Controller
     use ResolvesCalendarRange;
 
     private const APPROVAL_BASE = [
-        'spv-sumberdaya' => '/spv-sumberdaya',
-        'manajer-tata-usaha' => '/manajer-tata-usaha',
-        'wadek2' => '/wadek2',
+        'staff-akademik' => '/staff-akademik',
+        'spv-akademik' => '/spv-akademik',
+        'wadek1' => '/wadek1',
     ];
 
     public function __invoke(Request $request, DocumentService $documents, CalendarService $calendar): Response

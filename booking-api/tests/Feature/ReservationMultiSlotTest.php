@@ -54,6 +54,7 @@ class ReservationMultiSlotTest extends TestCase
                 'slots' => [['room_id' => $room->id, 'booking_date' => '2026-12-01', 'start_time' => '15:00', 'end_time' => '14:00']],
                 'purpose' => 'Seminar',
                 'ketua_pelaksana_nama' => 'Ketua',
+                'nama_organisasi' => 'BEM FSM',
                 'ketua_pelaksana_identitas' => '24060121120001',
                 'ketua_pelaksana_hp' => '081234567890',
                 'intent' => 'reservation',

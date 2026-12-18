@@ -26,7 +26,7 @@ class ApprovalPagesTest extends TestCase
         parent::setUp();
         $this->seed([BookingPolicySeeder::class, WorkflowSeeder::class]);
 
-        foreach (['spv-sumberdaya', 'manajer-tata-usaha', 'wadek2'] as $slug) {
+        foreach (['staff-akademik', 'spv-akademik', 'wadek1'] as $slug) {
             $this->approvers[$slug] = $this->userWithRole($slug);
         }
 
@@ -44,38 +44,38 @@ class ApprovalPagesTest extends TestCase
 
     public function test_antrean_menampilkan_dokumen_milik_pemegang(): void
     {
-        $this->assertSame($this->approvers['spv-sumberdaya']->id, $this->document->current_holder_id);
+        $this->assertSame($this->approvers['staff-akademik']->id, $this->document->current_holder_id);
 
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->get('/spv-sumberdaya')
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->get('/staff-akademik')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('approval/queue')
-                ->where('basePath', '/spv-sumberdaya')
+                ->where('basePath', '/staff-akademik')
                 ->has('documents', 1)
                 ->where('documents.0.id', $this->document->id)
                 ->where('pagination.total', 1));
 
-        $this->actingAs($this->approvers['manajer-tata-usaha'])
-            ->get('/manajer-tata-usaha')
+        $this->actingAs($this->approvers['spv-akademik'])
+            ->get('/spv-akademik')
             ->assertInertia(fn (Assert $page) => $page
                 ->component('approval/queue')
-                ->where('basePath', '/manajer-tata-usaha')
+                ->where('basePath', '/spv-akademik')
                 ->has('documents', 0));
     }
 
     public function test_riwayat_berisi_dokumen_yang_sudah_diputuskan(): void
     {
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->post("/spv-sumberdaya/{$this->key()}/approve", ['note' => 'OK'])
-            ->assertRedirect('/spv-sumberdaya');
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->post("/staff-akademik/{$this->key()}/approve", ['note' => 'OK'])
+            ->assertRedirect('/staff-akademik');
 
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->get('/spv-sumberdaya/riwayat')
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->get('/staff-akademik/riwayat')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('approval/history')
-                ->where('basePath', '/spv-sumberdaya')
+                ->where('basePath', '/staff-akademik')
                 ->has('documents', 1)
                 ->where('documents.0.id', $this->document->id)
                 ->has('documents.0.logs'));
@@ -85,12 +85,12 @@ class ApprovalPagesTest extends TestCase
     {
         $this->assertNotNull($this->document->public_id);
 
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->get("/spv-sumberdaya/{$this->document->public_id}")
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->get("/staff-akademik/{$this->document->public_id}")
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('approval/show')
-                ->where('basePath', '/spv-sumberdaya')
+                ->where('basePath', '/staff-akademik')
                 ->where('document.id', $this->document->id)
                 ->has('document.logs')
                 ->has('summary.slots', 1));
@@ -98,58 +98,58 @@ class ApprovalPagesTest extends TestCase
 
     public function test_role_salah_ditolak_dari_halaman_approval(): void
     {
-        $this->actingAs($this->approvers['wadek2'])->get('/spv-sumberdaya')->assertForbidden();
-        $this->actingAs($this->approvers['wadek2'])->get('/spv-sumberdaya/riwayat')->assertForbidden();
-        $this->actingAs($this->approvers['wadek2'])->get("/spv-sumberdaya/{$this->key()}")->assertForbidden();
-        $this->actingAs($this->approvers['wadek2'])
-            ->post("/spv-sumberdaya/{$this->key()}/approve")
+        $this->actingAs($this->approvers['wadek1'])->get('/staff-akademik')->assertForbidden();
+        $this->actingAs($this->approvers['wadek1'])->get('/staff-akademik/riwayat')->assertForbidden();
+        $this->actingAs($this->approvers['wadek1'])->get("/staff-akademik/{$this->key()}")->assertForbidden();
+        $this->actingAs($this->approvers['wadek1'])
+            ->post("/staff-akademik/{$this->key()}/approve")
             ->assertForbidden();
 
-        $this->actingAs($this->document->creator)->get('/wadek2')->assertForbidden();
-        $this->actingAs($this->userWithRole('admin'))->get('/manajer-tata-usaha')->assertForbidden();
+        $this->actingAs($this->document->creator)->get('/wadek1')->assertForbidden();
+        $this->actingAs($this->userWithRole('admin'))->get('/spv-akademik')->assertForbidden();
     }
 
     public function test_tamu_diarahkan_ke_login(): void
     {
-        $this->get('/wadek2')->assertRedirect();
+        $this->get('/wadek1')->assertRedirect();
         $this->assertGuest();
     }
 
     public function test_approver_tanpa_akses_dokumen_ditolak_dari_detail(): void
     {
-        // Wadek2 belum memegang ataupun memproses dokumen ini.
-        $this->actingAs($this->approvers['wadek2'])
-            ->get("/wadek2/{$this->key()}")
+        // Wadek1 belum memegang ataupun memproses dokumen ini.
+        $this->actingAs($this->approvers['wadek1'])
+            ->get("/wadek1/{$this->key()}")
             ->assertForbidden();
     }
 
     public function test_bukan_pemegang_tidak_boleh_memproses(): void
     {
         foreach (['approve', 'reject', 'revise'] as $action) {
-            $this->actingAs($this->approvers['wadek2'])
-                ->post("/wadek2/{$this->key()}/{$action}", ['note' => 'Catatan cukup panjang'])
+            $this->actingAs($this->approvers['wadek1'])
+                ->post("/wadek1/{$this->key()}/{$action}", ['note' => 'Catatan cukup panjang'])
                 ->assertForbidden();
         }
 
         $this->assertSame('IN_PROGRESS', $this->document->fresh()->status);
     }
 
-    public function test_rantai_approve_spv_tu_wadek2(): void
+    public function test_rantai_approve_staff_spv_akademik_wadek1(): void
     {
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->post("/spv-sumberdaya/{$this->key()}/approve", ['note' => null])
-            ->assertRedirect('/spv-sumberdaya')
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->post("/staff-akademik/{$this->key()}/approve", ['note' => null])
+            ->assertRedirect('/staff-akademik')
             ->assertSessionHas('success', 'Keputusan tersimpan.');
-        $this->assertSame($this->approvers['manajer-tata-usaha']->id, $this->document->fresh()->current_holder_id);
+        $this->assertSame($this->approvers['spv-akademik']->id, $this->document->fresh()->current_holder_id);
 
-        $this->actingAs($this->approvers['manajer-tata-usaha'])
-            ->post("/manajer-tata-usaha/{$this->key()}/approve")
-            ->assertRedirect('/manajer-tata-usaha');
-        $this->assertSame($this->approvers['wadek2']->id, $this->document->fresh()->current_holder_id);
+        $this->actingAs($this->approvers['spv-akademik'])
+            ->post("/spv-akademik/{$this->key()}/approve")
+            ->assertRedirect('/spv-akademik');
+        $this->assertSame($this->approvers['wadek1']->id, $this->document->fresh()->current_holder_id);
 
-        $this->actingAs($this->approvers['wadek2'])
-            ->post("/wadek2/{$this->key()}/approve", ['note' => 'Disetujui'])
-            ->assertRedirect('/wadek2');
+        $this->actingAs($this->approvers['wadek1'])
+            ->post("/wadek1/{$this->key()}/approve", ['note' => 'Disetujui'])
+            ->assertRedirect('/wadek1');
 
         $document = $this->document->fresh();
         $this->assertSame('APPROVED', $document->status);
@@ -158,28 +158,28 @@ class ApprovalPagesTest extends TestCase
 
     public function test_tolak_mewajibkan_catatan_minimal_sepuluh_karakter(): void
     {
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->from("/spv-sumberdaya/{$this->key()}")
-            ->post("/spv-sumberdaya/{$this->key()}/reject", ['note' => 'pendek'])
-            ->assertRedirect("/spv-sumberdaya/{$this->key()}")
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->from("/staff-akademik/{$this->key()}")
+            ->post("/staff-akademik/{$this->key()}/reject", ['note' => 'pendek'])
+            ->assertRedirect("/staff-akademik/{$this->key()}")
             ->assertSessionHasErrors(['note' => 'Alasan penolakan minimal 10 karakter']);
 
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->post("/spv-sumberdaya/{$this->key()}/reject", ['note' => 'Jadwal tidak sesuai.'])
-            ->assertRedirect('/spv-sumberdaya');
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->post("/staff-akademik/{$this->key()}/reject", ['note' => 'Jadwal tidak sesuai.'])
+            ->assertRedirect('/staff-akademik');
 
         $this->assertSame('REJECTED', $this->document->fresh()->status);
     }
 
     public function test_revisi_mengembalikan_dokumen_ke_peminjam(): void
     {
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->post("/spv-sumberdaya/{$this->key()}/revise", ['note' => ''])
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->post("/staff-akademik/{$this->key()}/revise", ['note' => ''])
             ->assertSessionHasErrors(['note' => 'Catatan revisi wajib diisi']);
 
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->post("/spv-sumberdaya/{$this->key()}/revise", ['note' => 'Lengkapi susunan acara.'])
-            ->assertRedirect('/spv-sumberdaya');
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->post("/staff-akademik/{$this->key()}/revise", ['note' => 'Lengkapi susunan acara.'])
+            ->assertRedirect('/staff-akademik');
 
         $this->assertSame('REVISION', $this->document->fresh()->status);
     }
@@ -188,10 +188,10 @@ class ApprovalPagesTest extends TestCase
     {
         $this->document->update(['status' => 'REVISION']);
 
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->from("/spv-sumberdaya/{$this->key()}")
-            ->post("/spv-sumberdaya/{$this->key()}/approve")
-            ->assertRedirect("/spv-sumberdaya/{$this->key()}")
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->from("/staff-akademik/{$this->key()}")
+            ->post("/staff-akademik/{$this->key()}/approve")
+            ->assertRedirect("/staff-akademik/{$this->key()}")
             ->assertSessionHasErrors(['status']);
 
         $this->assertSame('REVISION', $this->document->fresh()->status);
@@ -199,11 +199,11 @@ class ApprovalPagesTest extends TestCase
 
     public function test_pemroses_sebelumnya_masih_bisa_melihat_detail(): void
     {
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->post("/spv-sumberdaya/{$this->key()}/approve");
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->post("/staff-akademik/{$this->key()}/approve");
 
-        $this->actingAs($this->approvers['spv-sumberdaya'])
-            ->get("/spv-sumberdaya/{$this->key()}")
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->get("/staff-akademik/{$this->key()}")
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('approval/show'));
     }

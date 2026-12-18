@@ -113,7 +113,7 @@ class RoomAdminFieldsTest extends TestCase
 
     public function test_tipe_lapangan_diterima_request_ruang(): void
     {
-        Sanctum::actingAs($this->admin());
+        $this->actingAs($this->admin());
 
         $room = Room::create([
             'name' => 'Ruang Uji Lapangan',
@@ -122,15 +122,21 @@ class RoomAdminFieldsTest extends TestCase
             'status' => 'ACTIVE',
         ]);
 
-        $this->putJson("/api/rooms/{$room->id}", ['type' => 'LAPANGAN'])
-            ->assertOk()
-            ->assertJsonPath('data.type', 'LAPANGAN');
+        $this->from('/admin/rooms')
+            ->put("/admin/rooms/{$room->id}", ['type' => 'LAPANGAN'])
+            ->assertRedirect('/admin/rooms')
+            ->assertSessionHasNoErrors();
+        $this->assertSame('LAPANGAN', $room->fresh()->type);
 
-        $this->postJson('/api/rooms', [
-            'name' => 'Lapangan Baru',
-            'code' => 'LAP-UJI',
-            'type' => 'LAPANGAN',
-        ])->assertCreated()->assertJsonPath('data.type', 'LAPANGAN');
+        $this->from('/admin/rooms')
+            ->post('/admin/rooms', [
+                'name' => 'Lapangan Baru',
+                'code' => 'LAP-UJI',
+                'type' => 'LAPANGAN',
+            ])
+            ->assertRedirect('/admin/rooms')
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('rooms', ['code' => 'LAP-UJI', 'type' => 'LAPANGAN']);
     }
 
     public function test_pengguna_biasa_tidak_boleh_mengubah_ruang(): void

@@ -50,9 +50,20 @@ return [
             ]],
             ['label' => 'Peminjaman Saya', 'items' => $ownBooking['items']],
         ],
-        'wadek2' => $approval('/wadek2'),
-        'manajer-tata-usaha' => $approval('/manajer-tata-usaha'),
-        'spv-sumberdaya' => $approval('/spv-sumberdaya'),
+        'staff-akademik' => $approval('/staff-akademik'),
+        'spv-akademik' => $approval('/spv-akademik'),
+        'wadek1' => $approval('/wadek1'),
+        'spv-sumberdaya' => [
+            [
+                'label' => 'Pembatalan',
+                'items' => [
+                    ['title' => 'Beranda', 'url' => '/peminjam', 'icon' => 'Home'],
+                    ['title' => 'Batalkan Peminjaman', 'url' => '/spv-sumberdaya', 'icon' => 'ClipboardList'],
+                    ['title' => 'Manajemen Ruang', 'url' => '/admin/rooms', 'icon' => 'Building2'],
+                ],
+            ],
+            $ownBooking,
+        ],
         'peminjam' => $borrower,
         'dosen' => $borrower,
     ],

@@ -145,10 +145,10 @@ class RoomImageTest extends TestCase
         Storage::fake('private');
         $room = $this->room();
         $room->update(['images' => ['rooms/lama.jpg']]);
-        Sanctum::actingAs($this->userWithRole('admin'));
+        $this->actingAs($this->userWithRole('admin'));
 
         $this->post(
-            "/api/rooms/{$room->id}/upload-image",
+            "/admin/rooms/{$room->id}/images",
             ['image' => $this->failingImage()],
             ['Accept' => 'application/json'],
         )->assertStatus(503)
@@ -160,10 +160,10 @@ class RoomImageTest extends TestCase
     public function test_buat_ruang_dengan_gambar_gagal_503_dan_ruang_tidak_dibuat(): void
     {
         Storage::fake('private');
-        Sanctum::actingAs($this->userWithRole('admin'));
+        $this->actingAs($this->userWithRole('admin'));
 
         $this->post(
-            '/api/rooms',
+            '/admin/rooms',
             [
                 'name' => 'Ruang Gagal',
                 'code' => 'RGAGAL',

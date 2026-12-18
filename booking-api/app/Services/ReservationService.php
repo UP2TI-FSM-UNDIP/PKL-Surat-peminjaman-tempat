@@ -232,19 +232,24 @@ class ReservationService
             ->where('status', 'APPROVED')
             ->orderBy('id')
             ->get()
-            ->filter(function (Document $document) use ($now) {
-                if ($document->roomBookings->contains(fn (RoomBooking $booking) => $booking->status === 'COMPLETED')) {
-                    return false;
-                }
-
-                $start = $this->earliestStartFromBookings(
-                    $document->roomBookings->whereIn('status', ['PENDING', 'APPROVED'])
-                );
-
-                return $start !== null && $now->lt($start);
-            })
+            ->filter(fn (Document $document) => $this->isCancellableApproved($document, $now))
             ->values()
             ->all();
+    }
+
+    /** APPROVED, belum ada booking selesai, dan jadwal pertama belum dimulai. */
+    public function isCancellableApproved(Document $document, ?CarbonImmutable $now = null): bool
+    {
+        if ($document->status !== 'APPROVED'
+            || $document->roomBookings->contains(fn (RoomBooking $booking) => $booking->status === 'COMPLETED')) {
+            return false;
+        }
+
+        $start = $this->earliestStartFromBookings(
+            $document->roomBookings->whereIn('status', ['PENDING', 'APPROVED'])
+        );
+
+        return $start !== null && ($now ?? CarbonImmutable::now('Asia/Jakarta'))->lt($start);
     }
 
     public function earliestBookingStart(Document $document): ?CarbonImmutable

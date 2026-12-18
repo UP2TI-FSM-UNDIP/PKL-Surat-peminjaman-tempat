@@ -49,9 +49,11 @@ class UserDirectoryTest extends TestCase
         $this->assertTrue((bool) $user->is_profile_completed);
         $this->assertSame('Dosen A', $user->name, 'nama tetap mengikuti SSO');
 
-        $this->getJson('/api/user', ['Authorization' => 'Bearer ' . $user->createToken('t')->plainTextToken])
+        $this->actingAs($user)
+            ->get('/peminjam')
             ->assertOk()
-            ->assertJsonPath('is_profile_completed', true);
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+                ->where('auth.user.nim_nip', '198001012005011001'));
     }
 
     public function test_login_sso_tanpa_data_direktori_tetap_diminta_melengkapi(): void

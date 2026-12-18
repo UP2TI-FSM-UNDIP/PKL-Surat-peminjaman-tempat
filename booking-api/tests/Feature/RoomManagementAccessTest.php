@@ -41,7 +41,7 @@ class RoomManagementAccessTest extends TestCase
 
     public function test_allowed_roles_can_delete_room(): void
     {
-        foreach (['admin', 'wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'] as $slug) {
+        foreach (['admin', 'staff-akademik', 'spv-akademik', 'wadek1', 'spv-sumberdaya'] as $slug) {
             $this->actingAs($this->userWithRole($slug));
             $room = Room::create(['name' => 'Ruang ' . $slug, 'code' => 'R-' . $slug, 'status' => 'ACTIVE']);
 

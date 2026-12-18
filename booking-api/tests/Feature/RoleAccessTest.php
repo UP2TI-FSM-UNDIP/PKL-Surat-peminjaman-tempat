@@ -29,7 +29,7 @@ class RoleAccessTest extends TestCase
     public function test_role_home_memetakan_enam_role_dan_pending(): void
     {
         $this->assertSame('/admin', RoleHome::path('admin'));
-        $this->assertSame('/peminjam', RoleHome::path('wadek2'));
+        $this->assertSame('/peminjam', RoleHome::path('wadek1'));
         $this->assertSame('/peminjam', RoleHome::path('spv-sumberdaya'));
         $this->assertSame('/peminjam', RoleHome::path('dosen'));
         $this->assertSame('/menunggu-role', RoleHome::path(null));
@@ -55,7 +55,7 @@ class RoleAccessTest extends TestCase
         Route::middleware(['web', 'auth', 'role:admin'])->get('/__probe/admin', fn () => 'ok');
 
         $this->actingAs($this->userWithRole('admin'))->get('/__probe/admin')->assertOk();
-        $this->actingAs($this->userWithRole('wadek2'))->get('/__probe/admin')->assertForbidden();
+        $this->actingAs($this->userWithRole('wadek1'))->get('/__probe/admin')->assertForbidden();
     }
 
     public function test_role_pending_mendapat_403_html_dan_json(): void
@@ -79,7 +79,7 @@ class RoleAccessTest extends TestCase
 
     public function test_semua_role_peminjam_boleh_membuka_beranda_peminjam(): void
     {
-        foreach (['peminjam', 'dosen', 'admin', 'spv-sumberdaya', 'manajer-tata-usaha', 'wadek2'] as $slug) {
+        foreach (['peminjam', 'dosen', 'admin', 'spv-sumberdaya', 'staff-akademik', 'spv-akademik', 'wadek1'] as $slug) {
             $this->actingAs($this->userWithRole($slug))->get('/peminjam')->assertOk();
         }
     }

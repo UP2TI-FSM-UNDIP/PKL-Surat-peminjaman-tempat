@@ -28,11 +28,11 @@ class AdminRoomPagesTest extends TestCase
         return Room::create(array_merge(['name' => 'Ruang Uji', 'code' => 'RUJI', 'status' => 'ACTIVE'], $attributes));
     }
 
-    public function test_empat_role_pengelola_membuka_manajemen_ruang(): void
+    public function test_role_pengelola_membuka_manajemen_ruang(): void
     {
         $this->room();
 
-        foreach (['admin', 'wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'] as $slug) {
+        foreach (['admin', 'staff-akademik', 'spv-akademik', 'wadek1', 'spv-sumberdaya'] as $slug) {
             $this->actingAs($this->userWithRole($slug))
                 ->get('/admin/rooms')
                 ->assertOk()
@@ -58,7 +58,7 @@ class AdminRoomPagesTest extends TestCase
 
     public function test_approver_tidak_mewarisi_halaman_admin_lain(): void
     {
-        $this->actingAs($this->userWithRole('wadek2'))->get('/admin/peminjaman')->assertForbidden();
+        $this->actingAs($this->userWithRole('wadek1'))->get('/admin/peminjaman')->assertForbidden();
     }
 
     public function test_partial_reload_upcoming_menghitung_booking_mendatang(): void
@@ -149,7 +149,7 @@ class AdminRoomPagesTest extends TestCase
     public function test_unggah_dan_hapus_foto(): void
     {
         $room = $this->room();
-        $user = $this->userWithRole('manajer-tata-usaha');
+        $user = $this->userWithRole('spv-akademik');
 
         $this->actingAs($user)
             ->from('/admin/rooms')

@@ -40,7 +40,7 @@ class AdminWorkflowPolicyPagesTest extends TestCase
     {
         $workflow = Workflow::first();
 
-        foreach (['peminjam', 'wadek2', 'manajer-tata-usaha', 'spv-sumberdaya'] as $slug) {
+        foreach (['peminjam', 'staff-akademik', 'spv-akademik', 'wadek1', 'spv-sumberdaya'] as $slug) {
             $user = $this->userWithRole($slug);
             $this->actingAs($user)->get('/admin/workflows')->assertForbidden();
             $this->actingAs($user)->get('/admin/kebijakan-peminjaman')->assertForbidden();

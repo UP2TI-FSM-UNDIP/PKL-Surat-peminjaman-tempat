@@ -137,7 +137,17 @@ foreach (App\Http\Controllers\Web\ApprovalController::ROLES as $approvalRole) {
             Route::post('/{documentId}/revise', 'revise')->name('revise');
         });
 }
-// Manajemen ruang: admin + tiga role pengelola, sengaja di luar grup role:admin.
+// Pembatalan peminjaman disetujui oleh Supervisor Sumberdaya (admin juga boleh).
+Route::middleware(['auth', 'role.assigned', 'role:'.implode(',', App\Http\Controllers\Web\CancellationController::ROLES)])
+    ->prefix('spv-sumberdaya')
+    ->name('spv-sumberdaya.')
+    ->controller(App\Http\Controllers\Web\CancellationController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('home');
+        Route::get('/{documentId}', 'show')->name('show');
+        Route::post('/{documentId}/cancel-approved', 'cancel')->name('cancel');
+    });
+// Manajemen ruang: admin + empat role pengelola, sengaja di luar grup role:admin.
 Route::middleware(['auth', 'role.assigned', 'role:'.implode(',', App\Http\Controllers\Web\Admin\RoomController::ROLES)])
     ->prefix('admin/rooms')
     ->name('admin.rooms.')
