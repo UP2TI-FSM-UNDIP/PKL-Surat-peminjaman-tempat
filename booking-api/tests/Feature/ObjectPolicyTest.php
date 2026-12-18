@@ -48,7 +48,7 @@ class ObjectPolicyTest extends TestCase
     {
         $this->assertTrue($this->document->creator->can('view', $this->booking));
         $this->assertTrue($this->userWithRole('admin')->can('view', $this->booking));
-        $this->assertTrue($this->userWithRole('spv-sumberdaya')->can('view', $this->booking));
+        $this->assertFalse($this->userWithRole('spv-sumberdaya')->can('view', $this->booking));
         $this->assertFalse($this->userWithRole('wadek1')->can('view', $this->booking));
     }
 

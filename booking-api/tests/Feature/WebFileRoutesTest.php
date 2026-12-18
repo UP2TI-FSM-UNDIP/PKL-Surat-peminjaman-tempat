@@ -101,4 +101,25 @@ class WebFileRoutesTest extends TestCase
             ->get(route('room-bookings.receipt', $this->booking->id))
             ->assertForbidden();
     }
+
+    public function test_receipt_spv_sumberdaya_hanya_untuk_dokumen_disetujui(): void
+    {
+        $spv = $this->userWithRole('spv-sumberdaya');
+
+        foreach (['DRAFT', 'IN_PROGRESS'] as $status) {
+            $this->document->update(['status' => $status]);
+            $this->actingAs($spv)
+                ->get(route('room-bookings.receipt', $this->booking->id))
+                ->assertForbidden();
+        }
+
+        $this->document->update(['status' => 'APPROVED']);
+        $this->booking->update(['status' => 'APPROVED']);
+        $this->actingAs($spv)
+            ->get(route('room-bookings.receipt', $this->booking->id))
+            ->assertOk();
+        $this->actingAs($spv)
+            ->get(route('room-bookings.qrcode', $this->booking->id))
+            ->assertOk();
+    }
 }
