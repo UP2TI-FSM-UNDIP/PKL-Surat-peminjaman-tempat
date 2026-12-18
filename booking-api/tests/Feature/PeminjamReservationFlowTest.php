@@ -102,7 +102,7 @@ class PeminjamReservationFlowTest extends TestCase
     {
         $document = $this->makeDraftReservation();
 
-        foreach (['' => 'show', '/proposal' => 'proposal', '/ringkasan' => 'ringkasan'] as $suffix => $component) {
+        foreach (['' => 'show', '/proposal' => 'proposal'] as $suffix => $component) {
             $this->actingAs($document->creator)
                 ->get("/peminjam/pinjam/{$this->key($document)}{$suffix}")
                 ->assertOk()
@@ -142,18 +142,13 @@ class PeminjamReservationFlowTest extends TestCase
         $this->assertSame('Seminar', $document->fresh()->content['event_name']);
     }
 
-    public function test_lanjut_ke_ringkasan_ditahan_bila_belum_lengkap(): void
+    public function test_ringkasan_diarahkan_ke_halaman_proposal(): void
     {
         $document = $this->makeDraftReservation();
 
         $this->actingAs($document->creator)
-            ->from("/peminjam/pinjam/{$this->key($document)}/proposal")
-            ->put("/peminjam/pinjam/{$this->key($document)}/proposal", [
-                'content' => ['event_name' => 'Seminar'],
-                'next' => '1',
-            ])
-            ->assertRedirect("/peminjam/pinjam/{$this->key($document)}/proposal")
-            ->assertSessionHas('error', 'Proposal belum lengkap.');
+            ->get("/peminjam/pinjam/{$this->key($document)}/ringkasan")
+            ->assertRedirect("/peminjam/pinjam/{$this->key($document)}/proposal");
     }
 
     public function test_ajukan_proposal_lengkap_mengarah_ke_detail(): void
@@ -174,9 +169,9 @@ class PeminjamReservationFlowTest extends TestCase
         $document = $this->makeDraftReservation();
 
         $this->actingAs($document->creator)
-            ->from("/peminjam/pinjam/{$this->key($document)}/ringkasan")
+            ->from("/peminjam/pinjam/{$this->key($document)}/proposal")
             ->post("/peminjam/pinjam/{$this->key($document)}/submit")
-            ->assertRedirect("/peminjam/pinjam/{$this->key($document)}/ringkasan")
+            ->assertRedirect("/peminjam/pinjam/{$this->key($document)}/proposal")
             ->assertSessionHasErrors();
 
         $this->assertSame('DRAFT', $document->fresh()->status);
@@ -211,9 +206,9 @@ class PeminjamReservationFlowTest extends TestCase
         $document = $this->makeCompleteDraftReservation();
 
         $this->actingAs($document->creator)
-            ->from("/peminjam/pinjam/{$this->key($document)}/ringkasan")
+            ->from("/peminjam/pinjam/{$this->key($document)}/proposal")
             ->post("/peminjam/pinjam/{$this->key($document)}/submit")
-            ->assertRedirect("/peminjam/pinjam/{$this->key($document)}/ringkasan")
+            ->assertRedirect("/peminjam/pinjam/{$this->key($document)}/proposal")
             ->assertSessionHas('error');
 
         $this->assertSame('DRAFT', $document->fresh()->status);

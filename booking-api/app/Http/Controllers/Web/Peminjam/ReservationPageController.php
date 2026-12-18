@@ -18,7 +18,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Wizard, detail, proposal, dan ringkasan reservasi milik peminjam.
+ * Wizard, detail, dan proposal (berikut ringkasan) reservasi milik peminjam.
  * Logika bisnis tetap di ReservationService/DocumentService.
  */
 class ReservationPageController extends Controller
@@ -58,9 +58,10 @@ class ReservationPageController extends Controller
         return $this->render('peminjam/pinjam/proposal', $request, $id);
     }
 
-    public function summary(Request $request, string $id): Response
+    /** Ringkasan sudah digabung ke halaman proposal; URL lama tetap diarahkan. */
+    public function summary(string $id): RedirectResponse
     {
-        return $this->render('peminjam/pinjam/ringkasan', $request, $id);
+        return redirect()->route('peminjam.pinjam.proposal', $id);
     }
 
     public function updateProposal(UpdateReservationProposalRequest $request, string $id): RedirectResponse
@@ -70,17 +71,7 @@ class ReservationPageController extends Controller
 
         $data = $request->validated();
         $data['content'] = $request->input('content', []);
-        $document = $this->reservations->updateProposal($document, $request->user(), $data, $request->file('proposal'));
-
-        // "Lanjut ke ringkasan" hanya berpindah bila proposal sudah lengkap.
-        if ($request->boolean('next')) {
-            if (! $this->reservations->summary($document)['completeness']['is_complete']) {
-                return back()->with('error', 'Proposal belum lengkap.');
-            }
-
-            return redirect()->route('peminjam.pinjam.ringkasan', $this->key($document))
-                ->with('success', 'Proposal disimpan.');
-        }
+        $this->reservations->updateProposal($document, $request->user(), $data, $request->file('proposal'));
 
         return back()->with('success', 'Proposal disimpan.');
     }

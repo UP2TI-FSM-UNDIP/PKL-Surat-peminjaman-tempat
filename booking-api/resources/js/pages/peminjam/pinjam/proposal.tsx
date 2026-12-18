@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useForm, useWatch } from 'react-hook-form';
 import RoleLayout from '@/layouts/RoleLayout';
-import { appPath } from '@/lib/http';
+import { appPath, fetchJson } from '@/lib/http';
 import { documentKey, type Document } from '@/types/document';
 import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input';
@@ -12,11 +12,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Callout } from '@/components/ui/callout';
 import type { ReactNode } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { toast } from 'sonner';
 import { buildProposalFormData } from '@/lib/proposalForm';
 import { missingLabels } from '@/lib/completeness';
 import { EquipmentEditor } from '@/features/bookings/EquipmentEditor';
 import { ReservationSummaryCard } from '@/features/bookings/ReservationSummaryCard';
-import type { ReservationContent, ReservationSummary } from '@/types/reservation';
+import type { AvailabilityBatch, AvailabilityBatchSlot, ReservationContent, ReservationSummary } from '@/types/reservation';
 import type { ProposalFormValues } from '@/features/bookings/proposalForm.types';
 
 interface Props {
@@ -36,6 +38,9 @@ export default function ProposalPage({ document, summary }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [dirty, setDirty] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [slotConflicts, setSlotConflicts] = useState<AvailabilityBatchSlot[]>([]);
   const editable = document.status === 'DRAFT' || document.status === 'REVISION';
   const content = (document.content ?? {}) as ReservationContent;
   const savedProposalName = content.proposal_filename ?? null;
@@ -62,24 +67,70 @@ export default function ProposalPage({ document, summary }: Props) {
     return () => window.removeEventListener('beforeunload', warning);
   }, [dirty]);
 
-  /** Simpan proposal; `next` meminta server lanjut ke ringkasan bila sudah lengkap. */
-  const save = (values: ProposalFormValues, next = false) => {
+  /** Simpan proposal; `afterSave` menerima ringkasan terbaru dari server. */
+  const save = (values: ProposalFormValues, afterSave?: (fresh: ReservationSummary) => void) => {
     const form = buildProposalFormData({
       content: { ...values, equipment_items: values.equipment_items.filter((item) => item.nama.trim() && item.jumlah > 0) },
       proposal: file,
     });
-    if (next) form.append('next', '1');
     router.post(appPath(`/peminjam/pinjam/${documentId}/proposal`), form, {
       forceFormData: true,
       preserveScroll: true,
       onStart: () => setProcessing(true),
       onFinish: () => setProcessing(false),
-      onSuccess: () => {
+      onSuccess: (page) => {
         setDirty(false);
         setFile(null);
+        afterSave?.((page.props as unknown as Props).summary);
       },
     });
   };
+
+  /** Ajukan dibuka setelah proposal tersimpan dan dinyatakan lengkap oleh server. */
+  const openSubmit = (fresh: ReservationSummary) => {
+    if (!fresh.completeness.is_complete) {
+      toast.error('Proposal belum lengkap.');
+      return;
+    }
+    setSubmitError(null);
+    setSlotConflicts([]);
+    setOpen(true);
+  };
+
+  const submit = () =>
+    router.post(appPath(`/peminjam/pinjam/${documentId}/submit`), {}, {
+      onStart: () => setProcessing(true),
+      onFinish: () => setProcessing(false),
+      onError: async (errors) => {
+        setOpen(false);
+        if ('missing' in errors) {
+          setSubmitError('Masih ada field proposal yang kurang. Perbaiki di step proposal.');
+          return;
+        }
+        if ('proposal' in errors) {
+          setSubmitError('Proposal belum lengkap.');
+          return;
+        }
+        if ('reservation_deadline' in errors) {
+          setSubmitError('Reservasi sudah kedaluwarsa. Buat reservasi baru.');
+          return;
+        }
+        if ('slots' in errors) {
+          const batch = await fetchJson<{ data: AvailabilityBatch }>('/rooms/check-availability-batch', {
+            method: 'POST',
+            body: { slots: content.slots ?? [], exclude_document_id: document.id },
+          }).catch(() => null);
+          setSlotConflicts(batch?.data.slots.filter((slot) => !slot.available) ?? []);
+          setSubmitError('Slot bentrok. Batalkan reservasi lalu buat baru.');
+          return;
+        }
+        if ('status' in errors) {
+          setSubmitError('Dokumen tidak dapat diproses. Muat ulang halaman.');
+          return;
+        }
+        setSubmitError(Object.values(errors)[0] ?? 'Gagal mengajukan peminjaman.');
+      },
+    });
 
   return (
     <RoleLayout>
@@ -92,18 +143,19 @@ export default function ProposalPage({ document, summary }: Props) {
         <Link href={appPath(`/peminjam/pinjam/${documentId}`)} className="text-sm underline">Lihat detail</Link>
       </div>
 
-      <ReservationSummaryCard document={document} summary={summary} />
-
       {!editable ? (
-        <Card>
-          <CardContent className="space-y-2 p-4 text-sm text-muted-foreground">
-            <p>Proposal tidak dapat diubah pada status {document.status}.</p>
-            {summary.reservation_deadline && <p>Batas proposal: {formatDateShort(summary.reservation_deadline)}</p>}
-            {['REJECTED', 'EXPIRED', 'CANCELLED'].includes(document.status) && (
-              <Link href={appPath('/peminjam/pinjam/baru')}><Button>Buat reservasi baru</Button></Link>
-            )}
-          </CardContent>
-        </Card>
+        <>
+          <Card>
+            <CardContent className="space-y-2 p-4 text-sm text-muted-foreground">
+              <p>Proposal tidak dapat diubah pada status {document.status}.</p>
+              {summary.reservation_deadline && <p>Batas proposal: {formatDateShort(summary.reservation_deadline)}</p>}
+              {['REJECTED', 'EXPIRED', 'CANCELLED'].includes(document.status) && (
+                <Link href={appPath('/peminjam/pinjam/baru')}><Button>Buat reservasi baru</Button></Link>
+              )}
+            </CardContent>
+          </Card>
+          <ReservationSummaryCard document={document} summary={summary} />
+        </>
       ) : (
         <form className="space-y-5" onSubmit={handleSubmit((values) => save(values))} onChange={() => setDirty(true)}>
           <section className={sectionClass}>
@@ -164,6 +216,15 @@ export default function ProposalPage({ document, summary }: Props) {
             )}
           </section>
 
+          <ReservationSummaryCard document={document} summary={summary} />
+
+          {submitError && <p className="text-sm text-destructive">{submitError}</p>}
+          {slotConflicts.length > 0 && (
+            <ul className="list-disc pl-5 text-sm text-destructive">
+              {slotConflicts.map((slot) => <li key={slot.slot_index}>Slot #{slot.slot_index + 1} bentrok.</li>)}
+            </ul>
+          )}
+
           {!summary.completeness.is_complete && (
             <Callout tone="warning" title="Yang belum lengkap">
               <ul className="list-disc space-y-0.5 pl-4">
@@ -174,21 +235,36 @@ export default function ProposalPage({ document, summary }: Props) {
 
           <section className={`${sectionClass} sm:flex sm:items-center sm:justify-between sm:gap-6 sm:space-y-0`}>
             <p className="text-[0.8125rem] text-muted-foreground">
-              {equipment.length} alat · simpan draf kapan saja, lalu lanjut ke ringkasan untuk mengajukan.
+              {equipment.length} alat · simpan draf kapan saja, lalu ajukan bila sudah lengkap.
             </p>
             <div className="flex shrink-0 gap-2">
               <Button type="submit" variant="outline" disabled={processing}>Simpan draf</Button>
               <Button
                 type="button"
                 disabled={processing}
-                onClick={handleSubmit((values) => save(values, true))}
+                onClick={handleSubmit((values) => save(values, openSubmit))}
               >
-                Lanjut ke ringkasan
+                Ajukan Peminjaman
               </Button>
             </div>
           </section>
         </form>
       )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Ajukan peminjaman?</DialogTitle>
+            <DialogDescription>
+              Slot akan dicek ulang terhadap bentrok. Setelah diajukan, jadwal tidak dapat diubah; pembatalan tersedia di halaman detail.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Batal</Button>
+            <Button type="button" onClick={submit} disabled={processing}>Ya, ajukan</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
     </RoleLayout>
   );

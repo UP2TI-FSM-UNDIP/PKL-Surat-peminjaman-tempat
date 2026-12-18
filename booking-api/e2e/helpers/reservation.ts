@@ -67,7 +67,7 @@ export async function submitReservation(request: APIRequestContext, key: string,
   expect(proposal.status()).toBe(302);
   const { summary } = await inertiaProps<{ summary: { completeness: { is_complete: boolean } } }>(
     request,
-    `peminjam/pinjam/${key}/ringkasan`,
+    `peminjam/pinjam/${key}/proposal`,
   );
   expect(summary.completeness.is_complete, 'proposal belum lengkap setelah PUT').toBeTruthy();
 
