@@ -39,17 +39,17 @@ Sudah di fase 1:
 | Hash | Perilaku | Sumber `booking-web/` | Target Inertia | Area | Status |
 |---|---|---|---|---|---|
 | 3b2296d | Animasi buka-tutup detail baris pengguna | `src/routes/admin/users/index.tsx` | `pages/admin/users/index.tsx`, `features/admin-users/UserTable.tsx` | U | sudah (7983384) |
-| dfee568 | Ukuran font seragam di layar kecil (49 file) | banyak, lihat `git show --stat dfee568` | komponen padanan (`components/common/*`, `components/ui/*`, `features/*`, `pages/*`) | U | sebagian (980ff2f untuk tabel pengguna; sisanya belum) |
+| dfee568 | Ukuran font seragam di layar kecil (49 file) | banyak, lihat `git show --stat dfee568` | komponen padanan (`components/common/*`, `components/ui/*`, `features/*`, `pages/*`) | U | sudah (980ff2f mencakup semua 48 file padanan; dicek di area U: tidak ada `text-[Npx]` atau `text-xs sm:text-sm` tersisa di `resources/js`. Tidak ada file yang dilewati; port area lain dari `main` sudah berbasis rem) |
 | 65b608d | Tabel pengguna adaptif tanpa scroll horizontal | `src/routes/admin/users/index.tsx` | `features/admin-users/UserTable.tsx` | U | sudah (bac6955, 07fcda9) |
-| 1cb1d04 | Patch production: tombol CampusExplorer di TopBar dan landing, dialog, profil hanya `nim_nip` | `src/components/common/CampusExplorer.tsx`, `src/components/ui/dialog.tsx`, `src/layouts/TopBar.tsx`, `src/routes/index.tsx`, `src/components/Auth/ProfileCompletionModal.tsx`, `src/services/auth.service.ts` | `components/common/CampusExplorer.tsx` (baru), `components/ui/Dialog.tsx`, layout top bar, `pages/landing.tsx`, `components/Auth/ProfileCompletion*.tsx` | U | sebagian (backend mengabaikan `name`; input nama di dialog profil masih tampil) |
-| 32b97b8 | `CAMPUS_SIM_URL` tidak diekspor (lint react-refresh) | `src/components/common/CampusExplorer.tsx` | `components/common/CampusExplorer.tsx` | U | belum |
+| 1cb1d04 | Patch production: tombol CampusExplorer di TopBar dan landing, dialog, profil hanya `nim_nip` | `src/components/common/CampusExplorer.tsx`, `src/components/ui/dialog.tsx`, `src/layouts/TopBar.tsx`, `src/routes/index.tsx`, `src/components/Auth/ProfileCompletionModal.tsx`, `src/services/auth.service.ts` | `components/common/CampusExplorer.tsx` (baru), `components/ui/Dialog.tsx`, layout top bar, `pages/landing.tsx`, `components/Auth/ProfileCompletion*.tsx` | U | sudah (8544cb1 CampusExplorer lazy di TopBar tamu, `hideCloseButton`, teks landing; a174fb2 dialog profil hanya NIM/NIP, nama dan email dari SSO) |
+| 32b97b8 | `CAMPUS_SIM_URL` tidak diekspor (lint react-refresh) | `src/components/common/CampusExplorer.tsx` | `components/common/CampusExplorer.tsx` | U | sudah (8544cb1) |
 | a0092a9 | Palet warna status seragam | `src/index.css`, `src/components/DocumentStatusBadge.tsx`, `src/components/common/DocumentTimeline.tsx`, `src/features/bookings/{BookingCalendar,CalendarEventModal,DayBookingsModal,StatusBadge,calendarStatus(.test)}.ts(x)`, `src/routes/peminjam/index.tsx` | `resources/css/app.css`, file padanan di `components/`, `features/bookings/`, `pages/peminjam/index.tsx` | B | belum |
 | 5300319 | Status "Diproses" di kalender | `src/features/bookings/{BookingCalendar.tsx,calendarStatus.ts,calendarStatus.test.ts}`, `src/types/calendar.ts` | `features/bookings/BookingCalendar.tsx`, `features/bookings/calendarStatus.ts`, `types/calendar.ts` | B | sebagian (backend mengirim status; UI belum) |
 | 0df8a60 | Alur persetujuan Staff Akademik → Supervisor Akademik → Wadek 1 | `src/features/approvals/routes.ts`, `src/layouts/menu-config.ts`, `src/lib/{borrowerRoles,roleRoutes}.ts`, `src/routes/{staff-akademik,spv-akademik,wadek1}/*`, `src/types/auth.ts`, e2e | `config/navigation.php`, `Web/ApprovalController`, `lib/borrowerRoles.ts`, `types/auth.ts`, e2e | A | sebagian (route, menu, dan RoleHome di 4a1cd69; `lib/borrowerRoles.ts` dan `types/auth.ts` belum) |
 | 49819f4 | Halaman pembatalan peminjaman disetujui untuk SPV Sumberdaya | `src/routes/spv-sumberdaya/index.tsx`, `src/services/reservation.service.ts`, `src/layouts/menu-config.ts` | halaman baru `pages/spv-sumberdaya/index.tsx` (props `documents` dari `CancellationController@index`) | A | sebagian (route web `/spv-sumberdaya` merender `approval/queue` generik) |
 | c5dec68 | Tipe ruang LAPANGAN | `src/features/rooms/components/RoomEditWarnings.tsx`, `src/services/room.service.ts` | `features/rooms/RoomEditWarnings.tsx`, `types/room*.ts`, opsi tipe di `features/rooms/RoomForm.tsx` | B | belum (backend menerima LAPANGAN) |
 | 8bdc791 | Tampilan kalender per ruang | `src/features/bookings/BookingCalendar.tsx` | `features/bookings/BookingCalendar.tsx` (data dari props Inertia, bukan `bookingService`) | B | belum |
-| 62dbd91 | Breakpoint, padding kolom, seleksi teks tabel pengguna | `src/routes/admin/users/index.tsx` | `features/admin-users/UserTable.tsx` | U | belum (cek terhadap 980ff2f) |
+| 62dbd91 | Breakpoint, padding kolom, seleksi teks tabel pengguna | `src/routes/admin/users/index.tsx` | `features/admin-users/UserTable.tsx` | U | sudah (breakpoint rem, padding, seleksi teks sudah ada; guard `matchMedia` dari 62dbd91 dan bagian tabel pengguna bf4ff86 di 7586bbe) |
 | a38c5dc | Tampilkan nama file proposal yang sudah diunggah | `src/routes/peminjam/pinjam/$documentId/proposal.tsx`, `src/types/reservation.ts` | `pages/peminjam/pinjam/proposal.tsx`, `types/reservation.ts` | C | belum |
 | 96d6c68 | Ringkasan digabung ke halaman proposal | `.../proposal.tsx`, `.../ringkasan.tsx` | `pages/peminjam/pinjam/proposal.tsx`, `pages/peminjam/pinjam/ringkasan.tsx` (+ route web) | C | belum |
 | bf4ff86 | Status kosong kalender ruang, guard `matchMedia` | `src/features/bookings/BookingCalendar.tsx`, `src/routes/admin/users/index.tsx`, `.../proposal.tsx` | `features/bookings/BookingCalendar.tsx`, `pages/peminjam/pinjam/proposal.tsx` | B | belum |
@@ -68,7 +68,7 @@ Sudah di fase 1:
 | 990c94a | Hapus teks petunjuk draf proposal; kunci tanggal tes slotRules | `src/lib/slotRules.test.ts`, `.../proposal.tsx` | `lib/slotRules.test.ts`, `pages/peminjam/pinjam/proposal.tsx` | C | sebagian (tes sudah di 8ba7569; teks petunjuk belum) |
 | a4d7bc2 | e2e alur reservasi, proposal, persetujuan | e2e | lihat bagian 3 | D | sebagian |
 | 9e3adc7 | e2e kalender, kursor, landing | e2e | lihat bagian 3 | D | belum |
-| d006fac | e2e filter pengajuan, dialog profil, rute role | e2e | lihat bagian 3 | D | belum |
+| d006fac | e2e filter pengajuan, dialog profil, rute role | e2e | lihat bagian 3 | D | sebagian (U: `profile` sudah a174fb2; filter `peminjam.spec.ts:5` sudah sebelumnya; `peminjam.spec.ts:31` area A; `roles` area D) |
 | 16666f7 | e2e form ruang admin, tanggal relatif | e2e | lihat bagian 3 | D | belum |
 | cca5946 | Teks slot kosong mengikuti mode | `ReservationWizardForm.tsx` | idem | C | belum |
 | 8c786c3 | Tombol Lengkapi sejajar badge status | `src/routes/peminjam/pinjam/index.tsx` | `pages/peminjam/pinjam/index.tsx` | C | belum |
@@ -93,7 +93,7 @@ Sudah di fase 1:
 | Approver `/api/{staff-akademik,spv-akademik,wadek1}` | Route web `/{role}`, `/{role}/riwayat`, `/{role}/{id}` | — |
 | `complete` booking admin-only | Sudah admin-only di web | — |
 | `GET /api/rooms`, `GET /api/bookings/calendar` (matriks, kalender per ruang) | Tidak ada API; kalender lewat props halaman | Props/partial reload untuk matriks (B: ac24078, 8bdc791) |
-| `PUT /api/profile` hanya `nim_nip` | Web `/profile` mengabaikan `name` | Hapus input nama di dialog profil (U: 1cb1d04) |
+| `PUT /api/profile` hanya `nim_nip` | Web `/profile` mengabaikan `name` | Sudah (a174fb2) |
 
 ## 3. File yang dikembalikan ke `feat/inertia` saat merge
 
@@ -175,8 +175,8 @@ terdeteksi) tetap perlu dicek lewat bagian 1, misalnya
 | `helpers/auth.ts` | `helpers/auth.ts` | 0df8a60 | sudah: role dev baru (8ba7569) |
 | `helpers/reservation.ts` | `helpers/reservation.ts` | a4d7bc2 9e1a027 0ddc0c8 | sudah untuk kontrak form (8ba7569) |
 | `motion.spec.ts` | `motion.spec.ts` | 9e3adc7 | belum |
-| `peminjam.spec.ts` | `peminjam.spec.ts` | d006fac | belum: login `wadek2` |
-| `profile.spec.ts` | `profile.spec.ts` | d006fac | belum: dialog profil tanpa nama |
+| `peminjam.spec.ts` | `peminjam.spec.ts` | d006fac | sebagian: test `:5` sudah sesuai d006fac dan lulus; `:31` masih login `wadek2` (area A) |
+| `profile.spec.ts` | `profile.spec.ts` | d006fac | sudah (a174fb2, e6256cb) |
 | `proposal-flow.spec.ts` | `proposal-flow.spec.ts` | a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 | sebagian |
 | `reservation-flow.spec.ts` | `reservation-flow.spec.ts` | a38c5dc 96d6c68 a4d7bc2 9e1a027 0ddc0c8 | sebagian (nama organisasi, tanggal relatif) |
 | `roles.spec.ts` | `roles.spec.ts` | 0df8a60 d006fac | belum: role lama |
@@ -208,5 +208,11 @@ Hasil setelah 8ba7569, dijalankan 2026-12-19:
     - `roles` ×2
   - 1 flaky: `dev-login.spec.ts:11` timeout di run penuh, tetapi lulus saat
     dijalankan sendiri (2/2).
+    Akar masalah (area U, e6256cb): kalender dashboard me-reload props
+    dengan `?from=&to=` rentang grid FullCalendar (mis. 2026-11-29..2027-01-09)
+    karena berbeda dari rentang default server (bulan berjalan), sehingga
+    `waitForURL(/\/admin$/)` balapan dengan perubahan URL. Regex kini menerima
+    query. Catatan area B: setiap buka dashboard memicu satu partial reload
+    tambahan karena rentang default server tidak sama dengan grid.
 
   Perbaiki semuanya di fase 2 (area D) bersama port UI area A.
