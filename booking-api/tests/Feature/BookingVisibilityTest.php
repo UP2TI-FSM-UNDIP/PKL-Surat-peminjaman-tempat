@@ -53,6 +53,24 @@ class BookingVisibilityTest extends TestCase
         $this->getJson("/api/room-bookings/{$this->booking->id}/qrcode")->assertForbidden();
     }
 
+    public function test_spv_sumberdaya_hanya_melihat_booking_dokumen_disetujui(): void
+    {
+        Sanctum::actingAs($this->userWithRole('spv-sumberdaya'));
+
+        foreach (['DRAFT', 'IN_PROGRESS'] as $status) {
+            $this->document->update(['status' => $status]);
+            $this->getJson("/api/room-bookings/{$this->booking->id}")->assertForbidden();
+            $this->getJson("/api/room-bookings/{$this->booking->id}/receipt")->assertForbidden();
+            $this->getJson("/api/room-bookings/{$this->booking->id}/qrcode")->assertForbidden();
+        }
+
+        $this->document->update(['status' => 'APPROVED']);
+        $this->booking->update(['status' => 'APPROVED']);
+        $this->getJson("/api/room-bookings/{$this->booking->id}")->assertOk();
+        $this->getJson("/api/room-bookings/{$this->booking->id}/receipt")->assertOk();
+        $this->get("/api/room-bookings/{$this->booking->id}/qrcode")->assertOk();
+    }
+
     public function test_pending_booking_has_no_qrcode(): void
     {
         Sanctum::actingAs($this->creator);
