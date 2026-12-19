@@ -32,12 +32,13 @@
 | `PRIVATE_FILESYSTEM_DRIVER` | `local` | `s3`/`local` sesuai keputusan |
 | `SESSION_COOKIE` | `peminjaman_ruang_staging_session` | `peminjaman_ruang_session` |
 | `SESSION_PATH` | `/peminjaman-ruang-staging` | `/peminjaman-ruang` |
+| `SESSION_LIFETIME` | `480` | `480` |
 | `AUTH_LOCAL_LOGIN` | `off` | `off` |
 | `AUTH_DEV_LOGIN` | `false` | `false` |
 | `LOG_LEVEL` | `warning` | `warning` |
 | `LOG_STACK` | `single` | `single` |
 
-Gunakan `booking-api/.env.staging.example` sebagai titik awal staging. Jangan menyalin `booking-api/.env.example` ke staging karena file itu memakai disk `s3` dan nilai pengembangan lokal. Set `LOG_LEVEL=warning` dan `LOG_STACK=single` agar log staging tidak menyimpan payload SSO berisi data pribadi.
+Gunakan `booking-api/.env.staging.example` sebagai titik awal staging. Jangan menyalin `booking-api/.env.example` ke staging karena file itu memakai disk `s3` dan nilai pengembangan lokal. Set `LOG_LEVEL=warning` dan `LOG_STACK=single` agar log staging tidak menyimpan payload SSO berisi data pribadi. `SESSION_LIFETIME` adalah menit idle sebelum session berakhir; 480 menit menyamai masa token 8 jam di `main`.
 
 ## 4. Release layout
 
