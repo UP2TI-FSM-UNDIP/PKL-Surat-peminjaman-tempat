@@ -52,32 +52,6 @@ class Room extends Model
         'weekday_seeded_at',
     ];
 
-    /**
-     * Gedung diturunkan dari deskripsi ("Gedung A ...") atau kode ruang kelas
-     * berpola A101. Ruang tanpa informasi gedung mengembalikan null dan
-     * dikelompokkan sebagai "Lainnya" di frontend.
-     */
-    protected $appends = [
-        'building',
-    ];
-
-    protected function building(): Attribute
-    {
-        return Attribute::make(
-            get: function (): ?string {
-                if (preg_match('/\bGedung\s+([A-Z])\b/', (string) $this->description, $matches)) {
-                    return $matches[1];
-                }
-
-                if (preg_match('/^([A-Z])\d{3}$/', (string) $this->code, $matches)) {
-                    return $matches[1];
-                }
-
-                return null;
-            },
-        );
-    }
-
     protected function weekdayMaxEndTime(): Attribute
     {
         return Attribute::make(

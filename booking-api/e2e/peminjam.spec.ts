@@ -40,3 +40,27 @@ test('beranda approver menampilkan ringkasan antrean dan menu peminjaman', async
 
   assertNoPageErrors();
 });
+
+for (const { role, path } of [
+  { role: 'peminjam', path: '/peminjam/pinjam/baru' },
+  { role: 'admin', path: '/admin/peminjaman/baru' },
+] as const) {
+  test(`${role}: pemilih ruang mengelompokkan per gedung dari kode seperti main`, async ({ page }) => {
+    await loginAs(page, role);
+    await page.goto(path);
+    await page.getByRole('button', { name: '1 ruang, banyak tanggal' }).click();
+    await page.getByLabel('Ruang').click();
+
+    const listbox = page.getByRole('listbox', { name: 'Daftar ruang' });
+    for (const group of ['Gedung A', 'Gedung F', 'Ruang khusus']) {
+      await expect(listbox.getByText(group, { exact: true })).toBeVisible();
+    }
+    await expect(listbox.getByText('A', { exact: true })).toHaveCount(0);
+
+    await listbox.getByRole('option', { name: /^A101/ }).click();
+    const card = page.locator('div.bg-muted\\/60').filter({ hasText: 'A101' });
+    await expect(card).toContainText('Hanya Sabtu–Minggu');
+    // main tidak menampilkan gedung/lokasi di kartu ruang terpilih.
+    await expect(card.getByText('A', { exact: true })).toHaveCount(0);
+  });
+}

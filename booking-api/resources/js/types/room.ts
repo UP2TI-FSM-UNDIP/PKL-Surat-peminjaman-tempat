@@ -21,7 +21,7 @@ export interface Room {
   facilities?: string[];
   status: 'ACTIVE' | 'MAINTENANCE' | 'INACTIVE';
   description?: string;
-  building?: string | null;
+  building?: string;
   floor?: string;
   location?: string;
   images?: string[];

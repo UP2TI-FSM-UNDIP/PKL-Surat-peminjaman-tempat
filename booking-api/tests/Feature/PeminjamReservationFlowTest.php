@@ -72,6 +72,8 @@ class PeminjamReservationFlowTest extends TestCase
                 ->component('peminjam/pinjam/baru')
                 ->has('rooms', 1)
                 ->where('rooms.0.code', 'F107')
+                // main tidak mengirim gedung; RoomPicker menurunkannya dari kode ("Gedung F").
+                ->missing('rooms.0.building')
                 ->where('tanggal', '2026-12-05')
                 ->where('jenis', 'pinjam'));
     }
