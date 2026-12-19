@@ -92,7 +92,7 @@ class ApprovalPagesTest extends TestCase
                 ->component('approval/show')
                 ->where('basePath', '/staff-akademik')
                 ->where('document.id', $this->document->id)
-                ->has('document.logs')
+                ->has('document.logs.0.user.role.name')
                 ->has('summary.slots', 1));
     }
 

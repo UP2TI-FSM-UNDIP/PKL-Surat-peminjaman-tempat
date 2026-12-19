@@ -306,7 +306,8 @@ class ReservationService
 
     public function summary(Document $document): array
     {
-        $document->load(['roomBookings.room', 'logs']);
+        // loadMissing: jangan menimpa logs.user.role yang sudah dimuat showDocument().
+        $document->loadMissing(['roomBookings.room', 'logs']);
 
         return [
             'document' => $document,
