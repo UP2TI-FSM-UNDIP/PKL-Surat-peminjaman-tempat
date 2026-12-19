@@ -9,10 +9,12 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 // Jangan menimpanya di sini agar URL modulepreload tetap cocok dengan tag asset().
 export default defineConfig({
   plugins: [
-    laravel({
-      input: ['resources/css/app.css', 'resources/js/app.tsx'],
-      refresh: true,
-    }),
+    // Vitest tidak butuh plugin Laravel, dan plugin itu menolak mode serve saat CI=true.
+    !process.env.VITEST &&
+      laravel({
+        input: ['resources/css/app.css', 'resources/js/app.tsx'],
+        refresh: true,
+      }),
     react(),
     tailwindcss(),
     tsconfigPaths(),
