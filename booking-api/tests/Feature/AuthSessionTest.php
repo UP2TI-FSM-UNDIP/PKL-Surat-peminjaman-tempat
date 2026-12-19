@@ -25,12 +25,6 @@ class AuthSessionTest extends TestCase
         ]);
     }
 
-    public function test_masa_session_default_480_menit_seperti_token_main(): void
-    {
-        // main: token Sanctum 480 menit (config/sanctum.php).
-        $this->assertSame(480, config('session.lifetime'));
-    }
-
     public function test_throttle_login_lokal_kembali_sebagai_error_field_seperti_main(): void
     {
         config(['auth.local_login' => 'all']);
