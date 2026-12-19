@@ -95,5 +95,15 @@ Beda yang diputuskan disamakan dengan `main`, beserta tes yang menguncinya:
 | Rangkuman slot disembunyikan untuk status reservasi | `calendar.spec.ts:7` |
 | Simulator kebijakan memakai `DateInput` | `admin-policy.spec.ts:5` |
 
-Masa session 480 menit, throttle login lokal, dan masa berlaku cache aturan dikunci di tes PHP/vitest
-(`AuthSessionTest`, `useBookingRules.test.ts`).
+Throttle login lokal dan masa berlaku cache aturan dikunci di tes PHP/vitest
+(`AuthSessionTest`, `useBookingRules.test.ts`). Masa session 480 menit adalah default
+`config/session.php`; nilai production ditentukan `SESSION_LIFETIME` di `.env` server.
+
+Timeline detail dokumen menampilkan nama dan role aktor seperti `main` (`ApprovalPagesTest`,
+ditemukan lewat uji berdampingan 2026-12-19).
+
+Beda yang diputuskan tetap mengikuti Inertia (uji berdampingan 2026-12-19):
+
+- Versi `tailwind-merge` 3.7.1 (`main` 3.4.0). Akibatnya jarak label editor tier kebijakan di
+  mobile sedikit lebih rapat.
+- Modal "Lengkapi Profil Anda" memakai label NIM/NIP di atas input (`main` hanya placeholder).
