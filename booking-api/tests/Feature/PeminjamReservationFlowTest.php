@@ -104,6 +104,25 @@ class PeminjamReservationFlowTest extends TestCase
             ->assertSessionHasErrors(['slots']);
     }
 
+    public function test_banyak_slot_bentrok_kembali_dengan_error_bukan_500(): void
+    {
+        $room = $this->room();
+        $slots = [
+            ['room_id' => $room->id, 'booking_date' => $this->weekday(12), 'start_time' => '09:00', 'end_time' => '12:00'],
+            ['room_id' => $room->id, 'booking_date' => $this->weekday(15), 'start_time' => '09:00', 'end_time' => '12:00'],
+        ];
+        $this->actingAs($this->userWithRole('peminjam'))
+            ->post('/peminjam/pinjam', $this->payload($room, '', ['slots' => $slots]))
+            ->assertSessionHasNoErrors();
+
+        // Dua konflik sekaligus dulu membuat MessageBag gagal (array bertingkat) → 500.
+        $this->actingAs($this->userWithRole('dosen'))
+            ->from('/peminjam/pinjam/baru')
+            ->post('/peminjam/pinjam', $this->payload($room, '', ['slots' => $slots]))
+            ->assertRedirect('/peminjam/pinjam/baru')
+            ->assertSessionHasErrors(['slots' => 'Beberapa slot bentrok.']);
+    }
+
     public function test_detail_proposal_ringkasan_untuk_pembuat(): void
     {
         $document = $this->makeDraftReservation();

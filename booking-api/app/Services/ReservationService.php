@@ -40,7 +40,8 @@ class ReservationService
 
             $conflicts = $this->findConflicts($slots);
             if ($conflicts) {
-                throw ValidationException::withMessages(['slots' => ['Beberapa slot bentrok.'], 'conflicts' => $conflicts]);
+                // Hanya pesan: detail konflik (array bertingkat) tidak bisa masuk MessageBag redirect; wizard memeriksa ulang sendiri.
+                throw ValidationException::withMessages(['slots' => ['Beberapa slot bentrok.']]);
             }
 
             foreach ($slots as $slot) {
