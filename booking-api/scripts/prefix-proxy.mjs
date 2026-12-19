@@ -54,8 +54,9 @@ export function createProxy(routes) {
   });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const routes = parseRoutes(process.env.PROXY_ROUTES ?? '');
+// Bukan cek argv[1]: di bawah PM2 argv[1] adalah ProcessContainer, bukan skrip ini.
+if (process.env.PROXY_ROUTES) {
+  const routes = parseRoutes(process.env.PROXY_ROUTES);
   const port = Number(process.env.PROXY_PORT ?? 20081);
   createProxy(routes).listen(port, process.env.PROXY_HOST ?? '0.0.0.0', () =>
     console.log(`prefix-proxy :${port} ->`, routes.map((r) => `${r.prefix}=${r.target.origin}`).join(' ')),
