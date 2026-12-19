@@ -25,7 +25,7 @@ BUG PARITY (perilaku akses beda dari `main`) sudah diperbaiki di middleware; tid
 | `access-matrix.spec.ts:34` `user tanpa role diarahkan ke menunggu-role` | `access-matrix.spec.ts:80`, `roles.spec.ts:23` | BUG PARITY → SETARA | Dulu `/peminjam` 403; kini `role.assigned` mengalihkan semua halaman ber-role ke `/menunggu-role`. |
 | `admin-bookings.spec.ts:5` `admin melihat halaman peminjaman tanpa aksi hapus` | `admin-bookings.spec.ts:5` | SETARA | |
 | `admin-manual-booking.spec.ts:5` `admin membuat manual booking yang langsung disetujui` | `admin-manual-booking.spec.ts:5` | SETARA | Inertia juga cek baris berstatus Approved. |
-| `admin-policy.spec.ts:5` `admin mengubah tier dan melihat simulasi` | `admin-policy.spec.ts:6` | SETARA | Tanggal lewat `pickDate` (markup DatePicker). |
+| `admin-policy.spec.ts:5` `admin mengubah tier dan melihat simulasi` | `admin-policy.spec.ts:5` | SETARA | Simulator kembali memakai `DateInput`; tanggal diketik seperti `main`. |
 | `admin-rooms.spec.ts:5` `admin dapat mencari ruangan seed` | `admin-rooms.spec.ts:5` | SETARA | |
 | `admin-rooms.spec.ts:34` `${role} dapat membuka manajemen ruang` (4 role) | `admin-rooms.spec.ts:41` | SETARA | |
 | `admin-rooms.spec.ts:43` `peminjam ditolak dari manajemen ruang admin` | `admin-rooms.spec.ts:48` | BUG PARITY → SETARA | Dulu 403; kini dialihkan ke `/peminjam`. |
@@ -38,7 +38,7 @@ BUG PARITY (perilaku akses beda dari `main`) sudah diperbaiki di middleware; tid
 | `approval-branches.spec.ts:116` `Supervisor Akademik menolak ... setelah Staff Akademik menyetujui` | `approval-branches.spec.ts:76` | SETARA | |
 | `approval-flow.spec.ts:6` `rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui pengajuan` | `approval-flow.spec.ts:8` | LEBIH LEMAH → SETARA | Dikuatkan: status "Disetujui" di baris daftar pengajuan, QR `^QR F104`. |
 | `auth.spec.ts:5` `admin dev login membuka dashboard` | `auth.spec.ts:5` | SETARA | |
-| `calendar.spec.ts:6` `kalender menampilkan warna, multi-slot, filter, dan copy tanggal` | `calendar.spec.ts:7` | SETARA | |
+| `calendar.spec.ts:6` `kalender menampilkan warna, multi-slot, filter, dan copy tanggal` | `calendar.spec.ts:7` | SETARA | Rangkuman slot disembunyikan untuk event reservasi seperti `main` (`CalendarEventModal.tsx:184`). |
 | `cancellation.spec.ts:6` `pembatalan reservasi mengubah status dan membatalkan booking` | `cancellation.spec.ts:8` | LEBIH LEMAH → SETARA | Dikuatkan: badge "Dibatalkan" di header (sibling `h1`), bukan teks mana saja. |
 | `cursor.spec.ts:4` `tombol, trigger select, dan option memakai cursor pointer` | `cursor.spec.ts:4` | SETARA | |
 | `cursor.spec.ts:26` `kalender pointer dan tombol disabled tetap not-allowed` | `cursor.spec.ts:22` | SETARA | Kelas hari lampau `fsm-day-past` (markup). |
@@ -52,9 +52,9 @@ BUG PARITY (perilaku akses beda dari `main`) sudah diperbaiki di middleware; tid
 | `proposal-flow.spec.ts:6` `mengisi proposal, validasi inline, lalu submit` | `proposal-flow.spec.ts:6` | SETARA | |
 | `reservation-flow.spec.ts:11` `membuat satu ruang banyak tanggal lalu masuk step proposal` | `reservation-flow.spec.ts:12` | SETARA | |
 | `reservation-flow.spec.ts:30` `menampilkan Buka Sekat hanya untuk ruang bersebelahan` | `reservation-flow.spec.ts:31` | SETARA | |
-| `reservation-flow.spec.ts:45` `membuat satu tanggal banyak ruang sampai submit` | `reservation-flow.spec.ts:47` | SETARA | |
-| `reservation-flow.spec.ts:87` `step 1 read-only dan proposal menolak non-PDF` | `reservation-flow.spec.ts:90` | SETARA | |
-| `reservation-flow.spec.ts:119` `slot yang sudah dipesan ditolak dan tidak membuat booking kedua` | `reservation-flow.spec.ts:122` | LEBIH LEMAH → SETARA | Dikuatkan: tepat satu booking non-batal pada tanggal itu (prop `calendar`), setara cek `/api/room-bookings`. |
+| `reservation-flow.spec.ts:45` `membuat satu tanggal banyak ruang sampai submit` | `reservation-flow.spec.ts:69` | SETARA | |
+| `reservation-flow.spec.ts:87` `step 1 read-only dan proposal menolak non-PDF` | `reservation-flow.spec.ts:112` | SETARA | |
+| `reservation-flow.spec.ts:119` `slot yang sudah dipesan ditolak dan tidak membuat booking kedua` | `reservation-flow.spec.ts:144` | LEBIH LEMAH → SETARA | Dikuatkan: tepat satu booking non-batal pada tanggal itu (prop `calendar`), setara cek `/api/room-bookings`. |
 | `roles.spec.ts:16` `role ${role} mendarat di ${path}` (7 role) | `roles.spec.ts:16` | SETARA | |
 | `roles.spec.ts:23` `user tanpa role diarahkan ke menunggu-role` | `roles.spec.ts:23` | SETARA | |
 | `sidebar.spec.ts:5` `item sidebar aktif walau masuk lewat path berakhiran slash` | `sidebar.spec.ts:5` | SETARA | |
@@ -77,6 +77,23 @@ tanpa role. Inertia kini sama di sumbernya:
 ## Test khusus Inertia (tanpa padanan `main`)
 
 `access-matrix.spec.ts:73`, `admin-bookings.spec.ts:22`, `admin-rooms.spec.ts:22`, `admin-write.spec.ts:94`, `:120`,
-`calendar.spec.ts:84`, `:115`, `cancellation.spec.ts:37`, `:70`, `date-picker.spec.ts:5`, `dev-login.spec.ts:5`, `:11`,
-`dev-switcher.spec.ts:5`, `peminjam.spec.ts:31`, `proposal-flow.spec.ts:50`, `sidebar.spec.ts:28`, `:46`, `:67`,
+`calendar.spec.ts:86`, `:117`, `cancellation.spec.ts:37`, `:70`, `date-picker.spec.ts:5`, `dev-login.spec.ts:5`, `:11`,
+`dev-switcher.spec.ts:5`, `peminjam.spec.ts:31`, `proposal-flow.spec.ts:54`, `sidebar.spec.ts:28`, `:46`, `:67`,
 `time-select.spec.ts:6`.
+
+## Parity perilaku UI dan akses (audit `main` vs Inertia)
+
+Beda yang diputuskan disamakan dengan `main`, beserta tes yang menguncinya:
+
+| Perilaku | Test |
+| --- | --- |
+| Pemilih ruang: grup "Gedung X" dari kode, "Ruang khusus" untuk lainnya; kartu ruang tanpa teks gedung (`Room::building` dihapus) | `peminjam.spec.ts:48` (peminjam dan admin) |
+| Admin dialihkan dari `/spv-sumberdaya` ke `/admin` | `access-matrix.spec.ts:73` |
+| Flash identik berturut-turut tetap memunculkan toast | `proposal-flow.spec.ts:79` |
+| Error workflow dan penolakan (403) submit proposal tampil inline (`submitError`), dialog ditutup | `proposal-flow.spec.ts:54` |
+| DayRuleAlert menampilkan "Aturan tanggal belum dimuat." selama aturan dimuat | `reservation-flow.spec.ts:47` |
+| Rangkuman slot disembunyikan untuk status reservasi | `calendar.spec.ts:7` |
+| Simulator kebijakan memakai `DateInput` | `admin-policy.spec.ts:5` |
+
+Masa session 480 menit, throttle login lokal, dan masa berlaku cache aturan dikunci di tes PHP/vitest
+(`AuthSessionTest`, `useBookingRules.test.ts`).
