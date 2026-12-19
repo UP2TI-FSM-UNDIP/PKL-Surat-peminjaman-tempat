@@ -49,7 +49,7 @@ test('mengisi proposal, validasi inline, lalu submit', async ({ page }) => {
 
 for (const { name, errors, message, date } of [
   { name: 'workflow gagal', errors: { submit: 'Approver tidak ditemukan.' }, message: 'Approver tidak ditemukan.', date: 'u' },
-  { name: 'tidak berhak mengajukan', errors: { authorization: 'Anda tidak berhak mengajukan dokumen ini.' }, message: 'Anda tidak berhak mengajukan dokumen ini.', date: 'l' },
+  { name: 'tidak berhak mengajukan', errors: { authorization: 'Anda tidak berhak mengajukan dokumen ini.' }, message: 'Anda tidak berhak mengajukan dokumen ini.', date: 'x' },
 ] as const) {
   test(`submit ${name}: dialog tertutup dan pesan tampil inline seperti main`, async ({ page }) => {
     const dates = bookingDates(test.info().retry);

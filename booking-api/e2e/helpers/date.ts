@@ -47,5 +47,6 @@ export function bookingDates(retry = 0) {
     u: add(42),
     v: add(44),
     w: add(46),
+    x: add(48),
   };
 }
