@@ -201,12 +201,13 @@ class RoomBookingController extends Controller
 
     /**
      * Siapa yang boleh melihat detail / bukti / QR booking: peminjam, admin,
-     * pengelola sumberdaya, approver booking, atau pihak yang punya akses ke dokumennya.
+     * approver booking, atau pihak yang punya akses ke dokumennya
+     * (spv-sumberdaya hanya dokumen APPROVED).
      */
     private function canViewBooking(RoomBooking $booking, $user): bool
     {
         return $booking->booked_by === $user->id
-            || in_array($user->role?->slug, ['admin', 'spv-sumberdaya'], true)
+            || $user->role?->slug === 'admin'
             || $booking->approved_by === $user->id
             || ($booking->document && app(\App\Services\DocumentService::class)->checkDocumentAccess($booking->document, $user));
     }
