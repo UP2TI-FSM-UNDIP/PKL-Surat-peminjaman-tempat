@@ -183,7 +183,7 @@ export function CalendarEventModal({ open, onOpenChange, event, document, dayAct
             </div>
           )}
 
-          {otherSlots.length > 0 && (
+          {otherSlots.length > 0 && event.display_status !== 'reservation' && (
             <div className='space-y-2'>
               <div className='flex items-baseline justify-between'>
                 <h3 className='text-[0.8125rem] font-semibold text-muted-foreground'>Rangkuman slot</h3>

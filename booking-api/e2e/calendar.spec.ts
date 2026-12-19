@@ -36,7 +36,9 @@ test('kalender menampilkan warna, multi-slot, filter, dan copy tanggal', async (
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: purpose })).toBeVisible();
   await expect(dialog.getByText('F104', { exact: false }).first()).toBeVisible();
-  await expect(dialog.getByRole('row').filter({ hasText: 'F104' })).toHaveCount(2);
+  // Seperti main, rangkuman slot disembunyikan selama status masih reservasi.
+  await expect(dialog.getByText('Rangkuman slot')).toHaveCount(0);
+  await expect(dialog.getByRole('row')).toHaveCount(0);
   await expect(dialog.getByText('Proposal belum lengkap')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Lengkapi pengajuan' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Tutup' }).click();
