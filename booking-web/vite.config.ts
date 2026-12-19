@@ -34,7 +34,9 @@ export default defineConfig(({ mode }) => {
           proxy: {
             [`^${stagingPrefix}(/|$)`]: {
               target: stagingTarget,
-              xfwd: true,
+              // Prefix yang dibuang dikirim balik agar Laravel/Inertia membuat URL lengkap.
+              // Header X-Forwarded-* dari gateway diteruskan apa adanya (tanpa xfwd).
+              headers: { 'X-Forwarded-Prefix': stagingPrefix },
               rewrite: (p: string) => p.slice(stagingPrefix.length).replace(/^(?!\/)/, '/'),
             },
           },
