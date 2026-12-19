@@ -25,8 +25,8 @@ class AdminUserUnitPagesTest extends TestCase
 
         foreach (['peminjam', 'wadek1', 'spv-sumberdaya'] as $slug) {
             $user = $this->userWithRole($slug);
-            $this->actingAs($user)->get('/admin/users')->assertForbidden();
-            $this->actingAs($user)->get('/admin/units')->assertForbidden();
+            $this->actingAs($user)->get('/admin/users')->assertRedirect('/peminjam');
+            $this->actingAs($user)->get('/admin/units')->assertRedirect('/peminjam');
             $this->actingAs($user)->delete("/admin/users/{$target->id}")->assertForbidden();
             $this->actingAs($user)->post('/admin/units', ['name' => 'X', 'code' => 'X', 'category' => 'HMD'])->assertForbidden();
             $this->actingAs($user)->post('/admin/users', [

@@ -174,9 +174,11 @@ class AuthSecurityTest extends TestCase
         $this->assertSame('24060199990003', $user->nim_nip, 'Data profil tersimpan');
         $this->assertNull($user->role_id, 'Melengkapi profil tidak mengubah role');
 
-        foreach (['/peminjam', '/peminjam/pinjam', '/admin/rooms', '/admin/users', '/admin/workflows', '/booking-rules'] as $url) {
-            $this->get($url)->assertForbidden();
+        foreach (['/peminjam', '/peminjam/pinjam', '/admin/rooms', '/admin/users', '/admin/workflows'] as $url) {
+            $this->get($url)->assertRedirect('/menunggu-role');
         }
+        $this->getJson('/booking-rules')->assertForbidden();
+        $this->post('/peminjam/pinjam')->assertForbidden();
 
         $user->forceFill(['role_id' => $this->role('peminjam')])->save();
         $this->actingAs($user->fresh())->get('/peminjam')->assertOk();

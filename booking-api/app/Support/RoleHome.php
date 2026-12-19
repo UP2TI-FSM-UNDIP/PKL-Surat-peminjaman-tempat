@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Http\Request;
+
 class RoleHome
 {
     public const PATHS = [
@@ -22,5 +24,14 @@ class RoleHome
         }
 
         return self::PATHS[$slug] ?? '/peminjam';
+    }
+
+    /**
+     * Navigasi halaman (GET/HEAD yang tidak meminta JSON, termasuk kunjungan
+     * Inertia) boleh dialihkan; aksi dan request JSON harus tetap ditolak 403.
+     */
+    public static function isPageVisit(Request $request): bool
+    {
+        return $request->isMethodSafe() && ! $request->expectsJson();
     }
 }

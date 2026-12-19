@@ -69,7 +69,7 @@ class AdminPagesTest extends TestCase
         foreach (['peminjam', 'dosen', 'staff-akademik', 'spv-akademik', 'wadek1', 'spv-sumberdaya'] as $slug) {
             $user = $this->userWithRole($slug);
             foreach (['/admin', '/admin/peminjaman', '/admin/peminjaman/baru'] as $path) {
-                $this->actingAs($user)->get($path)->assertForbidden();
+                $this->actingAs($user)->get($path)->assertRedirect('/peminjam');
             }
         }
     }

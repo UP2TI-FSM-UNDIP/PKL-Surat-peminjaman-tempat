@@ -8,26 +8,27 @@ Ringkasan:
 
 | Status | Sebelum | Sesudah |
 | --- | --- | --- |
-| SETARA | 37 | 41 |
+| SETARA | 34 | 41 |
 | LEBIH LEMAH | 4 | 0 |
 | TIDAK ADA | 0 | 0 |
+| BUG PARITY | 3 | 0 |
 
-BUG PARITY (`test.fixme`): tidak ada.
+BUG PARITY (perilaku akses beda dari `main`) sudah diperbaiki di middleware; tidak ada `test.fixme`.
 
 ## Matriks
 
 | Test `main` (`booking-web/e2e`) | Test Inertia (`booking-api/e2e`) | Status | Catatan |
 | --- | --- | --- | --- |
-| `access-matrix.spec.ts:7` `${role} ditolak dari halaman admin` (peminjam, dosen) | `access-matrix.spec.ts:18` | SETARA | Beda disengaja: role salah → 403 "Akses Ditolak", bukan redirect ke `/peminjam` (README `EnsureHasRole`). Cakupan lebih luas. |
-| `access-matrix.spec.ts:17` `${role} hanya boleh manajemen ruang` (4 role) | `access-matrix.spec.ts:29`, `:51` | SETARA | Kebijakan ditolak (403) untuk approver dan spv-sumberdaya. |
-| `access-matrix.spec.ts:26` `admin boleh kebijakan dan ruang` | `access-matrix.spec.ts:63` | SETARA | |
-| `access-matrix.spec.ts:34` `user tanpa role diarahkan ke menunggu-role` | `access-matrix.spec.ts:79`, `roles.spec.ts:23` | SETARA | Beda disengaja: `/` → `/menunggu-role`; `/peminjam` → 403 (README `role.assigned`). |
+| `access-matrix.spec.ts:7` `${role} ditolak dari halaman admin` (peminjam, dosen) | `access-matrix.spec.ts:24` | BUG PARITY → SETARA | Dulu 403; kini `EnsureHasRole` mengalihkan ke `/peminjam` seperti `main`. Cakupan lebih luas (semua halaman admin, approval, spv-sumberdaya). |
+| `access-matrix.spec.ts:17` `${role} hanya boleh manajemen ruang` (4 role) | `access-matrix.spec.ts:34`, `:54` | SETARA | Halaman admin lain dan antrean role lain dialihkan ke `/peminjam`. |
+| `access-matrix.spec.ts:26` `admin boleh kebijakan dan ruang` | `access-matrix.spec.ts:65` | SETARA | |
+| `access-matrix.spec.ts:34` `user tanpa role diarahkan ke menunggu-role` | `access-matrix.spec.ts:80`, `roles.spec.ts:23` | BUG PARITY → SETARA | Dulu `/peminjam` 403; kini `role.assigned` mengalihkan semua halaman ber-role ke `/menunggu-role`. |
 | `admin-bookings.spec.ts:5` `admin melihat halaman peminjaman tanpa aksi hapus` | `admin-bookings.spec.ts:5` | SETARA | |
 | `admin-manual-booking.spec.ts:5` `admin membuat manual booking yang langsung disetujui` | `admin-manual-booking.spec.ts:5` | SETARA | Inertia juga cek baris berstatus Approved. |
 | `admin-policy.spec.ts:5` `admin mengubah tier dan melihat simulasi` | `admin-policy.spec.ts:6` | SETARA | Tanggal lewat `pickDate` (markup DatePicker). |
 | `admin-rooms.spec.ts:5` `admin dapat mencari ruangan seed` | `admin-rooms.spec.ts:5` | SETARA | |
 | `admin-rooms.spec.ts:34` `${role} dapat membuka manajemen ruang` (4 role) | `admin-rooms.spec.ts:41` | SETARA | |
-| `admin-rooms.spec.ts:43` `peminjam ditolak dari manajemen ruang admin` | `admin-rooms.spec.ts:48` | SETARA | Beda disengaja: 403, bukan redirect `/peminjam`. |
+| `admin-rooms.spec.ts:43` `peminjam ditolak dari manajemen ruang admin` | `admin-rooms.spec.ts:48` | BUG PARITY → SETARA | Dulu 403; kini dialihkan ke `/peminjam`. |
 | `admin-write.spec.ts:4` `admin menyimpan policy, melihat audit, dan menghitung ulang` | `admin-write.spec.ts:14` | SETARA | Restore lewat route web + cek flash. |
 | `admin-write.spec.ts:43` `admin menambah ruang uji lalu membersihkannya via API` | `admin-write.spec.ts:48` | SETARA | Inertia menambah edit + hapus via UI. |
 | `approval-branches.spec.ts:29` `Staff Akademik mengembalikan pengajuan untuk revisi` | `approval-branches.spec.ts:20` | SETARA | |
@@ -60,16 +61,22 @@ BUG PARITY (`test.fixme`): tidak ada.
 | `sidebar.spec.ts:22` `user yang sudah login diarahkan dari landing ke dashboard` | `sidebar.spec.ts:16` | SETARA | |
 | `upload.spec.ts:9` `foto ruangan bisa dipilih dan dijatuhkan ke drop zone` | `upload.spec.ts:9` | SETARA | |
 
-## Perbedaan perilaku disengaja
+## BUG PARITY yang diperbaiki
 
-Bukan BUG PARITY karena terdokumentasi di `booking-api/README.md` (`role.assigned`, `EnsureHasRole`):
+Aturan redirect `main` (`booking-web/src/routes/*/route.tsx` + `lib/roleRoutes.ts`): role yang tidak berhak
+dialihkan ke `getRolePath(role)`, yaitu `/admin/` untuk admin, `/peminjam/` untuk role lain, `/menunggu-role`
+tanpa role. Inertia kini sama di sumbernya:
 
-- Role yang tidak berhak membuka halaman ber-role mendapat 403 "Akses Ditolak". `main` me-redirect ke `/peminjam`.
-- User tanpa role yang membuka `/peminjam` mendapat 403. `main` me-redirect ke `/menunggu-role`; `/` tetap mendarat di `/menunggu-role` di kedua versi.
+- `EnsureHasRole`: navigasi halaman role salah → `RoleHome::path($slug)` (`/admin` atau `/peminjam`).
+- `EnsureRoleAssigned`: navigasi halaman user tanpa role → `/menunggu-role`.
+- Navigasi halaman = GET/HEAD yang tidak meminta JSON (termasuk kunjungan Inertia). Aksi POST/PUT/DELETE dan
+  request JSON tetap 403, karena di `main` itu ranah API yang juga menjawab 403; redirect di sana akan
+  menyembunyikan kegagalan aksi. Bila beranda role itu sendiri menolak (slug tak dikenal), jawabannya 403
+  agar tidak terjadi redirect berulang.
 
 ## Test khusus Inertia (tanpa padanan `main`)
 
-`access-matrix.spec.ts:71`, `admin-bookings.spec.ts:22`, `admin-rooms.spec.ts:22`, `admin-write.spec.ts:94`, `:120`,
+`access-matrix.spec.ts:73`, `admin-bookings.spec.ts:22`, `admin-rooms.spec.ts:22`, `admin-write.spec.ts:94`, `:120`,
 `calendar.spec.ts:84`, `:115`, `cancellation.spec.ts:37`, `:70`, `date-picker.spec.ts:5`, `dev-login.spec.ts:5`, `:11`,
 `dev-switcher.spec.ts:5`, `peminjam.spec.ts:31`, `proposal-flow.spec.ts:50`, `sidebar.spec.ts:28`, `:46`, `:67`,
 `time-select.spec.ts:6`.

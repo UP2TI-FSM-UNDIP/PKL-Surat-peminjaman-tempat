@@ -176,7 +176,7 @@ Role rules on first SSO login:
 - SSO role `dosen` → local `dosen`.
 - Any other SSO role → no local role until an admin assigns one.
 
-Users without a role land on `/menunggu-role` and can complete their profile (`PATCH /profile`). Every other page requires an assigned role (`role.assigned`); JSON routes answer 403 JSON, pages answer 403.
+Users without a role land on `/menunggu-role` and can complete their profile (`PATCH /profile`). Every other page requires an assigned role (`role.assigned`): page visits (GET/HEAD that do not expect JSON, including Inertia visits) redirect to `/menunggu-role`; actions (POST/PUT/DELETE) answer 403 and JSON requests answer 403 JSON.
 
 ### Roles
 
@@ -190,7 +190,7 @@ Users without a role land on `/menunggu-role` and can complete their profile (`P
 | Mahasiswa | `peminjam` | `/peminjam` | Create and manage own reservations. |
 | Dosen | `dosen` | `/peminjam` | Create and manage own reservations. |
 
-Login redirects follow `App\Support\RoleHome`. Approvers land on `/peminjam` and open their queue at `/{role}`. Route groups use `role:<slug,...>` (`EnsureHasRole`), which accepts exactly the listed roles. Approvers and admins can also use the `/peminjam` pages.
+Login redirects follow `App\Support\RoleHome`. Approvers land on `/peminjam` and open their queue at `/{role}`. Route groups use `role:<slug,...>` (`EnsureHasRole`), which accepts exactly the listed roles. A page visit by another role redirects to that role's home (`/admin` for admin, `/peminjam` otherwise), matching the old SPA route guards; actions and JSON requests answer 403. If the home itself rejects the role (unknown slug), the answer is 403 instead of a redirect loop. Approvers and admins can also use the `/peminjam` pages.
 
 ### Local and dev login
 
@@ -489,7 +489,7 @@ See [`../DEPLOYMENT.md`](../DEPLOYMENT.md) for the full staging and production p
 
 ## Troubleshooting
 
-**403 "Akun Anda menunggu penetapan role oleh admin"** — the user authenticated but has no local role. Assign one with `app:assign-role`, then ask the user to reload.
+**Redirect to `/menunggu-role`, or 403 "Akun Anda menunggu penetapan role oleh admin" for actions/JSON** — the user authenticated but has no local role. Assign one with `app:assign-role`, then ask the user to reload.
 
 **Submit fails with "Approver ... tidak ditemukan"** — no user in the `FAKULTAS` unit holds the step's target role. Seed the demo accounts or assign the role to a real user.
 

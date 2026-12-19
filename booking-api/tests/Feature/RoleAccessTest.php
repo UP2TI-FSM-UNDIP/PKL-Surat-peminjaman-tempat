@@ -50,21 +50,45 @@ class RoleAccessTest extends TestCase
         $this->actingAs($user)->get('/')->assertRedirect('/peminjam');
     }
 
-    public function test_middleware_role_strict_menolak_role_lain(): void
+    public function test_middleware_role_mengalihkan_navigasi_dan_menolak_aksi_role_lain(): void
     {
         Route::middleware(['web', 'auth', 'role:admin'])->get('/__probe/admin', fn () => 'ok');
+        Route::middleware(['web', 'auth', 'role:admin'])->post('/__probe/admin', fn () => 'ok');
+        Route::middleware(['web', 'auth', 'role:peminjam'])->get('/__probe/peminjam', fn () => 'ok');
 
         $this->actingAs($this->userWithRole('admin'))->get('/__probe/admin')->assertOk();
-        $this->actingAs($this->userWithRole('wadek1'))->get('/__probe/admin')->assertForbidden();
+
+        // Navigasi halaman → beranda role (sama dengan guard route SPA lama).
+        $this->actingAs($this->userWithRole('wadek1'))->get('/__probe/admin')->assertRedirect('/peminjam');
+        $this->actingAs($this->userWithRole('admin'))->get('/__probe/peminjam')->assertRedirect('/admin');
+        $this->actingAs($this->userWithRole('wadek1'))
+            ->get('/__probe/admin', [
+                'X-Inertia' => 'true',
+                'X-Inertia-Version' => (string) app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request()),
+                'X-Requested-With' => 'XMLHttpRequest',
+            ])
+            ->assertRedirect('/peminjam');
+
+        // Aksi dan JSON tetap 403.
+        $this->actingAs($this->userWithRole('wadek1'))->post('/__probe/admin')->assertForbidden();
+        $this->actingAs($this->userWithRole('wadek1'))->getJson('/__probe/admin')->assertForbidden();
     }
 
-    public function test_role_pending_mendapat_403_html_dan_json(): void
+    public function test_role_tak_dikenal_yang_ditolak_di_berandanya_sendiri_mendapat_403(): void
+    {
+        // Beranda slug tak dikenal adalah /peminjam; redirect ke sana akan berulang.
+        $this->actingAs($this->userWithRole('tamu'))->get('/peminjam')->assertForbidden();
+    }
+
+    public function test_role_pending_dialihkan_ke_menunggu_role_dan_403_untuk_aksi_dan_json(): void
     {
         Route::middleware(['web', 'auth', 'role.assigned'])->get('/__probe/page', fn () => 'ok');
+        Route::middleware(['web', 'auth', 'role.assigned'])->post('/__probe/page', fn () => 'ok');
 
         $user = $this->userWithRole(null);
 
-        $this->actingAs($user)->get('/__probe/page')
+        $this->actingAs($user)->get('/__probe/page')->assertRedirect('/menunggu-role');
+        $this->actingAs($user)->post('/__probe/page')
             ->assertForbidden()
             ->assertHeader('Content-Type', 'text/html; charset=UTF-8');
 
@@ -73,8 +97,8 @@ class RoleAccessTest extends TestCase
             ->assertForbidden()
             ->assertJsonPath('message', 'Akun Anda menunggu penetapan role oleh admin.');
 
-        // Cabang HTML di halaman sungguhan: beranda peminjam tetap 403.
-        $this->actingAs($user)->get('/peminjam')->assertForbidden();
+        // Halaman sungguhan: beranda peminjam dialihkan ke /menunggu-role.
+        $this->actingAs($user)->get('/peminjam')->assertRedirect('/menunggu-role');
     }
 
     public function test_semua_role_peminjam_boleh_membuka_beranda_peminjam(): void

@@ -359,6 +359,6 @@ class CalendarPropsTest extends TestCase
 
         $this->actingAs($userWithoutRole)
             ->get('/peminjam?from=2026-12-01&to=2026-12-31')
-            ->assertForbidden();
+            ->assertRedirect('/menunggu-role');
     }
 }

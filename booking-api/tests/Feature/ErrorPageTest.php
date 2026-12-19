@@ -19,13 +19,14 @@ class ErrorPageTest extends TestCase
 
     public function test_403_web_dirender_sebagai_halaman_inertia(): void
     {
-        Route::middleware(['web', 'auth', 'role:admin'])->get('/__probe/403', fn () => 'ok');
+        // Aksi (bukan navigasi GET) dari role salah tetap 403.
+        Route::middleware(['web', 'auth', 'role:admin'])->post('/__probe/403', fn () => 'ok');
 
         $role = Role::create(['slug' => 'peminjam', 'name' => 'Peminjam']);
         $unit = Unit::create(['code' => 'FSM', 'name' => 'FSM', 'category' => 'FAKULTAS']);
         $user = User::factory()->create(['role_id' => $role->id, 'unit_id' => $unit->id]);
 
-        $this->actingAs($user)->get('/__probe/403')
+        $this->actingAs($user)->post('/__probe/403')
             ->assertForbidden()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('error')

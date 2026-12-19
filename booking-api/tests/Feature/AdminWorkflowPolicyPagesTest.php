@@ -42,8 +42,8 @@ class AdminWorkflowPolicyPagesTest extends TestCase
 
         foreach (['peminjam', 'staff-akademik', 'spv-akademik', 'wadek1', 'spv-sumberdaya'] as $slug) {
             $user = $this->userWithRole($slug);
-            $this->actingAs($user)->get('/admin/workflows')->assertForbidden();
-            $this->actingAs($user)->get('/admin/kebijakan-peminjaman')->assertForbidden();
+            $this->actingAs($user)->get('/admin/workflows')->assertRedirect('/peminjam');
+            $this->actingAs($user)->get('/admin/kebijakan-peminjaman')->assertRedirect('/peminjam');
             $this->actingAs($user)->put('/admin/kebijakan-peminjaman', $this->policyPayload())->assertForbidden();
             $this->actingAs($user)->post("/admin/workflows/{$workflow->id}/steps", [])->assertForbidden();
         }

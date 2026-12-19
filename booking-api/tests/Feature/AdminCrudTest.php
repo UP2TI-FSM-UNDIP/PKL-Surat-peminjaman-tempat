@@ -117,7 +117,7 @@ class AdminCrudTest extends TestCase
 
     public function test_borrower_cannot_read_dashboard_stats(): void
     {
-        $this->actingAs($this->peminjam)->get('/admin')->assertForbidden();
+        $this->actingAs($this->peminjam)->get('/admin')->assertRedirect('/peminjam');
     }
 
     public function test_admin_can_use_policy_page_and_dry_run_recalculate(): void

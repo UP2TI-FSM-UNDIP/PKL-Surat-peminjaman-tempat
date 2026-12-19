@@ -47,7 +47,6 @@ for (const role of ['staff-akademik', 'spv-akademik', 'wadek1', 'spv-sumberdaya'
 
 test('peminjam ditolak dari manajemen ruang admin', async ({ page }) => {
   await loginAs(page, 'peminjam');
-  const response = await page.goto('/admin/rooms');
-  expect(response?.status()).toBe(403);
-  await expect(page.getByRole('heading', { name: 'Akses Ditolak' })).toBeVisible();
+  await page.goto('/admin/rooms');
+  await expect(page).toHaveURL(/\/peminjam\/?(?:\?.*)?$/);
 });

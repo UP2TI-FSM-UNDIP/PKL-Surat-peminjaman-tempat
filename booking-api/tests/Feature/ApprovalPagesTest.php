@@ -98,15 +98,16 @@ class ApprovalPagesTest extends TestCase
 
     public function test_role_salah_ditolak_dari_halaman_approval(): void
     {
-        $this->actingAs($this->approvers['wadek1'])->get('/staff-akademik')->assertForbidden();
-        $this->actingAs($this->approvers['wadek1'])->get('/staff-akademik/riwayat')->assertForbidden();
-        $this->actingAs($this->approvers['wadek1'])->get("/staff-akademik/{$this->key()}")->assertForbidden();
+        // Navigasi halaman dialihkan ke beranda role (seperti SPA lama); aksi tetap 403.
+        $this->actingAs($this->approvers['wadek1'])->get('/staff-akademik')->assertRedirect('/peminjam');
+        $this->actingAs($this->approvers['wadek1'])->get('/staff-akademik/riwayat')->assertRedirect('/peminjam');
+        $this->actingAs($this->approvers['wadek1'])->get("/staff-akademik/{$this->key()}")->assertRedirect('/peminjam');
         $this->actingAs($this->approvers['wadek1'])
             ->post("/staff-akademik/{$this->key()}/approve")
             ->assertForbidden();
 
-        $this->actingAs($this->document->creator)->get('/wadek1')->assertForbidden();
-        $this->actingAs($this->userWithRole('admin'))->get('/spv-akademik')->assertForbidden();
+        $this->actingAs($this->document->creator)->get('/wadek1')->assertRedirect('/peminjam');
+        $this->actingAs($this->userWithRole('admin'))->get('/spv-akademik')->assertRedirect('/admin');
     }
 
     public function test_tamu_diarahkan_ke_login(): void

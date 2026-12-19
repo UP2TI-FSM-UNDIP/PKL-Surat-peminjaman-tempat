@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\RoleHome;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,6 +17,11 @@ class EnsureRoleAssigned
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->user()?->isPendingRole()) {
+            // Navigasi halaman dialihkan ke /menunggu-role seperti SPA lama.
+            if (RoleHome::isPageVisit($request) && ! $request->is('api/*')) {
+                return redirect(RoleHome::path(null));
+            }
+
             // Request expectsJson() (mis. JSON internal /booking-rules dan
             // /rooms/check-availability-batch) menerima JSON 403, bukan
             // halaman error Inertia.

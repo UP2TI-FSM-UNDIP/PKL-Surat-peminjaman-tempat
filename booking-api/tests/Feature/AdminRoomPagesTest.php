@@ -50,7 +50,7 @@ class AdminRoomPagesTest extends TestCase
 
         foreach (['peminjam', 'dosen'] as $slug) {
             $user = $this->userWithRole($slug);
-            $this->actingAs($user)->get('/admin/rooms')->assertForbidden();
+            $this->actingAs($user)->get('/admin/rooms')->assertRedirect('/peminjam');
             $this->actingAs($user)->post('/admin/rooms', ['name' => 'X', 'code' => 'X'])->assertForbidden();
             $this->actingAs($user)->delete("/admin/rooms/{$room->id}")->assertForbidden();
         }
@@ -58,7 +58,7 @@ class AdminRoomPagesTest extends TestCase
 
     public function test_approver_tidak_mewarisi_halaman_admin_lain(): void
     {
-        $this->actingAs($this->userWithRole('wadek1'))->get('/admin/peminjaman')->assertForbidden();
+        $this->actingAs($this->userWithRole('wadek1'))->get('/admin/peminjaman')->assertRedirect('/peminjam');
     }
 
     public function test_partial_reload_upcoming_menghitung_booking_mendatang(): void

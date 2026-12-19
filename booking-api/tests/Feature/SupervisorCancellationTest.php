@@ -294,7 +294,7 @@ class SupervisorCancellationTest extends TestCase
         }
 
         foreach (['peminjam', 'dosen', 'staff-akademik', 'spv-akademik', 'wadek1'] as $slug) {
-            $this->actingAs($this->userWithRole($slug))->get('/spv-sumberdaya')->assertForbidden();
+            $this->actingAs($this->userWithRole($slug))->get('/spv-sumberdaya')->assertRedirect('/peminjam');
         }
     }
 

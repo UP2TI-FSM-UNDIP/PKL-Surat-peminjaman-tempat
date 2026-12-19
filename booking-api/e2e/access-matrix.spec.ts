@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { loginAs, loginWithoutRole, type DevRole } from './helpers/auth';
 
 const APPROVERS = ['staff-akademik', 'spv-akademik', 'wadek1'] as const;
@@ -13,15 +13,20 @@ const ADMIN_ONLY = [
   '/admin/kebijakan-peminjaman',
 ];
 
-// Role salah → 403 strict (EnsureHasRole), bukan redirect seperti SPA.
+/** Role salah dialihkan ke beranda role-nya (EnsureHasRole), sama dengan guard SPA di main. */
+async function expectRedirected(page: Page, path: string, home: '/peminjam' | '/admin' | '/menunggu-role') {
+  await page.goto(path);
+  // Beranda peminjam menambah ?from=&to= rentang kalender setelah mount.
+  await expect(page, path).toHaveURL(new RegExp(`^[^?]*${home}/?(?:\\?.*)?$`));
+}
+
 for (const role of ['peminjam', 'dosen'] as DevRole[]) {
   test(`${role} ditolak dari halaman admin dan approval`, async ({ page }) => {
     await loginAs(page, role);
     for (const path of [...ADMIN_ONLY, '/admin/rooms', ...APPROVERS.map((slug) => `/${slug}`), '/spv-sumberdaya']) {
-      const response = await page.goto(path);
-      expect(response?.status(), path).toBe(403);
-      await expect(page.getByRole('heading', { name: 'Akses Ditolak' })).toBeVisible();
+      await expectRedirected(page, path, '/peminjam');
     }
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   });
 }
 
@@ -34,16 +39,14 @@ for (const role of APPROVERS) {
     await expect(page.getByRole('heading', { name: 'Riwayat persetujuan' })).toBeVisible();
 
     for (const other of APPROVERS.filter((slug) => slug !== role)) {
-      const response = await page.goto(`/${other}`);
-      expect(response?.status(), other).toBe(403);
+      await expectRedirected(page, `/${other}`, '/peminjam');
     }
-    expect((await page.goto('/spv-sumberdaya'))?.status()).toBe(403);
+    await expectRedirected(page, '/spv-sumberdaya', '/peminjam');
     // Approver boleh manajemen ruang, tetapi tidak halaman admin lain.
     await page.goto('/admin/rooms');
     await expect(page.getByRole('heading', { name: 'Manajemen Ruang' })).toBeVisible();
     for (const path of ADMIN_ONLY) {
-      const response = await page.goto(path);
-      expect(response?.status(), path).toBe(403);
+      await expectRedirected(page, path, '/peminjam');
     }
   });
 }
@@ -55,8 +58,7 @@ test('spv-sumberdaya hanya boleh pembatalan dan manajemen ruang', async ({ page 
   await page.goto('/admin/rooms');
   await expect(page.getByRole('heading', { name: 'Manajemen Ruang' })).toBeVisible();
   for (const path of [...ADMIN_ONLY, ...APPROVERS.map((slug) => `/${slug}`)]) {
-    const response = await page.goto(path);
-    expect(response?.status(), path).toBe(403);
+    await expectRedirected(page, path, '/peminjam');
   }
 });
 
@@ -71,16 +73,16 @@ test('admin boleh kebijakan dan ruang', async ({ page }) => {
 test('admin tidak masuk halaman approval', async ({ page }) => {
   await loginAs(page, 'admin');
   for (const slug of APPROVERS) {
-    const response = await page.goto(`/${slug}`);
-    expect(response?.status(), slug).toBe(403);
+    await expectRedirected(page, `/${slug}`, '/admin');
   }
 });
 
 test('user tanpa role diarahkan ke menunggu-role', async ({ page }) => {
   await loginWithoutRole(page);
-  // Inertia: home user tanpa role adalah /menunggu-role; halaman ber-role 403 (strict, fase 0a).
-  await page.goto('/');
-  await expect(page).toHaveURL(/\/menunggu-role$/);
-  const response = await page.goto('/peminjam');
-  expect(response?.status()).toBe(403);
+  await page.goto('/peminjam/');
+  await expect(page).toHaveURL(/\/menunggu-role\/?$/);
+  for (const path of ['/', '/peminjam/pinjam', '/admin', '/admin/rooms', '/wadek1', '/spv-sumberdaya']) {
+    await expectRedirected(page, path, '/menunggu-role');
+  }
+  await expect(page.getByText('Menunggu penetapan role')).toBeVisible();
 });
