@@ -39,7 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
         ]);
 
-        $middleware->trustProxies(at: ['10.169.0.58', '127.0.0.1']);
+        // 10.169.0.2: alamat sumber koneksi gateway ke VM; tanpa ini semua user tercatat ber-IP gateway.
+        $middleware->trustProxies(at: ['10.169.0.58', '10.169.0.2', '127.0.0.1']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(function (Request $request, Throwable $e) {
