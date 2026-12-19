@@ -58,7 +58,7 @@ test('dialog ajukan tertutup saat workflow gagal dan server kembali dengan flash
   await page.route(`**/peminjam/pinjam/${key}/submit`, async (route) => {
     const response = await route.fetch({ method: 'GET', url: route.request().url().replace(/\/submit$/, '/proposal') });
     const json = await response.json();
-    json.props.flash = { ...json.props.flash, error: 'Approver tidak ditemukan.' };
+    json.props.flash = { ...json.props.flash, error: 'Approver tidak ditemukan.', id: 'e2e-flash-error' };
     await route.fulfill({ response, json });
   });
 
@@ -68,4 +68,18 @@ test('dialog ajukan tertutup saat workflow gagal dan server kembali dengan flash
   await expect(page.getByText('Approver tidak ditemukan.')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page).toHaveURL(new RegExp(`/peminjam/pinjam/${key}/proposal$`));
+});
+
+test('flash identik berturut-turut tetap tampil sebagai toast', async ({ page }) => {
+  const dates = bookingDates(test.info().retry);
+  const purpose = `Flash Berulang${test.info().retry ? ` #${test.info().retry}` : ''}`;
+  await loginAs(page, 'peminjam');
+  const { key } = await createDraftReservation(page.request, { purpose, date: dates.w });
+
+  await page.goto(`/peminjam/pinjam/${key}/proposal`);
+  const toasts = page.locator('[data-sonner-toast]').filter({ hasText: 'Proposal disimpan.' });
+  await page.getByRole('button', { name: 'Simpan draf' }).click();
+  await expect(toasts).toHaveCount(1);
+  await page.getByRole('button', { name: 'Simpan draf' }).click();
+  await expect(toasts).toHaveCount(2);
 });

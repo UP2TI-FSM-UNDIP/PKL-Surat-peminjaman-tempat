@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -51,6 +52,9 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
                 // public_id reservasi yang baru disimpan peminjam.
                 'created' => fn () => $request->session()->get('created'),
+                // Pembeda tiap respons ber-flash: pesan yang sama berturut-turut tetap ditampilkan,
+                // sedangkan partial reload (props lama digabung) tidak menampilkannya ulang.
+                'id' => fn () => $request->session()->hasAny(['success', 'error']) ? (string) Str::uuid() : null,
             ],
         ]);
     }
