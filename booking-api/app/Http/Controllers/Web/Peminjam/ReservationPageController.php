@@ -90,7 +90,10 @@ class ReservationPageController extends Controller
     public function submit(Request $request, string $id): RedirectResponse
     {
         $document = Document::findByKeyOrFail($id);
-        abort_if($request->user()->cannot('submit', $document), 403);
+        // Seperti main, penolakan dan kegagalan submit tampil inline di form proposal (submitError).
+        if ($request->user()->cannot('submit', $document)) {
+            return back()->withErrors(['authorization' => 'Anda tidak berhak mengajukan dokumen ini.']);
+        }
 
         if (! in_array($document->status, ['DRAFT', 'REVISION'], true)) {
             return back()->withErrors(['status' => 'Dokumen tidak dapat diproses. Muat ulang halaman.']);
@@ -101,10 +104,10 @@ class ReservationPageController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            // Kegagalan workflow (mis. approver tidak ada) dilaporkan ke pengguna lewat flash error.
+            // Kegagalan workflow (mis. approver tidak ada) ditampilkan inline seperti main.
             Log::error('Failed to submit document', ['document_id' => $document->id, 'error' => $e->getMessage()]);
 
-            return back()->with('error', $e->getMessage());
+            return back()->withErrors(['submit' => $e->getMessage()]);
         }
 
         return redirect()->route('peminjam.pinjam.show', $this->key($document))

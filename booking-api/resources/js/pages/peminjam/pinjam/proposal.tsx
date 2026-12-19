@@ -116,7 +116,7 @@ export default function ProposalPage({ document, summary }: Props) {
     router.post(appPath(`/peminjam/pinjam/${documentId}/submit`), {}, {
       onStart: () => setProcessing(true),
       onFinish: () => setProcessing(false),
-      // Sukses pindah ke detail; kegagalan workflow kembali ke sini dengan flash error.
+      // Sukses pindah ke detail; penolakan dan kegagalan workflow kembali sebagai error inline.
       onSuccess: () => setOpen(false),
       onError: async (errors) => {
         setOpen(false);

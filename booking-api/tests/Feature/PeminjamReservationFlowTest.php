@@ -202,11 +202,15 @@ class PeminjamReservationFlowTest extends TestCase
         $stranger = $this->userWithRole('peminjam');
 
         $this->actingAs($stranger)->post("/peminjam/pinjam/{$this->key($document)}/cancel")->assertForbidden();
-        $this->actingAs($stranger)->post("/peminjam/pinjam/{$this->key($document)}/submit")->assertForbidden();
+        $this->actingAs($stranger)
+            ->from("/peminjam/pinjam/{$this->key($document)}/proposal")
+            ->post("/peminjam/pinjam/{$this->key($document)}/submit")
+            ->assertRedirect("/peminjam/pinjam/{$this->key($document)}/proposal")
+            ->assertSessionHasErrors(['authorization' => 'Anda tidak berhak mengajukan dokumen ini.']);
         $this->assertSame('DRAFT', $document->fresh()->status);
     }
 
-    public function test_kegagalan_workflow_dilaporkan_sebagai_flash_error(): void
+    public function test_kegagalan_workflow_dilaporkan_sebagai_error_inline(): void
     {
         // Tanpa approver di unit fakultas, workflow tidak bisa dimulai.
         $document = $this->makeCompleteDraftReservation();
@@ -215,7 +219,8 @@ class PeminjamReservationFlowTest extends TestCase
             ->from("/peminjam/pinjam/{$this->key($document)}/proposal")
             ->post("/peminjam/pinjam/{$this->key($document)}/submit")
             ->assertRedirect("/peminjam/pinjam/{$this->key($document)}/proposal")
-            ->assertSessionHas('error');
+            ->assertSessionHasErrors('submit')
+            ->assertSessionMissing('error');
 
         $this->assertSame('DRAFT', $document->fresh()->status);
     }

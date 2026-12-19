@@ -47,28 +47,34 @@ test('mengisi proposal, validasi inline, lalu submit', async ({ page }) => {
   await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+$/);
 });
 
-test('dialog ajukan tertutup saat workflow gagal dan server kembali dengan flash error', async ({ page }) => {
-  const dates = bookingDates(test.info().retry);
-  const purpose = `Submit Flash Error${test.info().retry ? ` #${test.info().retry}` : ''}`;
-  await loginAs(page, 'peminjam');
-  const { key } = await createDraftReservation(page.request, { purpose, date: dates.u });
-  await completeProposal(page.request, key, purpose);
+for (const { name, errors, message, date } of [
+  { name: 'workflow gagal', errors: { submit: 'Approver tidak ditemukan.' }, message: 'Approver tidak ditemukan.', date: 'u' },
+  { name: 'tidak berhak mengajukan', errors: { authorization: 'Anda tidak berhak mengajukan dokumen ini.' }, message: 'Anda tidak berhak mengajukan dokumen ini.', date: 'l' },
+] as const) {
+  test(`submit ${name}: dialog tertutup dan pesan tampil inline seperti main`, async ({ page }) => {
+    const dates = bookingDates(test.info().retry);
+    const purpose = `Submit Inline ${name}${test.info().retry ? ` #${test.info().retry}` : ''}`;
+    await loginAs(page, 'peminjam');
+    const { key } = await createDraftReservation(page.request, { purpose, date: dates[date] });
+    await completeProposal(page.request, key, purpose);
 
-  // Tiru `back()->with('error', ...)`: respons Inertia halaman proposal yang sama dengan flash error.
-  await page.route(`**/peminjam/pinjam/${key}/submit`, async (route) => {
-    const response = await route.fetch({ method: 'GET', url: route.request().url().replace(/\/submit$/, '/proposal') });
-    const json = await response.json();
-    json.props.flash = { ...json.props.flash, error: 'Approver tidak ditemukan.', id: 'e2e-flash-error' };
-    await route.fulfill({ response, json });
+    // Tiru `back()->withErrors(...)`: respons Inertia halaman proposal yang sama dengan error.
+    await page.route(`**/peminjam/pinjam/${key}/submit`, async (route) => {
+      const response = await route.fetch({ method: 'GET', url: route.request().url().replace(/\/submit$/, '/proposal') });
+      const json = await response.json();
+      json.props.errors = errors;
+      await route.fulfill({ response, json });
+    });
+
+    await page.goto(`/peminjam/pinjam/${key}/proposal`);
+    await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
+    await page.getByRole('button', { name: 'Ya, ajukan' }).click();
+    await expect(page.locator('p.text-destructive', { hasText: message })).toBeVisible();
+    await expect(page.locator('[data-sonner-toast]', { hasText: message })).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`/peminjam/pinjam/${key}/proposal$`));
   });
-
-  await page.goto(`/peminjam/pinjam/${key}/proposal`);
-  await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
-  await page.getByRole('button', { name: 'Ya, ajukan' }).click();
-  await expect(page.getByText('Approver tidak ditemukan.')).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page).toHaveURL(new RegExp(`/peminjam/pinjam/${key}/proposal$`));
-});
+}
 
 test('flash identik berturut-turut tetap tampil sebagai toast', async ({ page }) => {
   const dates = bookingDates(test.info().retry);
