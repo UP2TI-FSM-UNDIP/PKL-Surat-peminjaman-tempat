@@ -70,9 +70,9 @@ test('admin boleh kebijakan dan ruang', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Manajemen Ruang' })).toBeVisible();
 });
 
-test('admin tidak masuk halaman approval', async ({ page }) => {
+test('admin tidak masuk halaman approval dan spv-sumberdaya', async ({ page }) => {
   await loginAs(page, 'admin');
-  for (const slug of APPROVERS) {
+  for (const slug of [...APPROVERS, 'spv-sumberdaya']) {
     await expectRedirected(page, `/${slug}`, '/admin');
   }
 });

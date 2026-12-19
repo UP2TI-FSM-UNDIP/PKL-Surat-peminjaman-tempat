@@ -285,13 +285,18 @@ class SupervisorCancellationTest extends TestCase
         $this->assertDatabaseHas('room_bookings', ['id' => $completed->id, 'status' => 'COMPLETED']);
     }
 
-    public function test_daftar_pembatalan_hanya_untuk_spv_dan_admin(): void
+    public function test_daftar_pembatalan_hanya_untuk_spv(): void
     {
-        $this->approvedDocument();
+        $document = $this->approvedDocument();
 
-        foreach (['spv-sumberdaya', 'admin'] as $slug) {
-            $this->actingAs($this->userWithRole($slug))->get('/spv-sumberdaya')->assertOk();
-        }
+        $this->actingAs($this->spv())->get('/spv-sumberdaya')->assertOk();
+
+        // Seperti route SPA main: admin dialihkan ke berandanya dan tidak bisa membatalkan.
+        $admin = $this->userWithRole('admin');
+        $this->actingAs($admin)->get('/spv-sumberdaya')->assertRedirect('/admin');
+        $this->actingAs($admin)->get("/spv-sumberdaya/{$this->key($document)}")->assertRedirect('/admin');
+        $this->cancel($document, $admin, ['reason' => 'Admin mencoba membatalkan'])->assertForbidden();
+        $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'APPROVED']);
 
         foreach (['peminjam', 'dosen', 'staff-akademik', 'spv-akademik', 'wadek1'] as $slug) {
             $this->actingAs($this->userWithRole($slug))->get('/spv-sumberdaya')->assertRedirect('/peminjam');

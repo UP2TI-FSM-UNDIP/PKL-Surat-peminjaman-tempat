@@ -19,7 +19,8 @@ use Inertia\Response;
  */
 class CancellationController extends Controller
 {
-    public const ROLES = ['spv-sumberdaya', 'admin'];
+    // main menolak admin di route SPA /spv-sumberdaya dan mengalihkannya ke /admin.
+    public const ROLES = ['spv-sumberdaya'];
 
     private const BASE_PATH = '/spv-sumberdaya';
 
