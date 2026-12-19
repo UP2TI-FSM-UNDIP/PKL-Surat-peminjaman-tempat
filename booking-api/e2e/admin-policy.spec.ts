@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers/auth';
 import { bookingDates } from './helpers/date';
-import { pickDate } from './helpers/date-picker';
 
 test('admin mengubah tier dan melihat simulasi', async ({ page }) => {
   const dates = bookingDates(test.info().retry);
@@ -20,8 +19,9 @@ test('admin mengubah tier dan melihat simulasi', async ({ page }) => {
   await page.getByLabel('Minimal hari tier 1').fill('7');
   await page.getByLabel('Offset tier 1').fill('6');
 
-  await pickDate(page, 'Tanggal pengajuan', applicationDate);
-  await pickDate(page, 'Tanggal peminjaman (H)', bookingDate);
+  // DateInput bisa diketik seperti main.
+  await page.getByLabel('Tanggal pengajuan').fill(applicationDate);
+  await page.getByLabel('Tanggal peminjaman (H)').fill(bookingDate);
 
   await expect(page.getByText(/minimal H-7/)).toBeVisible();
   await expect(page.getByText(deadline)).toBeVisible();

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { addDays, format } from 'date-fns';
-import { DatePicker } from '@/components/ui/date-picker';
+import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
 import { formatDateId } from '@/lib/date';
 import { simulatePolicy, validatePolicyDraft } from '@/lib/policyRules';
@@ -21,7 +21,7 @@ export function PolicySimulator({ draft }: { draft: PolicyDraft }) {
       <div className="grid gap-3 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="simulator-application-date">Tanggal pengajuan</Label>
-          <DatePicker
+          <DateInput
             id="simulator-application-date"
             value={applicationDate}
             onChange={setApplicationDate}
@@ -30,7 +30,7 @@ export function PolicySimulator({ draft }: { draft: PolicyDraft }) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="simulator-h-date">Tanggal peminjaman (H)</Label>
-          <DatePicker
+          <DateInput
             id="simulator-h-date"
             value={hDate}
             onChange={setHDate}
