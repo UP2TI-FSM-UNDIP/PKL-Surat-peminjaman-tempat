@@ -1,5 +1,5 @@
 import { Callout } from '@/components/ui/callout';
-import { validateDayRule, validateSlotDay } from '@/lib/slotRules';
+import { validateSlotDay } from '@/lib/slotRules';
 import type { BookingRuleDate, ReservationSlot } from '@/types/reservation';
 
 export function DayRuleAlert({ slot, dayRule, expectedParticipants, direct = false }: {
@@ -8,10 +8,7 @@ export function DayRuleAlert({ slot, dayRule, expectedParticipants, direct = fal
   expectedParticipants?: number | null;
   direct?: boolean;
 }) {
-  if (!dayRule) return null;
-  const errors = slot.room_id > 0
-    ? validateSlotDay(slot, dayRule, expectedParticipants, undefined, direct)
-    : validateDayRule(slot, dayRule, undefined, direct);
+  const errors = validateSlotDay(slot, dayRule, expectedParticipants, undefined, direct);
   if (errors.length === 0) return null;
   return (
     <Callout tone="warning">

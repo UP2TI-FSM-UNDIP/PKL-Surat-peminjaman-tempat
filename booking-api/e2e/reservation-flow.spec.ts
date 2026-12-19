@@ -44,6 +44,28 @@ test.describe('reservasi multi-slot', () => {
     await expect(page.getByLabel('Buka Sekat')).toBeVisible();
   });
 
+  test('peringatan aturan tanggal tampil selama aturan belum dimuat seperti main', async ({ page }) => {
+    const dates = bookingDates(test.info().retry);
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/\/booking-rules\?/, async (route) => {
+      await held;
+      await route.continue();
+    });
+
+    await page.goto('/peminjam/pinjam/baru');
+    await page.getByRole('button', { name: '1 ruang, banyak tanggal' }).click();
+    await page.getByLabel('Ruang').click();
+    await page.getByRole('option', { name: /F104/ }).click();
+    await page.getByLabel('Tanggal').fill(dates.a);
+    await expect(page.getByText('Aturan tanggal belum dimuat.')).toBeVisible();
+
+    release();
+    await expect(page.getByText('Aturan tanggal belum dimuat.')).toHaveCount(0);
+  });
+
   test('membuat satu tanggal banyak ruang sampai submit', async ({ page }) => {
     const dates = bookingDates(test.info().retry);
     const suffix = test.info().retry ? ` #${test.info().retry}` : '';

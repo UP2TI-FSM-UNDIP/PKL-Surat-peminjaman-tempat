@@ -31,30 +31,6 @@ const isOverlapping = (a: ReservationSlot, b: ReservationSlot): boolean =>
   toMinutes(a.start_time) < toMinutes(b.end_time) &&
   toMinutes(a.end_time) > toMinutes(b.start_time);
 
-const isSameDayBooking = (
-  slot: Pick<ReservationSlot, 'booking_date'>,
-  dayRule: BookingRuleDate,
-  today: string,
-): boolean => !!dayRule.same_day && slot.booking_date === today;
-
-export function validateDayRule(
-  slot: Pick<ReservationSlot, 'booking_date'>,
-  dayRule: BookingRuleDate,
-  todayIso?: string,
-  direct = false,
-): string[] {
-  if (!dayRule.is_bookable) return [dayRule.message ?? 'Tanggal tidak dapat dibooking.'];
-
-  const today = todayIso ?? format(new Date(), 'yyyy-MM-dd');
-  if (slot.booking_date < today) return ['Tanggal reservasi sudah lewat.'];
-  const sameDay = isSameDayBooking(slot, dayRule, today);
-  if (sameDay && !direct) return [SAME_DAY_RESERVATION_MESSAGE];
-  const earliest = format(addDays(parseISO(today), dayRule.min_booking_days), 'yyyy-MM-dd');
-  if (!sameDay && slot.booking_date < earliest) return ['Tanggal reservasi terlalu dekat.'];
-
-  return [];
-}
-
 export function validateSlotDay(
   slot: ReservationSlot,
   dayRule: BookingRuleDate | undefined,
@@ -63,10 +39,14 @@ export function validateSlotDay(
   direct = false,
 ): string[] {
   if (!dayRule) return ['Aturan tanggal belum dimuat.'];
+  if (!dayRule.is_bookable) return [dayRule.message ?? 'Tanggal tidak dapat dibooking.'];
+
   const today = todayIso ?? format(new Date(), 'yyyy-MM-dd');
-  const dayErrors = validateDayRule(slot, dayRule, today, direct);
-  if (dayErrors.length > 0) return dayErrors;
-  const sameDay = isSameDayBooking(slot, dayRule, today);
+  if (slot.booking_date < today) return ['Tanggal reservasi sudah lewat.'];
+  const sameDay = !!dayRule.same_day && slot.booking_date === today;
+  if (sameDay && !direct) return [SAME_DAY_RESERVATION_MESSAGE];
+  const earliest = format(addDays(parseISO(today), dayRule.min_booking_days), 'yyyy-MM-dd');
+  if (!sameDay && slot.booking_date < earliest) return ['Tanggal reservasi terlalu dekat.'];
 
   const errors: string[] = [];
   if (sameDay && dayRule.min_start_time && toMinutes(slot.start_time) < toMinutes(dayRule.min_start_time)) {
@@ -92,16 +72,6 @@ export function validateSlotDay(
     errors.push(`Kapasitas ${room.code} hanya ${room.capacity}.`);
   }
   return errors;
-}
-
-export function isBookableRoomDate(
-  date: Date,
-  room: { is_bookable_weekday?: boolean | null } | undefined,
-): boolean {
-  if (!room) return false;
-  const day = date.getDay();
-  if (day === 0) return false;
-  return room.is_bookable_weekday === true || day === 6;
 }
 
 export function totalRoomMinutes(slots: ReservationSlot[]): number {

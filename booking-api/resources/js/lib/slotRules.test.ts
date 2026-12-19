@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  canBukaSekat,
-  isBookableRoomDate,
-  totalRoomMinutes,
-  validateDayRule,
-  validateSlotDay,
-  validateSlots,
-} from './slotRules';
+import { canBukaSekat, totalRoomMinutes, validateSlotDay, validateSlots } from './slotRules';
 import type { BookingRuleDate, ReservationSlot } from '@/types/reservation';
 
 const limits = { max_dates_per_room: 3, max_rooms_per_date: 2, max_total_room_hours: 8 };
@@ -68,46 +61,6 @@ describe('validateSlotDay', () => {
 
   it('menolak peserta melebihi kapasitas', () => {
     expect(validateSlotDay(slot(), dayRule, 40, '2026-11-20')).toContain('Kapasitas F104 hanya 30.');
-  });
-});
-
-describe('validateDayRule', () => {
-  it('mengembalikan pesan hari yang tidak bisa dibooking', () => {
-    expect(validateDayRule(slot(), {
-      ...dayRule,
-      is_bookable: false,
-      message: 'Minggu tidak tersedia.',
-    })).toEqual(['Minggu tidak tersedia.']);
-  });
-
-  it('menolak tanggal yang terlalu dekat', () => {
-    expect(validateDayRule(
-      slot({ booking_date: '2026-11-20' }),
-      dayRule,
-      '2026-11-20',
-    )).toEqual(['Tanggal reservasi terlalu dekat.']);
-  });
-
-  it('lolos untuk tanggal yang memenuhi aturan hari', () => {
-    expect(validateDayRule(slot(), dayRule, '2026-11-20')).toEqual([]);
-  });
-});
-
-describe('isBookableRoomDate', () => {
-  const tuesday = new Date('2026-11-24T00:00:00');
-  const saturday = new Date('2026-11-28T00:00:00');
-  const sunday = new Date('2026-11-29T00:00:00');
-
-  it('ruang khusus Sabtu hanya boleh pada hari Sabtu', () => {
-    expect(isBookableRoomDate(tuesday, { is_bookable_weekday: false })).toBe(false);
-    expect(isBookableRoomDate(saturday, { is_bookable_weekday: false })).toBe(true);
-    expect(isBookableRoomDate(sunday, { is_bookable_weekday: false })).toBe(false);
-  });
-
-  it('ruang hari kerja boleh Senin sampai Sabtu, tetapi tidak Minggu', () => {
-    expect(isBookableRoomDate(tuesday, { is_bookable_weekday: true })).toBe(true);
-    expect(isBookableRoomDate(saturday, { is_bookable_weekday: true })).toBe(true);
-    expect(isBookableRoomDate(sunday, { is_bookable_weekday: true })).toBe(false);
   });
 });
 
