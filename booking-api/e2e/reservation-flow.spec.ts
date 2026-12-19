@@ -148,5 +148,12 @@ test.describe('reservasi multi-slot', () => {
     const { documents } = await inertiaProps<{ documents: Array<{ title: string | null }> }>(page.request, 'peminjam/pinjam');
     expect(documents.filter((item) => item.title === `Konflik Pertama${suffix}`)).toHaveLength(1);
     expect(documents.filter((item) => item.title === `Konflik Kedua${suffix}`)).toHaveLength(0);
+
+    // Setara cek /api/room-bookings di main: tepat satu booking aktif pada tanggal itu.
+    const { calendar } = await inertiaProps<{ calendar: { events: Array<{ booking_date: string; display_status: string }> } }>(
+      page.request,
+      `peminjam?from=${dates.k}&to=${dates.k}`,
+    );
+    expect(calendar.events.filter((event) => event.booking_date === dates.k && event.display_status !== 'cancelled')).toHaveLength(1);
   });
 });

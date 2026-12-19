@@ -55,6 +55,7 @@ test('rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui
 
   await switchTo(page, 'peminjam');
   await page.goto('/peminjam/pinjam');
+  await expect(page.getByRole('row').filter({ hasText: purpose }).getByText('Disetujui')).toBeVisible();
   await page
     .getByRole('row')
     .filter({ hasText: purpose })
@@ -62,7 +63,7 @@ test('rantai Staff Akademik → Supervisor Akademik → Wakil Dekan 1 menyetujui
     .click();
   await expect(page.getByText('Disetujui', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('Bukti peminjaman', { exact: false }).first()).toBeVisible();
-  await expect(page.getByRole('img', { name: /^QR / })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^QR F104/ })).toBeVisible();
   await expect(page.getByText('Surat Peminjaman')).toHaveCount(0);
   await expect(page.getByText('Tanda Tangan')).toHaveCount(0);
 

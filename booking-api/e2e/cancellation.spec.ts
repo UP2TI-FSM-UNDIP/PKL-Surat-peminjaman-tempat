@@ -31,7 +31,7 @@ test('pembatalan reservasi mengubah status dan membatalkan booking', async ({ pa
   await page.getByRole('button', { name: 'Batalkan' }).click();
   await page.getByLabel('Alasan (opsional)').fill('Jadwal berubah');
   await page.getByRole('button', { name: 'Ya, batalkan' }).click();
-  await expect(page.getByText('Dibatalkan', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('h1').locator('..').getByText('Dibatalkan', { exact: true })).toBeVisible();
 });
 
 test('SPV Sumber Daya membatalkan peminjaman yang sudah disetujui', async ({ page, request }) => {
