@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -46,6 +47,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 return true;
             }
             return $request->expectsJson();
+        });
+
+        // Throttle login lokal: main menampilkan pesan JSON 429 inline di LoginModal.
+        // Untuk Inertia pesan yang sama dikirim sebagai error field agar tidak muncul modal HTML.
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            if ($request->routeIs('login.web') && ! $request->expectsJson()) {
+                return back()->withErrors(['email' => $e->getMessage()])->withHeaders($e->getHeaders());
+            }
         });
 
         // 403/404/419 untuk request web dirender sebagai halaman Inertia.

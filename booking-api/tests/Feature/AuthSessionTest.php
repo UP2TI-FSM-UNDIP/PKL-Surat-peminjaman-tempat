@@ -31,6 +31,22 @@ class AuthSessionTest extends TestCase
         $this->assertSame(480, config('session.lifetime'));
     }
 
+    public function test_throttle_login_lokal_kembali_sebagai_error_field_seperti_main(): void
+    {
+        config(['auth.local_login' => 'all']);
+        $user = $this->userWithRole('admin');
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->from('/')->post('/login', ['email' => $user->email, 'password' => 'salah'])
+                ->assertSessionHasErrors('email');
+        }
+
+        $this->from('/')->withHeaders(['X-Inertia' => 'true'])
+            ->post('/login', ['email' => $user->email, 'password' => 'salah'])
+            ->assertRedirect('/')
+            ->assertSessionHasErrors(['email' => 'Too Many Attempts.']);
+    }
+
     public function test_logout_session_mengakhiri_akses_halaman_admin(): void
     {
         config(['auth.local_login' => 'all']);
