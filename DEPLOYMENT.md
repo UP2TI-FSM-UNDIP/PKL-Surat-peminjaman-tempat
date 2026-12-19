@@ -2,7 +2,22 @@
 
 ## 1. Topologi
 
-- Produksi lama: `/home/pinjam/booking-mainrepo`, port 20081/20082.
+- Produksi (sejak 2026-12-19 Inertia): `/home/pinjam/peminjaman-ruang-production/current`.
+  Gateway meneruskan `/peminjaman-ruang/*` ke port 20081 tanpa membuang prefix, dan
+  `/peminjaman-ruang-api/*` ke 20082 dengan prefix dibuang. Keduanya tidak bisa diubah.
+  - 20081: `proxy-production` (`booking-api/scripts/prefix-proxy.mjs`) membuang prefix,
+    mengirim `X-Forwarded-Prefix`, lalu meneruskan `/peminjaman-ruang/staging` ke 20084 dan
+    sisanya ke 20082.
+  - 20082: `backend-production` (`php -S`, `PHP_CLI_SERVER_WORKERS=4`). Port ini juga melayani
+    callback SSO terdaftar `/peminjaman-ruang-api/auth/sso`; setelah tukar kode, redirect ke
+    `APP_URL` (`/peminjaman-ruang`).
+  - Env `shared/.env.inertia` (APP_URL/ASSET_URL `/peminjaman-ruang`, `SESSION_PATH=/peminjaman-ruang`,
+    `SESSION_LIFETIME=480`). `shared/.env` tetap milik release SPA lama untuk rollback.
+  - Proses dari `shared/ecosystem.inertia.config.cjs`; SPA lama dari `shared/ecosystem.production.config.cjs`.
+  - Pindah atau rollback: `shared/switch-release.sh inertia <release>` atau
+    `shared/switch-release.sh spa 2026-12-16-e1092af`. Skrip menghapus keempat proses, mengganti
+    `current`, start ecosystem yang sesuai, `pm2 save`, lalu mencetak status URL publik.
+    Skema DB sama di kedua release, jadi rollback tidak perlu restore DB.
 - Staging baru: `/home/pinjam/peminjaman-ruang-staging/current`, port 20084. Satu proses
   Laravel melayani halaman web, endpoint JSON yang tersisa, dan aset hasil build. Frontend Inertia dibangun ke
   `booking-api/public/build`; Vite hanya dipakai saat pengembangan, bukan di server.
