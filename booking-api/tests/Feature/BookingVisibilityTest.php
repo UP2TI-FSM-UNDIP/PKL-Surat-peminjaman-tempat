@@ -55,6 +55,27 @@ class BookingVisibilityTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_spv_sumberdaya_hanya_melihat_booking_dokumen_disetujui(): void
+    {
+        $spv = $this->userWithRole('spv-sumberdaya');
+        $key = $this->document->public_id ?: (string) $this->document->id;
+        // Detail booking tunggal di main (API show) di sini diwakili halaman detail SPV.
+        $urls = ["/spv-sumberdaya/{$key}", "/room-bookings/{$this->booking->id}/receipt", "/room-bookings/{$this->booking->id}/qrcode"];
+
+        foreach (['DRAFT', 'IN_PROGRESS'] as $status) {
+            $this->document->update(['status' => $status]);
+            foreach ($urls as $url) {
+                $this->actingAs($spv)->get($url)->assertForbidden();
+            }
+        }
+
+        $this->document->update(['status' => 'APPROVED']);
+        $this->booking->update(['status' => 'APPROVED']);
+        foreach ($urls as $url) {
+            $this->actingAs($spv)->get($url)->assertOk();
+        }
+    }
+
     // Endpoint verifikasi JSON adalah endpoint mesin dan tetap di API. Halaman /verifikasi dicakup VerificationPageTest.
     public function test_verification_token_is_accepted(): void
     {

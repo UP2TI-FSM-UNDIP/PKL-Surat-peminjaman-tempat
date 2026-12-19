@@ -215,3 +215,11 @@ Hasil setelah 8ba7569, dijalankan 2026-12-19:
     tambahan karena rentang default server tidak sama dengan grid.
 
   Perbaiki semuanya di fase 2 (area D) bersama port UI area A.
+
+## Sinkron 2026-12-19 (merge `main` 851612b)
+
+| Commit | Isi | Status di `feat/inertia` |
+|---|---|---|
+| 127a5ba | spv-sumberdaya hanya melihat booking dokumen APPROVED | sudah (`RoomBookingPolicy`, ff4031d); tes di-port ke route web |
+| eda5a0a, f829a8d | proxy staging di `booking-web/vite.config.ts` | tidak berlaku: SPA dihapus; dipakai `main` di server selama cutover belum |
+| 6777c9e | update symfony/guzzle (advisory) | sudah (4f41e88) |
