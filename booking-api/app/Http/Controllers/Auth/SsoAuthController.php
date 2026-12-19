@@ -6,10 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Unit;
 use App\Models\Role;
+use App\Support\RoleHome;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class SsoAuthController extends Controller
 {
@@ -23,8 +27,8 @@ class SsoAuthController extends Controller
      * 1. Extracts SSO token from Authorization header
      * 2. Validates the token against SSO API (/users/me)
      * 3. Finds or creates the local user based on email
-     * 4. Creates a Sanctum token
-     * 5. Returns { callback_url: "/redirect?token=..." }
+     * 4. Creates a one-time exchange code (2 minutes)
+     * 5. Returns { callback_url: "/redirect?code=..." }
      */
     public function authenticate(Request $request): JsonResponse
     {
@@ -154,35 +158,46 @@ class SsoAuthController extends Controller
         // Lengkapi NIM/NIP dari direktori (data Survei FSM) agar modal profil tidak perlu muncul.
         app(\App\Services\ProfileDirectoryService::class)->autoComplete($user);
 
-        // Step 5: Create a Sanctum token for the local session
-        $token = $user->createToken('sso-auth-token')->plainTextToken;
+        // Step 5: Create a one-time code exchanged for the web session
+        $code = Str::random(64);
+        Cache::put('sso:exchange:'.$code, $user->id, now()->addMinutes(2));
 
         // Step 6: Return callback_url as relative path
         // SSO Engine will concat: application_url_callback + callback_url
-        // Flow A: "http://apps-fsm.undip.ac.id/peminjaman-ruang-api/auth/sso" + "/redirect?token=..."
-        //       = "http://apps-fsm.undip.ac.id/peminjaman-ruang-api/auth/sso/redirect?token=..."
+        // Flow A: "http://apps-fsm.undip.ac.id/peminjaman-ruang-api/auth/sso" + "/redirect?code=..."
+        //       = "http://apps-fsm.undip.ac.id/peminjaman-ruang-api/auth/sso/redirect?code=..."
         // Flow B: SSO uses frontend URL directly → frontend /redirect page handles it
         return response()->json([
-            'callback_url' => '/redirect?token=' . $token,
+            'callback_url' => '/redirect?code='.$code,
         ]);
     }
 
     /**
-     * Handle redirect from SSO backend (Flow A — App-Initiated).
+     * Handle redirect from SSO backend (Flow A — App-Initiated) and Flow B.
      *
-     * SSO calls our backend at: /auth/sso/redirect?token=...
-     * We perform a 302 redirect to the frontend /sso/callback page.
+     * SSO calls our backend at: /auth/sso/redirect?code=...
+     * We exchange the one-time code for a session and redirect to the role home.
+     * A missing, expired, or already-consumed code redirects to the landing page
+     * with an error; the existing session is never destroyed (no logout-CSRF).
      */
     public function redirect(Request $request)
     {
-        $token = $request->query('token');
+        $code = $request->query('code');
 
-        if (!$token) {
-            return response()->json(['message' => 'Token missing'], 400);
+        if (! is_string($code) || $code === '') {
+            return redirect('/')->with('error', 'Kode login SSO tidak ditemukan.');
         }
 
-        $frontendUrl = config('app.frontend_url');
+        $userId = Cache::pull('sso:exchange:'.$code);
+        $user = $userId ? User::with(['role', 'unit'])->find($userId) : null;
 
-        return redirect()->away("{$frontendUrl}/sso/callback?token={$token}");
+        if (! $user) {
+            return redirect('/')->with('error', 'Kode login SSO tidak valid atau sudah dipakai.');
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->to(RoleHome::path($user->role?->slug));
     }
 }

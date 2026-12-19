@@ -12,12 +12,23 @@ class SsoConfigTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_redirect_memakai_frontend_url_dari_config(): void
+    public function test_callback_url_berbentuk_relatif_dan_membawa_code(): void
     {
-        config(['app.frontend_url' => 'https://apps-fsm.undip.ac.id/peminjaman-ruang-staging']);
+        $this->seed([RoleSeeder::class, UnitSeeder::class]);
 
-        $this->get('/auth/sso/redirect?token=abc')
-            ->assertRedirect('https://apps-fsm.undip.ac.id/peminjaman-ruang-staging/sso/callback?token=abc');
+        Http::fake([
+            'https://sso.test/users/me' => Http::response([
+                'data' => ['username' => 'dosen@undip.ac.id', 'name' => 'Dosen Uji', 'role' => 'dosen'],
+            ]),
+        ]);
+        config(['services.sso.api_url' => 'https://sso.test']);
+
+        $callback = $this->withHeader('Authorization', 'Bearer token-uji')
+            ->getJson('/auth/sso')
+            ->assertOk()
+            ->json('callback_url');
+
+        $this->assertStringStartsWith('/redirect?code=', $callback);
     }
 
     public function test_authenticate_memakai_sso_api_url_dari_config(): void

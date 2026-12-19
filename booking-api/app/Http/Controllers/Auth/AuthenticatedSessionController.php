@@ -5,62 +5,50 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 use App\Models\User;
+use App\Support\RoleHome;
 use Illuminate\Support\Facades\Auth;
 
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Handle an incoming authentication request.
+     * Login lokal berbasis session (`POST /login`). Mode diatur
+     * `auth.local_login`: off (hanya SSO), admin, atau all.
      */
-    public function store(LoginRequest $request): JsonResponse
+    public function storeWeb(LoginRequest $request): RedirectResponse
     {
         $mode = config('auth.local_login', 'off');
 
         if ($mode === 'off') {
-            return response()->json([
-                'message' => 'Login hanya melalui SSO FSM.',
-            ], 403);
+            abort(403, 'Login hanya melalui SSO FSM.');
         }
 
         if ($mode === 'admin') {
-            // Hanya akun Admin. Pesan disamakan dengan password salah agar
-            // tidak membocorkan akun mana yang ada / non-admin.
+            // Pesan disamakan dengan password salah agar tidak membocorkan
+            // akun mana yang ada / non-admin.
             $candidate = User::where('email', $request->string('email'))->with('role')->first();
-            if (!$candidate || !$candidate->isAdmin()) {
+            if (! $candidate || ! $candidate->isAdmin()) {
                 throw ValidationException::withMessages(['email' => trans('auth.failed')]);
             }
         }
 
         $request->authenticate();
+        $request->session()->regenerate();
 
-        $user = Auth::user();
-
-        // Load role dan unit untuk user
-        $user->load(['role', 'unit']);
-
-        $token = $user->createToken('auth-token')->plainTextToken;
-
-        return response()->json([
-            'message' => 'Login successful',
-            'token' => $token,
-            'user' => $user,
-            'unit_category' => $user->unit ? $user->unit->category : null, // For workflow selection
-        ]);
+        return redirect()->intended(
+            RoleHome::path($request->user()->loadMissing('role')->role?->slug)
+        );
     }
 
-    /**
-     * Destroy an authenticated session.
-     */
-    public function destroy(Request $request): JsonResponse
+    /** Logout (`POST /logout`): session diinvalidasi dan token CSRF diganti. */
+    public function destroyWeb(Request $request): RedirectResponse
     {
-        // Revoke current token
-        $request->user()->currentAccessToken()->delete();
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-        return response()->json([
-            'message' => 'Logout successful'
-        ]);
+        return redirect('/');
     }
 }

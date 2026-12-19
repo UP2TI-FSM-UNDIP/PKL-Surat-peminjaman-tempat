@@ -1,0 +1,21 @@
+{
+  "admin/kebijakan-peminjaman.tsx": 265.6,
+  "admin/peminjaman/baru.tsx": 280.8,
+  "admin/peminjaman/index.tsx": 227.7,
+  "admin/rooms/index.tsx": 241.8,
+  "admin/units/index.tsx": 235.2,
+  "admin/users/index.tsx": 234.6,
+  "admin/workflows/index.tsx": 236,
+  "approval/history.tsx": 217,
+  "approval/queue.tsx": 217.3,
+  "approval/show.tsx": 229.8,
+  "error.tsx": 165.4,
+  "landing.tsx": 212.5,
+  "menunggu-role.tsx": 165.9,
+  "peminjam/pinjam/baru.tsx": 280.9,
+  "peminjam/pinjam/index.tsx": 218.6,
+  "peminjam/pinjam/proposal.tsx": 238.8,
+  "peminjam/pinjam/show.tsx": 229.9,
+  "spv-sumberdaya/index.tsx": 217.1,
+  "verifikasi.tsx": 168
+}

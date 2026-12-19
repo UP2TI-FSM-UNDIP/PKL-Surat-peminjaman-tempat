@@ -111,7 +111,7 @@ return [
     */
 
     /*
-    | Login email/password lokal (POST /api/login). Login utama lewat SSO FSM.
+    | Login email/password lokal (POST /login). Login utama lewat SSO FSM.
     | off   = ditutup (default)
     | admin = hanya akun Admin (akses darurat)
     | all   = semua akun (hanya untuk pengujian/staging)
@@ -126,6 +126,12 @@ return [
     */
 
     'dev_login' => env('AUTH_DEV_LOGIN', false),
+
+    /*
+    | Batas login dev per menit per IP. e2e menaikkan nilai ini karena satu
+    | suite melakukan puluhan login dari 127.0.0.1.
+    */
+    'dev_login_rate' => (int) env('AUTH_DEV_LOGIN_RATE', 30),
 
     'dev_login_allow_remote' => env('AUTH_DEV_LOGIN_ALLOW_REMOTE', false),
 

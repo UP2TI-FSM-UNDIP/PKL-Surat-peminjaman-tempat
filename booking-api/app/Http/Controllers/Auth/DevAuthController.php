@@ -68,12 +68,6 @@ class DevAuthController extends Controller
             ], 409);
         }
 
-        // Token dev lain milik user ini tetap berlaku supaya satu akun demo bisa
-        // dipakai di beberapa tab/browser sekaligus; yang sudah kedaluwarsa dibersihkan.
-        $user->tokens()->where('name', 'dev-login')->where('expires_at', '<', now())->delete();
-
-        $token = $user->createToken('dev-login', ['*'], now()->addDays(7))->plainTextToken;
-
         Log::warning('[DEV] Login tanpa SSO', [
             'user_id' => $user->id,
             'email' => $user->email,
@@ -82,9 +76,12 @@ class DevAuthController extends Controller
             'user_agent' => $request->userAgent(),
         ]);
 
+        // Login dev memasang session web.
+        \Auth::login($user);
+        $request->session()->regenerate();
+
         return response()->json([
             'message' => 'Dev login successful',
-            'token' => $token,
             'user' => $user,
             'unit_category' => $user->unit?->category,
         ]);

@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
 use Tests\Feature\Concerns\CreatesReservationFixtures;
 use Tests\TestCase;
 
@@ -26,15 +25,19 @@ class ProposalClearTest extends TestCase
             ]),
         ]);
 
-        Sanctum::actingAs($document->creator);
+        $key = $document->public_id ?: (string) $document->id;
 
-        $this->putJson("/api/reservations/{$document->id}/proposal", [
-            'content' => [
-                'event_name' => '',
-                'benefits' => '',
-            ],
-            'clear_equipment' => '1',
-        ])->assertOk();
+        $this->actingAs($document->creator)
+            ->from("/peminjam/pinjam/{$key}/proposal")
+            ->put("/peminjam/pinjam/{$key}/proposal", [
+                'content' => [
+                    'event_name' => '',
+                    'benefits' => '',
+                ],
+                'clear_equipment' => '1',
+            ])
+            ->assertRedirect("/peminjam/pinjam/{$key}/proposal")
+            ->assertSessionHas('success', 'Proposal disimpan.');
 
         $fresh = $document->fresh();
 

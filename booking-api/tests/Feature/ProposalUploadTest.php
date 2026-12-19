@@ -8,7 +8,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Testing\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Laravel\Sanctum\Sanctum;
 use Tests\Feature\Concerns\CreatesReservationFixtures;
 use Tests\TestCase;
 
@@ -43,12 +42,12 @@ class ProposalUploadTest extends TestCase
             'content' => array_merge($document->content, ['event_name' => 'Nama Lama']),
         ]);
 
-        Sanctum::actingAs($document->creator);
+        $key = $document->public_id ?: (string) $document->id;
 
-        $response = $this->putJson("/api/reservations/{$document->id}/proposal", [
+        $response = $this->actingAs($document->creator)->put("/peminjam/pinjam/{$key}/proposal", [
             'content' => ['event_name' => 'Nama Baru'],
             'proposal' => $this->failingFile('proposal.pdf')->mimeType('application/pdf'),
-        ]);
+        ], ['Accept' => 'application/json']);
 
         $response->assertStatus(503)
             ->assertJsonPath('message', 'Penyimpanan file tidak tersedia, coba lagi.');
@@ -62,15 +61,19 @@ class ProposalUploadTest extends TestCase
     {
         Storage::fake('private');
         $document = $this->makeDraftReservation();
-        Sanctum::actingAs($document->creator);
+        $key = $document->public_id ?: (string) $document->id;
 
         $content = '%PDF-1.4 test';
         $file = UploadedFile::fake()->createWithContent('proposal-kegiatan.pdf', $content);
 
-        $this->putJson("/api/reservations/{$document->id}/proposal", [
-            'content' => ['event_name' => 'Seminar'],
-            'proposal' => $file,
-        ])->assertOk();
+        $this->actingAs($document->creator)
+            ->from("/peminjam/pinjam/{$key}/proposal")
+            ->put("/peminjam/pinjam/{$key}/proposal", [
+                'content' => ['event_name' => 'Seminar'],
+                'proposal' => $file,
+            ])
+            ->assertRedirect("/peminjam/pinjam/{$key}/proposal")
+            ->assertSessionHasNoErrors();
 
         $fresh = $document->fresh();
         $this->assertNotNull($fresh->file_proposal);

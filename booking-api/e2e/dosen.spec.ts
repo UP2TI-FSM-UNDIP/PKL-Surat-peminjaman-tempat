@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+import { loginAs } from './helpers/auth';
+import { openProposalFromToast } from './helpers/reservation';
+import { bookingDates } from './helpers/date';
+
+test('dosen menyelesaikan reservasi dan proposal dengan NIP 18 digit', async ({ page }) => {
+  const dates = bookingDates(test.info().retry);
+
+  await loginAs(page, 'dosen');
+  await page.goto('/peminjam/pinjam/baru');
+  await page.getByRole('button', { name: '1 ruang, banyak tanggal' }).click();
+  await page.getByLabel('Ruang').click();
+  await page.getByRole('option', { name: /F104/ }).click();
+  await page.locator('#purpose').fill('Dosen Test');
+  await page.getByLabel('Nama organisasi').fill('BEM FSM');
+  await page.getByLabel('Nama ketua pelaksana').fill('Dr. Dosen');
+  await page.getByLabel('NIM/NIP/NIDN').fill('198001012005011001');
+  await page.getByLabel('Nomor HP').fill('081234567890');
+  await page.getByLabel('Tanggal').nth(0).fill(dates.h);
+  await page.getByRole('button', { name: 'Simpan Reservasi' }).click();
+
+  await openProposalFromToast(page);
+  await page.getByLabel('Nama kegiatan', { exact: true }).fill('Dosen Test');
+  await page.getByLabel('Bentuk kegiatan', { exact: true }).fill('Offline');
+  await page.getByLabel('Tujuan kegiatan', { exact: true }).fill('Belajar');
+  await page.getByLabel('Manfaat', { exact: true }).fill('Ilmu');
+  await page.getByLabel('Sasaran peserta', { exact: true }).fill('Mahasiswa');
+  await page.locator('#proposal').setInputFiles({
+    name: 'proposal.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 test'),
+  });
+  await page.getByRole('button', { name: 'Simpan draf' }).click();
+  await expect(page.getByText('proposal.pdf')).toBeVisible();
+  await page.getByRole('button', { name: 'Ajukan Peminjaman' }).click();
+  await page.getByRole('button', { name: 'Ya, ajukan' }).click();
+  await expect(page).toHaveURL(/\/peminjam\/pinjam\/[^/]+$/);
+  await expect(page.getByText('Diproses', { exact: true })).toBeVisible();
+});

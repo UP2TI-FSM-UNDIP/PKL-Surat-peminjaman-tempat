@@ -7,7 +7,7 @@ use App\Models\Room;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class RoomAdminFieldsTest extends TestCase
@@ -32,7 +32,7 @@ class RoomAdminFieldsTest extends TestCase
 
     public function test_admin_dapat_menyimpan_field_weekday_dan_nilai_null(): void
     {
-        Sanctum::actingAs($this->admin());
+        $admin = $this->admin();
 
         $room = Room::create([
             'name' => 'Ruang Uji',
@@ -41,41 +41,45 @@ class RoomAdminFieldsTest extends TestCase
             'status' => 'ACTIVE',
         ]);
 
-        $response = $this->putJson("/api/rooms/{$room->id}", [
-            'type' => 'SIDANG',
-            'is_bookable_weekday' => true,
-            'weekday_max_end_time' => '18:00',
-            'adjacent_group' => 'A1',
-            'adjacent_position' => 1,
-            'capacity' => null,
-            'status' => 'MAINTENANCE',
-        ]);
-
-        $response->assertOk()
-            ->assertJsonPath('data.type', 'SIDANG')
-            ->assertJsonPath('data.is_bookable_weekday', true)
-            ->assertJsonPath('data.weekday_max_end_time', '18:00')
-            ->assertJsonPath('data.capacity', null)
-            ->assertJsonPath('data.status', 'MAINTENANCE');
-
-        $this->assertArrayNotHasKey('weekday_seeded_at', $response->json('data'));
-
-        $this->getJson('/api/rooms')
-            ->assertOk()
-            ->assertJsonFragment([
-                'code' => 'UJI-01',
+        $this->actingAs($admin)
+            ->from('/admin/rooms')
+            ->put("/admin/rooms/{$room->id}", [
+                'type' => 'SIDANG',
+                'is_bookable_weekday' => true,
                 'weekday_max_end_time' => '18:00',
-            ]);
+                'adjacent_group' => 'A1',
+                'adjacent_position' => 1,
+                'capacity' => null,
+                'status' => 'MAINTENANCE',
+            ])
+            ->assertRedirect('/admin/rooms')
+            ->assertSessionHasNoErrors();
 
-        $this->getJson("/api/rooms/{$room->id}")
+        $fresh = $room->fresh();
+        $this->assertSame('SIDANG', $fresh->type);
+        $this->assertTrue($fresh->is_bookable_weekday);
+        $this->assertSame('18:00', $fresh->weekday_max_end_time);
+        $this->assertNull($fresh->capacity);
+        $this->assertSame('MAINTENANCE', $fresh->status);
+        $this->assertSame('A1', $fresh->adjacent_group);
+        $this->assertSame(1, $fresh->adjacent_position);
+
+        // Nilai yang sama terbaca di prop `rooms`; `weekday_seeded_at` disembunyikan model.
+        $this->actingAs($admin)
+            ->get('/admin/rooms')
             ->assertOk()
-            ->assertJsonPath('data.room.adjacent_group', 'A1')
-            ->assertJsonPath('data.room.adjacent_position', 1);
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('rooms', 1)
+                ->where('rooms.0.code', 'UJI-01')
+                ->where('rooms.0.weekday_max_end_time', '18:00')
+                ->where('rooms.0.adjacent_group', 'A1')
+                ->where('rooms.0.adjacent_position', 1)
+                ->missing('rooms.0.weekday_seeded_at'));
     }
 
     public function test_admin_dapat_mengosongkan_field_weekday(): void
     {
-        Sanctum::actingAs($this->admin());
+        $admin = $this->admin();
 
         $room = Room::create([
             'name' => 'Ruang Uji',
@@ -89,21 +93,27 @@ class RoomAdminFieldsTest extends TestCase
             'adjacent_position' => 1,
         ]);
 
-        $this->putJson("/api/rooms/{$room->id}", [
-            'type' => null,
-            'weekday_max_end_time' => null,
-            'adjacent_group' => null,
-            'adjacent_position' => null,
-        ])->assertOk()
-            ->assertJsonPath('data.type', null)
-            ->assertJsonPath('data.weekday_max_end_time', null)
-            ->assertJsonPath('data.adjacent_group', null)
-            ->assertJsonPath('data.adjacent_position', null);
+        $this->actingAs($admin)
+            ->from('/admin/rooms')
+            ->put("/admin/rooms/{$room->id}", [
+                'type' => null,
+                'weekday_max_end_time' => null,
+                'adjacent_group' => null,
+                'adjacent_position' => null,
+            ])
+            ->assertRedirect('/admin/rooms')
+            ->assertSessionHasNoErrors();
+
+        $fresh = $room->fresh();
+        $this->assertNull($fresh->type);
+        $this->assertNull($fresh->weekday_max_end_time);
+        $this->assertNull($fresh->adjacent_group);
+        $this->assertNull($fresh->adjacent_position);
     }
 
     public function test_tipe_lapangan_diterima_request_ruang(): void
     {
-        Sanctum::actingAs($this->admin());
+        $this->actingAs($this->admin());
 
         $room = Room::create([
             'name' => 'Ruang Uji Lapangan',
@@ -112,15 +122,21 @@ class RoomAdminFieldsTest extends TestCase
             'status' => 'ACTIVE',
         ]);
 
-        $this->putJson("/api/rooms/{$room->id}", ['type' => 'LAPANGAN'])
-            ->assertOk()
-            ->assertJsonPath('data.type', 'LAPANGAN');
+        $this->from('/admin/rooms')
+            ->put("/admin/rooms/{$room->id}", ['type' => 'LAPANGAN'])
+            ->assertRedirect('/admin/rooms')
+            ->assertSessionHasNoErrors();
+        $this->assertSame('LAPANGAN', $room->fresh()->type);
 
-        $this->postJson('/api/rooms', [
-            'name' => 'Lapangan Baru',
-            'code' => 'LAP-UJI',
-            'type' => 'LAPANGAN',
-        ])->assertCreated()->assertJsonPath('data.type', 'LAPANGAN');
+        $this->from('/admin/rooms')
+            ->post('/admin/rooms', [
+                'name' => 'Lapangan Baru',
+                'code' => 'LAP-UJI',
+                'type' => 'LAPANGAN',
+            ])
+            ->assertRedirect('/admin/rooms')
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('rooms', ['code' => 'LAP-UJI', 'type' => 'LAPANGAN']);
     }
 
     public function test_pengguna_biasa_tidak_boleh_mengubah_ruang(): void
@@ -136,7 +152,6 @@ class RoomAdminFieldsTest extends TestCase
             'unit_id' => $unit->id,
             'is_profile_completed' => true,
         ]);
-        Sanctum::actingAs($user);
 
         $room = Room::create([
             'name' => 'Ruang Uji',
@@ -145,11 +160,12 @@ class RoomAdminFieldsTest extends TestCase
             'status' => 'ACTIVE',
         ]);
 
-        $this->putJson("/api/rooms/{$room->id}", ['name' => 'Diubah'])
+        $this->actingAs($user)
+            ->put("/admin/rooms/{$room->id}", ['name' => 'Diubah'])
             ->assertForbidden();
     }
 
-    public function test_tanpa_autentikasi_mendapat_401(): void
+    public function test_tanpa_autentikasi_diarahkan_ke_landing(): void
     {
         $room = Room::create([
             'name' => 'Ruang Uji',
@@ -158,7 +174,9 @@ class RoomAdminFieldsTest extends TestCase
             'status' => 'ACTIVE',
         ]);
 
-        $this->putJson("/api/rooms/{$room->id}", ['name' => 'Diubah'])
-            ->assertUnauthorized();
+        // Tamu ditolak oleh middleware `auth` dan dikirim ke landing (bootstrap/app.php).
+        $this->put("/admin/rooms/{$room->id}", ['name' => 'Diubah'])
+            ->assertRedirect('/');
+        $this->assertSame('Ruang Uji', $room->fresh()->name);
     }
 }

@@ -1,102 +1,157 @@
-# Booking System - Document Workflow Management
+# Sistem Peminjaman Ruang FSM UNDIP
 
-Complete document booking and workflow management system with multi-step approval process.
+Room reservation and approval system for the Faculty of Science and Mathematics (FSM), Universitas Diponegoro. Students and lecturers reserve rooms, complete a PDF proposal, and follow a three-step approval chain. Approvers, room managers, and administrators work from the same web application.
 
-## 🚀 Features
+The repository contains one deployable application:
 
-### Backend (Laravel 12 API)
+| Directory | Application | Stack |
+| --- | --- | --- |
+| [`booking-api/`](booking-api/README.md) | Laravel application with an Inertia (React) frontend: pages, authentication, workflow, storage | Laravel 12, PHP 8.3+, Inertia 2, React 19, TypeScript, Vite 7 |
 
-- **Authentication** - Sanctum-based JWT authentication
-- **User Management** - Complete CRUD with role-based access control
-- **Role Management** - Custom roles with slug-based permissions
-- **Unit Management** - Hierarchical organizational units (7 categories)
-- **Workflow Engine** - Dynamic multi-step approval workflows
-- **Reservation Management** - Create, review, and approve room reservations
-- **Access Control** - Role and unit-based reservation visibility
+## Overview
 
-### Frontend (React + TypeScript)
+A reservation immediately holds its room slots, so two applicants cannot claim the same room and time. The applicant then has until a policy-defined deadline to complete the proposal. Submitting sends the request to Staff Akademik, then Supervisor Akademik, then Wakil Dekan 1. Final approval confirms the room bookings; rejection, cancellation, or expiry releases them.
 
-- **Admin Panel** - Comprehensive admin dashboard
-- **Users Management** - Full CRUD with role/unit assignment
-- **Roles Management** - Role creation with auto-slug generation
-- **Units Management** - Hierarchical unit structure with categories
-- **Workflows Management** - Create workflows with multi-step configuration
-- **Real-time Updates** - TanStack Query for optimistic updates
-- **Type Safety** - Full TypeScript coverage
+The system distinguishes two sources of truth:
 
-## 📁 Project Structure
+- `documents` — the approval aggregate: applicant, current approver, status, deadline, proposal content, and proposal PDF.
+- `room_bookings` — one row per reserved slot. This table decides conflicts and availability.
 
-```
-peminjaman-tempat/
-├── booking-api/          # Laravel 12 Backend API
-│   ├── app/
-│   │   ├── Http/Controllers/
-│   │   │   ├── DocumentController.php
-│   │   │   ├── WorkflowController.php
-│   │   │   ├── UserController.php
-│   │   │   ├── RoleController.php
-│   │   │   └── UnitController.php
-│   │   ├── Models/
-│   │   │   ├── User.php
-│   │   │   ├── Role.php
-│   │   │   ├── Unit.php
-│   │   │   ├── Document.php
-│   │   │   ├── Workflow.php
-│   │   │   └── WorkflowStep.php
-│   │   └── Services/
-│   │       └── WorkflowEngine.php
-│   ├── database/
-│   │   ├── migrations/
-│   │   └── seeders/
-│   └── routes/
-│       └── api.php
-│
-└── booking-web/          # React Frontend
-    ├── src/
-    │   ├── components/
-    │   │   └── admin/
-    │   │       ├── UsersManagement.tsx
-    │   │       ├── RolesManagement.tsx
-    │   │       ├── UnitsManagement.tsx
-    │   │       └── WorkflowsManagement.tsx
-    │   ├── services/
-    │   │   ├── api.ts
-    │   │   ├── authService.ts
-    │   │   ├── userService.ts
-    │   │   ├── roleService.ts
-    │   │   ├── unitService.ts
-    │   │   └── workflowService.ts
-    │   └── routes/
-    │       └── admin.tsx
-    └── package.json
+## Architecture
+
+```mermaid
+flowchart LR
+    B[Browser] -->|"HTML + Inertia page props, session cookie"| A["booking-api<br/>Laravel + Inertia"]
+    A --> D[("Database<br/>PostgreSQL 16")]
+    A --> F[("Private storage<br/>S3 / MinIO / local disk")]
+    A <-->|"SSO token validation"| S["SSO FSM UNDIP"]
+    B --> V["Public verification page<br/>/verifikasi/{bookingId}"]
 ```
 
-## 🛠️ Tech Stack
+- One Laravel process serves the pages, the remaining JSON endpoints, and the built assets in `public/build`. Behind the gateway the app lives under one prefix such as `/peminjaman-ruang/`.
+- Page data arrives as Inertia props. The browser only calls JSON for the reservation wizard (`/booking-rules`, `/rooms/check-availability-batch`) and the local dev tools (`/api/dev/*`).
+- Login uses SSO FSM and ends in a Laravel session cookie. There are no bearer tokens in the browser.
+- Proposal PDFs and room images are stored on a private disk and served by Laravel. Proposal files require an authorized viewer; room photos are served by room ID.
 
-### Backend
+## Features
 
-- Laravel 12
-- PHP 8.3+
-- Sanctum (Authentication)
-- PostgreSQL 16 (produksi/staging); SQLite untuk lokal dan test
-- RESTful API
+- **SSO authentication** with six business roles and a profile-completion step.
+- **Multi-slot reservations** in two modes: one room on many dates, or one date in many rooms.
+- **Conflict checking** against pending, approved, and completed bookings.
+- **Buka Sekat** — combine adjacent rooms for one event.
+- **Versioned booking policy** — minimum lead time, per-room and per-date limits, and deadline tiers.
+- **Proposal workflow** — structured fields plus a PDF, with completeness validation.
+- **Three-step approval** — Staff Akademik → Supervisor Akademik → Wakil Dekan 1.
+- **Automatic expiry** — incomplete reservations release their slots after the deadline.
+- **Calendar and room schedules** with day-level booking rules.
+- **Room management** — photos, capacity, facilities, weekday availability, maintenance status.
+- **Receipts and QR verification** for approved bookings.
+- **Admin tools** — dashboard, manual bookings, users, units, workflows, policy editor and audit.
 
-### Frontend
+## Tech Stack
 
-- React 19
-- TypeScript
-- Vite
-- TanStack Router (Type-safe routing)
-- TanStack Query (Server state)
-- Axios (HTTP client)
-- shadcn/ui (UI components)
-- Tailwind CSS
+| Layer | Technology |
+| --- | --- |
+| Backend | Laravel 12, PHP 8.3+, Inertia Laravel 2 |
+| Database | PostgreSQL 16 for staging and production; SQLite for tests and quick local setup; MySQL also works locally |
+| Private files | S3 or MinIO in deployment; local private disk for development |
+| QR codes | `simplesoftwareio/simple-qrcode` |
+| Frontend | React 19, TypeScript 5.9, Vite 7, `@inertiajs/react` 2 |
+| Forms | Inertia `useForm`, React Hook Form |
+| UI | Tailwind CSS 4, shadcn/ui, Radix primitives, FullCalendar |
+| Backend tests | PHPUnit 11 (`php artisan test`) |
+| Frontend tests | Vitest, Playwright |
+| CI | GitHub Actions |
 
-## 🚦 Quick Start
+`laravel/sanctum` is still installed but no route uses it; removing it is a listed follow-up.
 
-### Run API and Web Together
+## Repository Layout
 
-After dependencies are installed, one command from the repo root starts both the Laravel API and the Vite dev server:
+```text
+.
+├── booking-api/            Laravel + Inertia application
+│   ├── app/                controllers, middleware, models, services, commands
+│   ├── database/           migrations and seeders
+│   ├── resources/js/       Inertia pages, layouts, components, hooks
+│   ├── routes/             web.php, api.php (machine endpoints), console.php
+│   ├── e2e/                Playwright specs
+│   ├── scripts/            bundle budget gate
+│   └── tests/              feature and unit tests
+├── dev.sh                  runs Laravel and Vite together
+├── TESTING.md              backend, frontend, E2E, budget, audit, UAT notes
+├── DEPLOYMENT.md           staging and production deployment
+└── .github/workflows/      CI pipeline
+```
+
+`booking-api/README.md` has setup, environment variables, and domain details.
+
+## Quick Start
+
+### Prerequisites
+
+| Tool | Version |
+| --- | --- |
+| PHP | 8.3+ with `mbstring`, `pdo_sqlite`, `sqlite3`, `bcmath`, `intl`, `zip`, `gd` |
+| Composer | 2.x |
+| Node.js | 22.12+ (CI uses 24) |
+| Database | SQLite, MySQL, or PostgreSQL 16 |
+| Optional | S3-compatible storage such as MinIO |
+
+### Install dependencies
+
+```bash
+(cd booking-api && composer install && npm install)
+cp booking-api/.env.example booking-api/.env
+(cd booking-api && php artisan key:generate)
+```
+
+### Configure local development
+
+`booking-api/.env.example` does not contain every local-development key. Add the missing values explicitly.
+
+`booking-api/.env`:
+
+```dotenv
+APP_ENV=local
+DB_CONNECTION=sqlite
+# DB_CONNECTION=mysql
+# DB_HOST=127.0.0.1
+# DB_PORT=3306
+# DB_DATABASE=peminjaman_ruang
+# DB_USERNAME=root
+# DB_PASSWORD=
+
+FILESYSTEM_DISK=local
+PRIVATE_FILESYSTEM_DRIVER=local
+
+AUTH_DEV_LOGIN=true
+AUTH_LOCAL_LOGIN=all
+
+APP_URL=http://localhost:8000
+FRONTEND_APP_URL=http://localhost:8000
+```
+
+For SQLite, create the database file first:
+
+```bash
+touch booking-api/database/database.sqlite
+```
+
+`FILESYSTEM_DISK=local` and `PRIVATE_FILESYSTEM_DRIVER=local` keep proposal PDFs and room images under `booking-api/storage/app/private`. Without them, the API expects S3 or MinIO credentials.
+
+Set `VITE_LOCAL_LOGIN=true` (together with `AUTH_LOCAL_LOGIN`) to show the email/password form. `VITE_*` values are read when Vite starts or builds, so restart `npm run dev` after changing them.
+
+SSO variables can stay empty for local development. Dev login and email/password login cover the seeded accounts.
+
+### Prepare the database
+
+```bash
+(cd booking-api && php artisan migrate:fresh --seed)
+```
+
+`migrate:fresh` drops all tables. Use `php artisan migrate --seed` on an existing database.
+
+### Run the application
 
 ```bash
 npm run dev
@@ -104,458 +159,190 @@ npm run dev
 ./dev.sh
 ```
 
-- API: `http://127.0.0.1:8000`
-- Web: `http://localhost:20081/peminjaman-ruang/`
-- Ctrl-C stops both processes.
+Open `http://localhost:8000`. Laravel serves the pages; Vite (port 5173) only serves hot-reloaded assets.
 
-Requirements and overrides:
+`dev.sh` starts the Laravel built-in server and Vite, checks that both ports are free, and stops both on Ctrl-C. It does not run migrations and only warns when the configured database port is unreachable. If you use SQLite, it may still print a MySQL/MariaDB warning because it probes `DB_HOST:DB_PORT` unconditionally; that warning is harmless for SQLite.
 
-- PostgreSQL 16 configured in `booking-api/.env` must be running for staging/production parity. Local development and tests may use SQLite. The script only checks the configured port and prints a warning when it is unreachable.
-- `VITE_API_URL` in `booking-web/.env` must point to the API port (`http://localhost:8000/api` by default).
-- Change ports with `API_PORT=8001 WEB_PORT=20082 ./dev.sh`.
-- Local email/password login is disabled by default (`AUTH_LOCAL_LOGIN=off` in `booking-api/.env`, `VITE_LOCAL_LOGIN=false` in `booking-web/.env`). Set them to `all` and `true` to test without SSO.
+Optional overrides:
 
-The backend needs both frontend variables in `booking-api/.env` (they serve different purposes):
-
-```
-# SSO redirect target, may include a path
-FRONTEND_APP_URL=http://localhost:20081/peminjaman-ruang
-# CORS and Sanctum origins only, comma separated
-FRONTEND_URL=http://localhost:20081,http://127.0.0.1:20081
+```bash
+API_PORT=8001 WEB_PORT=5174 ./dev.sh
 ```
 
-The per-component steps below remain valid when you only want to run one side.
+To run the scheduler during development, use a separate terminal:
 
-### Dev Login (local only)
-
-For local development the frontend can log in without SSO and switch roles from the top bar. Enable it in `booking-api/.env`:
-
+```bash
+(cd booking-api && php artisan schedule:work)
 ```
+
+Without the scheduler, expired reservations and completed bookings are only processed when their commands are run manually.
+
+## Demo Accounts
+
+`UserSeeder` creates these accounts only when `APP_ENV` is `local` or `testing`. The password is `password` for all of them.
+
+| Role | Slug | Email |
+| --- | --- | --- |
+| Admin | `admin` | `admin@fsm.undip.ac.id` |
+| Staff Akademik | `staff-akademik` | `staff.akademik@fsm.undip.ac.id` |
+| Supervisor Akademik | `spv-akademik` | `spv.akademik@fsm.undip.ac.id` |
+| Wakil Dekan 1 | `wadek1` | `wadek1@fsm.undip.ac.id` |
+| Supervisor Sumberdaya | `spv-sumberdaya` | `spv@fsm.undip.ac.id` |
+| Mahasiswa | `peminjam` | `mahasiswa@student.undip.ac.id` |
+| Mahasiswi | `peminjam` | `mahasiswi@student.undip.ac.id` |
+| Dosen | `dosen` | `dosen@undip.ac.id` |
+
+Demo accounts are never created in staging or production. There, accounts are created on first SSO login. SSO roles `mahasiswa`, `dosen`, and `admin`/`superadmin` map to local roles automatically; other roles are assigned by an administrator. The first admin can also be set with:
+
+```bash
+(cd booking-api && php artisan app:assign-role --email=admin@fsm.undip.ac.id --role=admin)
+```
+
+## Dev Login
+
+Local development can bypass SSO:
+
+```dotenv
+# booking-api/.env
 AUTH_DEV_LOGIN=true
 ```
 
-Then restart the API. `npm run dev` shows a "Ganti akun" button in the top bar and logs in automatically as the default Admin.
+After restarting the server, the top bar shows **Masuk sebagai Admin** when signed out and **Ganti akun** when signed in. The switcher lists one account per role (seeded accounts preferred). Both start a normal Laravel session through `POST /api/dev/login`.
 
-- Default account: `admin@fsm.undip.ac.id` (role Admin).
-- The switch dialog lists one seeded account per role: Admin, Staff Akademik, Supervisor Akademik, Wakil Dekan 1, Supervisor Sumberdaya, Mahasiswa, and Dosen.
-- Only requests from `127.0.0.1`/`::1` are accepted. `APP_ENV=production` always returns 404, even when the flag is on.
-- Logout disables auto-login for the current tab so the SSO flow can be tested. The "Masuk sebagai Admin" button on the landing page re-enables it.
-- Run `php artisan db:seed` first so the demo accounts exist (one per role, plus two Mahasiswa accounts). This only applies to `local`/`testing`.
-- Never enable `AUTH_DEV_LOGIN` on staging or production.
+Guards:
 
-Built previews (`npm run preview`) hide the menu unless `VITE_DEV_LOGIN=true`.
+- `AUTH_DEV_LOGIN` must be explicitly enabled.
+- `APP_ENV` must be `local` or `development`.
+- Requests must come from `127.0.0.1` or `::1`, unless `AUTH_DEV_LOGIN_ALLOW_REMOTE=true`.
+- `APP_ENV=production` always returns 404, even when the flag is on.
 
-### Backend Setup
+## Configuration
 
-1. Navigate to API folder:
+Only the most important variables are listed here. `booking-api/README.md` has the full table.
 
-```bash
-cd booking-api
-```
+| Variable | Purpose |
+| --- | --- |
+| `DB_CONNECTION` | `sqlite`, `mysql`, or `pgsql`. |
+| `FILESYSTEM_DISK` | Default disk; `local` avoids object storage. |
+| `PRIVATE_FILESYSTEM_DRIVER` | Driver for proposal PDFs and room images: `local` or `s3`. |
+| `AUTH_LOCAL_LOGIN` | `off`, `admin`, or `all`. Controls email/password login. |
+| `AUTH_DEV_LOGIN` | Enables loopback-only dev login. |
+| `APP_URL`, `ASSET_URL` | Public URL of the app and its assets, including the gateway prefix. |
+| `SESSION_PATH`, `SESSION_COOKIE` | Session cookie scope; must match the gateway prefix. |
+| `FRONTEND_APP_URL` | Base URL for QR verification links and password reset links. |
+| `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, `SSO_REDIRECT_URI` | SSO client credentials. |
+| `VITE_SSO_CLIENT_ID`, `VITE_SSO_REDIRECT_URI`, `VITE_SSO_LOGIN_URL` | SSO settings for the browser redirect; read at build time. |
+| `VITE_LOCAL_LOGIN` | Shows the email/password form together with `AUTH_LOCAL_LOGIN`; read at build time. |
 
-2. Install dependencies:
+## Environment Matrix
 
-```bash
-composer install
-```
+| Concern | Local development | Tests and E2E | CI | Staging and production |
+| --- | --- | --- | --- | --- |
+| Database | SQLite or MySQL | SQLite `:memory:`; `booking-api/database/e2e-inertia.sqlite` | SQLite and PostgreSQL 16 | PostgreSQL 16 |
+| Private files | `local` or MinIO | `local` | `local` | S3/MinIO or local, per deployment |
+| Authentication | Dev login and/or local login | Dev login for E2E; test helpers for feature tests | Test suite | SSO only; local and dev login off |
+| Scheduler | `php artisan schedule:work` | Not required | Not run | Cron or process manager every minute |
+| Frontend | Vite hot server on 5173 behind Laravel on 8000 | Production build, Laravel on 18100 | Lint, unit test, audit, build, bundle budget, E2E | `public/build` served by Laravel behind the gateway |
 
-3. Setup environment:
+## Reservation Flow
 
-```bash
-copy .env.example .env
-php artisan key:generate
-```
+1. **Create** — the applicant chooses a mode, room slots, purpose, and person in charge. Slots are stored as `PENDING`, the document as `DRAFT`, and the proposal deadline is computed from the active policy.
+2. **Complete the proposal** — event details, person in charge, equipment, and a PDF. The API reports missing fields.
+3. **Submit** — the deadline must not have passed, the proposal must be complete, and the slots must still be free. The document moves to `IN_PROGRESS` and the first approver becomes the current holder.
+4. **Approve** — Staff Akademik, then Supervisor Akademik, then Wakil Dekan 1. An approver can also reject or return the document for revision.
+5. **Finalize** — final approval re-checks every slot and marks the bookings `APPROVED`. Receipts and QR codes become available.
 
-4. Configure database in `.env`.
+Separately:
 
-   PostgreSQL 16 (staging/produksi):
+- A `DRAFT` or `REVISION` document whose deadline passes becomes `EXPIRED`, and its pending bookings are cancelled.
+- The creator or an admin can cancel an active reservation; all pending bookings are released.
+- An approved booking becomes `COMPLETED` after its date passes or when an admin marks it complete.
 
+## Common Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Run Laravel and Vite together. |
+| `(cd booking-api && php artisan migrate:fresh --seed)` | Rebuild the local database. |
+| `(cd booking-api && php artisan schedule:work)` | Run scheduled tasks locally. |
+| `(cd booking-api && php artisan reservations:expire --dry-run)` | Count expiring reservations. |
+| `(cd booking-api && php artisan bookings:complete)` | Mark past bookings as completed. |
+| `(cd booking-api && php artisan app:assign-role --email=... --role=...)` | Assign a role after SSO login. |
+| `(cd booking-api && php artisan test)` | Backend test suite. |
+| `(cd booking-api && npm test)` | Frontend unit tests. |
+| `(cd booking-api && npm run lint)` | ESLint. |
+| `(cd booking-api && npm run build)` | Type-check and build. |
+| `(cd booking-api && npm run budget)` | Per-page bundle size gate (after build). |
+| `(cd booking-api && npm run test:e2e)` | Playwright end-to-end suite. |
+
+## Testing
+
+| Scope | Command | Notes |
+| --- | --- | --- |
+| Backend | `(cd booking-api && php artisan test)` | SQLite `:memory:`; no local data touched. |
+| Backend on PostgreSQL | See [`TESTING.md`](TESTING.md) | Same suite with PostgreSQL 16 credentials. |
+| Frontend unit | `(cd booking-api && npm test)` | Vitest; `resources/js/**/*.test.{ts,tsx}` only. |
+| End-to-end | `(cd booking-api && npm run test:e2e)` | Builds assets, starts Laravel on 18100, uses `booking-api/database/e2e-inertia.sqlite`. |
+| Lint, build, budget | `(cd booking-api && npm run lint && npm run build && npm run budget)` | Same checks as CI. |
+
+CI runs four jobs for pull requests and pushes to `main`:
+
+- `backend` — PHP 8.4, SQLite, `composer audit`, cache smoke test, test suite.
+- `backend-pgsql` — PHP 8.3 with PostgreSQL 16.
+- `frontend` — lint, unit tests, production dependency audit, build, bundle budget.
+- `e2e` — Playwright after `backend` and `frontend` pass.
+
+See [`TESTING.md`](TESTING.md) for the full testing and UAT notes.
+
+## Deployment
+
+See [`DEPLOYMENT.md`](DEPLOYMENT.md) for the complete procedure. The short version:
+
+1. Use `booking-api/.env.staging.example` as the starting point; do not copy the local `.env.example`.
+2. Deploy the release with `composer install --no-dev --optimize-autoloader`.
+3. Build the frontend in `booking-api` with `npm ci && npm run build` after `.env` is in place, because the build reads `ASSET_URL` and the `VITE_*` keys.
+4. On staging, run `php artisan app:verify-environment` (it validates staging-specific values), then migrate and seed `ProductionSeeder`.
+5. Have the first admin log in through SSO once, then assign the role with `app:assign-role`.
+6. Cache configuration, routes, and views.
+7. Proxy one gateway prefix to the Laravel process; it serves pages and assets.
+8. Run the scheduler every minute. A queued worker is not required by the current code, but the scheduler is.
+9. Keep `AUTH_LOCAL_LOGIN=off` and `AUTH_DEV_LOGIN=false`.
+
+## Troubleshooting
+
+**The API cannot connect to the database** — check the service and `DB_CONNECTION`. For SQLite, create `booking-api/database/database.sqlite`. `dev.sh` only warns; it does not start the database.
+
+**Proposal upload or room photo fails** — the private disk is misconfigured. Set `FILESYSTEM_DISK=local` and `PRIVATE_FILESYSTEM_DRIVER=local`, or configure S3/MinIO credentials and bucket.
+
+**Login succeeds but the app shows "menunggu role"** — the account has no role yet. Assign one with `app:assign-role`, then reload.
+
+**The demo accounts are missing** — `UserSeeder` only runs for `local` and `testing`. Check `APP_ENV` and run `php artisan migrate:fresh --seed`.
+
+**Approval cannot find the next approver** — no user in the `FAKULTAS` unit holds the required role. Seed the demo accounts or assign the role.
+
+**Signed out right after login** — the session cookie does not reach the app. `SESSION_PATH` must match the gateway prefix (`/` locally), and `SESSION_SECURE_COOKIE=true` requires HTTPS.
+
+**Blank page or missing assets after deployment** — `ASSET_URL` must include the gateway prefix, and the build must run after `.env` is in place. Rebuild after changing it.
+
+**Reservations never expire** — the scheduler is not running. Use `php artisan schedule:work` locally or cron/PM2 in deployment.
+
+## Documentation
+
+- [Application README](booking-api/README.md) — setup, environment, domain rules, routes, commands.
+- [Testing Guide](TESTING.md) — backend, frontend, E2E, audits, and UAT notes.
+- [Deployment Guide](DEPLOYMENT.md) — staging and production procedure.
+
+## Contributing
+
+1. Branch from `main` and keep changes scoped.
+2. Use conventional commit messages, for example `feat(booking): ...` or `fix(auth): ...`.
+3. Run the relevant checks before opening a pull request:
+   ```bash
+   (cd booking-api && php artisan test)
+   (cd booking-api && npm run lint && npm test && npm run build && npm run budget)
    ```
-   DB_CONNECTION=pgsql
-   DB_HOST=127.0.0.1
-   DB_PORT=5432
-   DB_DATABASE=peminjaman_ruang_staging
-   DB_USERNAME=peminjaman_staging
-   DB_PASSWORD=
-   ```
+4. Open a pull request against `main`. Make sure the `backend`, `backend-pgsql`, `frontend`, and `e2e` jobs pass.
 
-   SQLite (lokal/test):
+## License
 
-   ```
-   DB_CONNECTION=sqlite
-   ```
-
-5. Run migrations and seeders:
-
-Lokal (akun demo):
-
-```bash
-cd booking-api
-php artisan migrate:fresh --seed
-```
-
-Staging/produksi (tanpa akun demo):
-
-```bash
-cd booking-api
-php artisan migrate --force
-php artisan db:seed --class=ProductionSeeder --force
-php artisan app:assign-role --email=admin@fsm.undip.ac.id --role=admin
-```
-
-Setelah role alur baru diisi (Staff Akademik, Supervisor Akademik, Wakil Dekan 1), alihkan dokumen yang masih berjalan ke tahap 1 alur baru:
-
-```bash
-php artisan workflow:reroute-in-progress --dry-run
-php artisan workflow:reroute-in-progress
-```
-
-Perintah ini idempoten; dokumen yang sudah pernah dialihkan tidak diproses ulang.
-
-6. Start development server:
-
-```bash
-php artisan serve
-```
-
-API will be available at `http://localhost:8000`
-
-### Frontend Setup
-
-1. Navigate to web folder:
-
-```bash
-cd booking-web
-```
-
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Setup environment:
-
-```bash
-copy .env.example .env
-```
-
-Configure `.env`:
-
-```
-VITE_API_URL=http://localhost:8000/api
-```
-
-4. Start development server:
-
-```bash
-npm run dev
-```
-
-App will be available at `http://localhost:20081/peminjaman-ruang/`
-
-## 🔑 Default Credentials (local/testing only)
-
-`UserSeeder` hanya membuat akun demo saat `APP_ENV=local` atau `APP_ENV=testing`:
-
-| Role                 | Email                            | Password |
-| -------------------- | -------------------------------- | -------- |
-| Admin                | admin@fsm.undip.ac.id            | password |
-| Staff Akademik       | staff.akademik@fsm.undip.ac.id   | password |
-| Supervisor Akademik  | spv.akademik@fsm.undip.ac.id     | password |
-| Wakil Dekan 1        | wadek1@fsm.undip.ac.id           | password |
-| Supervisor Sumberdaya| spv@fsm.undip.ac.id              | password |
-| Mahasiswa            | mahasiswa@student.undip.ac.id    | password |
-| Dosen                | dosen@undip.ac.id                | password |
-
-⚠️ Akun demo tidak dibuat di staging/produksi. Staging memakai SSO dan `ProductionSeeder`, lalu admin pertama ditetapkan dengan `php artisan app:assign-role --email=<email> --role=admin`.
-
-## 📚 API Endpoints
-
-### Authentication
-
-```
-POST   /api/login
-POST   /api/logout
-GET    /api/user
-```
-
-### Users
-
-```
-GET    /api/users
-POST   /api/users
-GET    /api/users/:id
-PUT    /api/users/:id
-DELETE /api/users/:id
-```
-
-### Roles
-
-```
-GET    /api/roles
-POST   /api/roles
-GET    /api/roles/:id
-PUT    /api/roles/:id
-DELETE /api/roles/:id
-```
-
-### Units
-
-```
-GET    /api/units
-POST   /api/units
-GET    /api/units/:id
-PUT    /api/units/:id
-DELETE /api/units/:id
-```
-
-### Workflows
-
-```
-GET    /api/workflows
-POST   /api/workflows
-GET    /api/workflows/:id
-PUT    /api/workflows/:id
-DELETE /api/workflows/:id
-POST   /api/workflows/:id/steps
-PUT    /api/workflows/:id/steps/:stepId
-DELETE /api/workflows/:id/steps/:stepId
-```
-
-### Documents
-
-```
-GET    /api/documents
-GET    /api/documents/:id
-POST   /api/documents/:id/submit
-POST   /api/documents/:id/approve
-POST   /api/documents/:id/reject
-POST   /api/documents/:id/revise
-GET    /api/documents/:id/file/proposal
-```
-
-## 🎯 Key Features Explained
-
-### 1. Document Visibility System
-
-**Three Document Categories:**
-
-- `my_documents` - Documents created by user
-- `pending_documents` - Documents awaiting the user's approval
-- `processed_documents` - Documents the user has already reviewed
-
-**Admin Override:**
-
-- Admin users see ALL documents in `all_documents` category
-- Useful for system-wide monitoring and auditing
-
-### 2. Document Access Control
-
-Users can view a document if they are:
-
-- The creator of the document
-- Current holder (awaiting their approval)
-- Have processed the document (approved, rejected, or returned it)
-- Admin role
-
-### 3. Workflow Engine
-
-**Dynamic Routing:**
-
-- Satu workflow `UMUM` untuk seluruh reservasi
-- Steps configured with target roles
-- Approver dicari di unit fakultas
-
-**Example Workflow:**
-
-1. Supervisor Sumberdaya memverifikasi
-2. Manajer Tata Usaha menyetujui
-3. Wakil Dekan II menyetujui
-
-### 4. Unit Hierarchy
-
-**7 Unit Categories:**
-
-- FAKULTAS (Faculty)
-- JURUSAN (Department)
-- PRODI (Study Program)
-- HIMA (Student Association)
-- SENAT (Senate)
-- BEM (Student Executive Board)
-- UKM (Student Activity Unit)
-
-**Hierarchical Structure:**
-
-```
-Fakultas Teknik
-├── Teknik Informatika (JURUSAN)
-│   ├── S1 Teknik Informatika (PRODI)
-│   └── HIMA IF (HIMA)
-└── Sistem Informasi (JURUSAN)
-    └── HIMA SI (HIMA)
-```
-
-### 5. Step Management
-
-**Add Step:**
-
-```bash
-POST /api/workflows/:id/steps
-{
-  "step_order": 3,
-  "step_name": "Final Review",
-  "target_role_slug": "admin",
-  "scope_type": "SELF"
-}
-```
-
-**Update Step:**
-
-```bash
-PUT /api/workflows/:id/steps/:stepId
-{
-  "step_name": "Updated Name"
-}
-```
-
-**Delete Step:**
-
-```bash
-DELETE /api/workflows/:id/steps/:stepId
-```
-
-## 🧪 Testing
-
-### Backend Testing
-
-Run all tests:
-
-```bash
-cd booking-api
-php artisan test
-```
-
-### Frontend E2E Testing
-
-E2E memakai Playwright (Chromium, satu worker) dan mencakup login/role, reservasi multi-slot dan multi-ruang, proposal, persetujuan berjenjang, kalender, kebijakan, serta manajemen ruang.
-
-```bash
-cd booking-web
-npx playwright install chromium
-npm run test:e2e
-npm run test:e2e:report
-```
-
-Playwright menyalakan API di `127.0.0.1:18000` dan Vite di `127.0.0.1:20181`, lalu memakai database SQLite khusus `booking-api/database/e2e.sqlite`. Database lokal tidak disentuh. Dev login hanya aktif di lingkungan lokal dan loopback; jangan mengaktifkan `AUTH_DEV_LOGIN` di produksi.
-
-### CI
-
-GitHub Actions menjalankan empat job pada PR ke `main`:
-
-- `backend` — `php artisan test` dengan PHP 8.4/SQLite, `composer audit`, dan smoke test `route:cache`/`config:cache`.
-- `backend-pgsql` — `php artisan test` dengan PHP 8.3 dan PostgreSQL 16.
-- `web` — `npm run lint`, `npm test`, `npm audit --omit=dev`, dan `npm run build`.
-- `e2e` — Playwright Chromium setelah `backend` dan `web` hijau.
-
-Aktifkan branch protection untuk `main` dan jadikan `backend`, `backend-pgsql`, `web`, serta `e2e` sebagai required status checks. Ini dilakukan manual di GitHub Settings, bukan dari repository.
-
-`vendor/bin/pint --test` belum dijadikan gate karena repo belum format-clean; reformasi format dilakukan di PR terpisah.
-
-### API Testing with Postman
-
-1. Import collection: `booking-api/Booking-API.postman_collection.json`
-2. Set environment variable `base_url` to `http://localhost:8000/api`
-3. Run "Login" request to get token
-4. Token auto-saves for subsequent requests
-
-### Manual Testing
-
-See [TESTING.md](TESTING.md) for comprehensive testing guide.
-
-## 📦 Deployment
-
-See [DEPLOYMENT.md](DEPLOYMENT.md) for production deployment guide.
-
-### Quick Deploy Checklist
-
-Backend:
-
-- [ ] Set `APP_ENV=production`
-- [ ] Set `APP_DEBUG=false`
-- [ ] Configure database
-- [ ] Run `composer install --optimize-autoloader --no-dev`
-- [ ] Copy `booking-api/.env.staging.example` to `.env` and fill secrets
-- [ ] Run `php artisan key:generate`
-- [ ] Run `php artisan app:verify-environment`
-- [ ] Run `php artisan migrate --force`
-- [ ] Run `php artisan db:seed --class=ProductionSeeder --force`
-- [ ] Run `php artisan app:assign-role --email=<admin> --role=admin`
-- [ ] Run `php artisan config:cache && php artisan route:cache && php artisan view:cache`
-- [ ] Set proper file permissions
-
-Frontend:
-
-- [ ] Update `VITE_API_URL` to production API
-- [ ] Run `npm run build`
-- [ ] Deploy `dist/` folder to web server
-- [ ] Configure web server for SPA routing
-
-## 🐛 Common Issues
-
-### CORS Errors
-
-**Solution:** Update `SANCTUM_STATEFUL_DOMAINS` in backend `.env` to include frontend domain.
-
-### 401 Unauthorized
-
-**Solution:** Check token is being sent in Authorization header. Verify token hasn't expired.
-
-### Token Not Persisting
-
-**Solution:** Check browser localStorage. Ensure token is saved after successful login.
-
-### Documents Not Showing
-
-**Solution:**
-
-- Verify user has correct role and unit assignments
-- Check document workflow matches user's unit category
-- Ensure user is in workflow step's target role
-
-## 📖 Documentation
-
-- [Frontend README](booking-web/README.md) - Frontend architecture and setup
-- [Backend API Documentation](booking-api/README.md) - API endpoints and models
-- [Testing Guide](TESTING.md) - Comprehensive testing procedures
-- [Deployment Guide](DEPLOYMENT.md) - Production deployment instructions
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open Pull Request
-
-## 📝 License
-
-This project is proprietary and confidential.
-
-## 👥 Support
-
-For support and questions:
-
-- Create an issue in the repository
-- Contact the development team
-
-## 🎉 Acknowledgments
-
-- Laravel framework for robust backend
-- React ecosystem for modern frontend
-- shadcn/ui for beautiful components
-- TanStack for excellent state management tools
-
----
-
-**Built with ❤️ for efficient document workflow management**
+This project is proprietary and confidential. All rights reserved.

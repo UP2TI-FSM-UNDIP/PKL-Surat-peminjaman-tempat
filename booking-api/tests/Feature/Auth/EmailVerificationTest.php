@@ -42,7 +42,8 @@ class EmailVerificationTest extends TestCase
             ['id' => $user->id, 'hash' => sha1('wrong-email')]
         );
 
-        $this->actingAs($user)->get($verificationUrl);
+        // Positif: hash salah ditolak 403, bukan sekadar email tidak berubah.
+        $this->actingAs($user)->get($verificationUrl)->assertForbidden();
 
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }

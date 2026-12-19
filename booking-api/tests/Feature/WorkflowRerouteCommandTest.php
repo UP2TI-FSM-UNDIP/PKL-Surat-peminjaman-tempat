@@ -7,7 +7,6 @@ use App\Models\DocumentLog;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
 use Tests\Feature\Concerns\CreatesReservationFixtures;
 use Tests\TestCase;
 
@@ -25,11 +24,32 @@ class WorkflowRerouteCommandTest extends TestCase
         }
     }
 
+    private function key($document): string
+    {
+        return $document->public_id ?: (string) $document->id;
+    }
+
+    private function submit($document): void
+    {
+        $this->actingAs($document->creator)
+            ->post("/peminjam/pinjam/{$this->key($document)}/submit")
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Peminjaman diajukan.');
+    }
+
+    private function approveAs(\App\Models\User $approver, $document): void
+    {
+        $role = $approver->role->slug;
+        $this->actingAs($approver)
+            ->post("/{$role}/{$this->key($document)}/approve", ['note' => 'OK'])
+            ->assertRedirect("/{$role}")
+            ->assertSessionHas('success', 'Keputusan tersimpan.');
+    }
+
     private function inFlightDocumentAtOldStep()
     {
         $document = $this->makeCompleteDraftReservation();
-        Sanctum::actingAs($document->creator);
-        $this->postJson("/api/documents/{$document->id}/submit")->assertOk();
+        $this->submit($document);
 
         $oldHolder = $this->userWithRole('spv-sumberdaya');
         $document->fresh()->update([
@@ -76,8 +96,7 @@ class WorkflowRerouteCommandTest extends TestCase
 
         // Setelah tahap 1 disetujui, menjalankan ulang perintah tidak mengembalikan dokumen ke tahap 1.
         $staff = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'staff-akademik'))->firstOrFail();
-        Sanctum::actingAs($staff);
-        $this->postJson("/api/documents/{$document->id}/approve", ['note' => 'OK'])->assertOk();
+        $this->approveAs($staff, $document);
         $this->assertSame(2, $document->fresh()->current_step_order);
 
         $this->artisan('workflow:reroute-in-progress')->assertSuccessful();
@@ -90,18 +109,15 @@ class WorkflowRerouteCommandTest extends TestCase
     private function newFlowDocumentAtStep(int $targetStep)
     {
         $document = $this->makeCompleteDraftReservation();
-        Sanctum::actingAs($document->creator);
-        $this->postJson("/api/documents/{$document->id}/submit")->assertOk();
+        $this->submit($document);
 
         if ($targetStep >= 2) {
             $staff = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'staff-akademik'))->firstOrFail();
-            Sanctum::actingAs($staff);
-            $this->postJson("/api/documents/{$document->id}/approve", ['note' => 'OK'])->assertOk();
+            $this->approveAs($staff, $document);
         }
         if ($targetStep >= 3) {
             $spvAkademik = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'spv-akademik'))->firstOrFail();
-            Sanctum::actingAs($spvAkademik);
-            $this->postJson("/api/documents/{$document->id}/approve", ['note' => 'OK'])->assertOk();
+            $this->approveAs($spvAkademik, $document);
         }
 
         return $document->fresh();

@@ -9,8 +9,5 @@
   },
   "peerDependencies": {
     "typescript": "^5.5.3"
-  },
-  "dependencies": {
-    "docx-preview": "^0.3.7"
   }
 }

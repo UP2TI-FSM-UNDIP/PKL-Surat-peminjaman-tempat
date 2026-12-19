@@ -1,0 +1,66 @@
+import { usePage } from '@inertiajs/react';
+import { useState } from 'react';
+
+import { TopBar } from '@/layouts/TopBar';
+import { LoginModal } from '@/components/LoginModal';
+import { RollLink } from '@/components/common/RollLink';
+import { Button } from '@/components/ui/button/button';
+import { Callout } from '@/components/ui/callout';
+import { useFlashToast } from '@/hooks/use-flash-toast';
+import { startSsoLogin } from '@/lib/sso';
+
+export default function Landing() {
+  const { app } = usePage<{ app: { assetBase: string; basePath: string; localLogin: boolean } }>().props;
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  // Halaman ini tidak memakai GuestLayout (agar modal profil tidak muncul),
+  // jadi flash error SSO harus ditampilkan langsung di sini.
+  useFlashToast();
+
+  // Login langsung ke SSO; modal hanya dipakai bila login lokal diaktifkan.
+  const handleLogin = () => {
+    if (app.localLogin) {
+      setIsLoginModalOpen(true);
+      return;
+    }
+    setLoginError(startSsoLogin());
+  };
+
+  return (
+    // Satu layar penuh tanpa scroll: header + hero (teks & ilustrasi berdampingan).
+    <div className='flex h-svh flex-col overflow-hidden bg-background text-foreground'>
+      <TopBar onLoginClick={handleLogin} />
+      {app.localLogin && (
+        <LoginModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} />
+      )}
+
+      <main className='mx-auto grid min-h-0 w-full max-w-6xl flex-1 items-center gap-8 px-6 py-6 md:grid-cols-2 md:gap-12'>
+        <section className='text-center md:text-left animate-in fade-in slide-in-from-bottom-2 duration-700'>
+          <p className='text-sm font-semibold text-primary'>Fakultas Sains dan Matematika UNDIP</p>
+          <h1 className='mt-3 font-semibold leading-[1.05] tracking-[-0.03em] text-foreground text-[2.75rem] lg:text-[3.5rem]'>
+            Peminjaman Ruang
+          </h1>
+          <p className='mx-auto mt-4 max-w-md text-[0.9375rem] leading-relaxed text-muted-foreground md:mx-0 lg:text-[1.0625rem]'>
+            Ajukan dan pantau peminjaman ruang secara daring.
+          </p>
+          <div className='mt-7'>
+            <Button size='lg' onClick={handleLogin} className='w-full sm:w-auto'>
+              <RollLink>Masuk dengan SSO UNDIP</RollLink>
+            </Button>
+            {loginError && <Callout tone='danger' className='mt-4 text-left'>{loginError}</Callout>}
+          </div>
+        </section>
+
+        <div className='hidden min-h-0 items-center justify-center md:flex'>
+          {/* Ilustrasi PNG transparan, tanpa kotak pembungkus. */}
+          <img
+            src={`${app.assetBase}illustration.png`}
+            alt='Ilustrasi kalender peminjaman ruang'
+            className='aspect-square h-auto max-h-[min(64svh,520px)] w-auto object-contain animate-in fade-in zoom-in-95 duration-700 delay-150'
+          />
+        </div>
+      </main>
+    </div>
+  );
+}

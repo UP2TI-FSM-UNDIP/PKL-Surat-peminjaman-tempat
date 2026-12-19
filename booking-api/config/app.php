@@ -55,6 +55,13 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | Aset hasil build (Vite) dapat disajikan dari CDN atau subpath terpisah.
+    | Kosongkan untuk memakai origin aplikasi.
+    */
+
+    'asset_url' => env('ASSET_URL'),
+
+    /*
     | URL aplikasi frontend (termasuk subpath), dipakai untuk tautan di QR code
     | bukti peminjaman. Berbeda dengan FRONTEND_URL yang dipakai CORS (origin saja).
     */

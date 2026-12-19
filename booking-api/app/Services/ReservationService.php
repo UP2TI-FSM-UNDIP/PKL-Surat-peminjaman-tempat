@@ -40,7 +40,8 @@ class ReservationService
 
             $conflicts = $this->findConflicts($slots);
             if ($conflicts) {
-                throw ValidationException::withMessages(['slots' => ['Beberapa slot bentrok.'], 'conflicts' => $conflicts]);
+                // Hanya pesan: detail konflik (array bertingkat) tidak bisa masuk MessageBag redirect; wizard memeriksa ulang sendiri.
+                throw ValidationException::withMessages(['slots' => ['Beberapa slot bentrok.']]);
             }
 
             foreach ($slots as $slot) {
@@ -232,19 +233,24 @@ class ReservationService
             ->where('status', 'APPROVED')
             ->orderBy('id')
             ->get()
-            ->filter(function (Document $document) use ($now) {
-                if ($document->roomBookings->contains(fn (RoomBooking $booking) => $booking->status === 'COMPLETED')) {
-                    return false;
-                }
-
-                $start = $this->earliestStartFromBookings(
-                    $document->roomBookings->whereIn('status', ['PENDING', 'APPROVED'])
-                );
-
-                return $start !== null && $now->lt($start);
-            })
+            ->filter(fn (Document $document) => $this->isCancellableApproved($document, $now))
             ->values()
             ->all();
+    }
+
+    /** APPROVED, belum ada booking selesai, dan jadwal pertama belum dimulai. */
+    public function isCancellableApproved(Document $document, ?CarbonImmutable $now = null): bool
+    {
+        if ($document->status !== 'APPROVED'
+            || $document->roomBookings->contains(fn (RoomBooking $booking) => $booking->status === 'COMPLETED')) {
+            return false;
+        }
+
+        $start = $this->earliestStartFromBookings(
+            $document->roomBookings->whereIn('status', ['PENDING', 'APPROVED'])
+        );
+
+        return $start !== null && ($now ?? CarbonImmutable::now('Asia/Jakarta'))->lt($start);
     }
 
     public function earliestBookingStart(Document $document): ?CarbonImmutable
@@ -301,7 +307,8 @@ class ReservationService
 
     public function summary(Document $document): array
     {
-        $document->load(['roomBookings.room', 'logs']);
+        // loadMissing: jangan menimpa logs.user.role yang sudah dimuat showDocument().
+        $document->loadMissing(['roomBookings.room', 'logs']);
 
         return [
             'document' => $document,
