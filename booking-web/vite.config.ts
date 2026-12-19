@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
   if (!base.startsWith('/') || !base.endsWith('/')) {
     throw new Error('VITE_BASE_PATH harus diawali dan diakhiri dengan "/"');
   }
+  const stagingTarget = env.STAGING_PROXY_TARGET;
+  const stagingPrefix = `${base}staging`;
 
   return {
     base,
@@ -25,6 +27,21 @@ export default defineConfig(({ mode }) => {
       host: true,
       allowedHosts: ['apps-fsm.undip.ac.id', 'localhost', '10.137.58.124', '10.137.58.142'],
     },
+    // Gateway hanya meneruskan prefix base ke port preview ini; staging Inertia menumpang
+    // di `${base}staging/` dan diteruskan tanpa prefix ke STAGING_PROXY_TARGET.
+    preview: stagingTarget
+      ? {
+          proxy: {
+            [`^${stagingPrefix}(/|$)`]: {
+              target: stagingTarget,
+              // Prefix yang dibuang dikirim balik agar Laravel/Inertia membuat URL lengkap.
+              // Header X-Forwarded-* dari gateway diteruskan apa adanya (tanpa xfwd).
+              headers: { 'X-Forwarded-Prefix': stagingPrefix },
+              rewrite: (p: string) => p.slice(stagingPrefix.length).replace(/^(?!\/)/, '/'),
+            },
+          },
+        }
+      : undefined,
     optimizeDeps: {
       esbuildOptions: {
         supported: {
