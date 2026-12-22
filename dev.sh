@@ -73,7 +73,7 @@ tcp_open() {
 
 # --- Prasyarat ---------------------------------------------------------------
 
-command -v php >/dev/null 2>&1 || die "php tidak ditemukan. Pasang PHP 8.2+ lebih dulu."
+command -v php >/dev/null 2>&1 || die "php tidak ditemukan. Pasang PHP 8.3+ lebih dulu."
 command -v curl >/dev/null 2>&1 || die "curl tidak ditemukan. Pasang curl lebih dulu."
 
 [[ -f "$API_DIR/artisan" ]] || die "Folder booking-api tidak lengkap (artisan tidak ada)."
