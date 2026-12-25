@@ -42,7 +42,12 @@ export function createProxy(routes) {
         },
       },
       (up) => {
-        res.writeHead(up.statusCode, up.rawHeaders);
+        // Nama file di build/assets memuat hash isi, jadi aman disimpan browser selamanya.
+        const immutable = up.statusCode === 200 && hit.path.startsWith('/build/assets/');
+        res.writeHead(
+          up.statusCode,
+          immutable ? [...up.rawHeaders, 'Cache-Control', 'public, max-age=31536000, immutable'] : up.rawHeaders,
+        );
         up.pipe(res);
       },
     );

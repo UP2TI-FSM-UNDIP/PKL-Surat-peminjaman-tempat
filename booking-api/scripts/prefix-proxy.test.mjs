@@ -42,3 +42,23 @@ test('proxy meneruskan method, body, prefix, dan header redirect', async () => {
   proxy.close();
   backend.close();
 });
+
+test('hanya aset build ber-hash yang ditemukan mendapat Cache-Control immutable', async () => {
+  const backend = http.createServer((req, res) => {
+    res.writeHead(req.url.includes('hilang') ? 404 : 200, { 'Content-Type': 'text/plain', 'Set-Cookie': ['a=1', 'b=2'] }).end('isi');
+  });
+  await new Promise((r) => backend.listen(0, '127.0.0.1', r));
+  const proxy = createProxy(parseRoutes(`/app=http://127.0.0.1:${backend.address().port}`));
+  await new Promise((r) => proxy.listen(0, '127.0.0.1', r));
+  const get = (path) => fetch(`http://127.0.0.1:${proxy.address().port}/app${path}`);
+
+  const asset = await get('/build/assets/app-abc123.js');
+  assert.equal(asset.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+  assert.deepEqual(asset.headers.getSetCookie(), ['a=1', 'b=2']);
+  assert.equal(await asset.text(), 'isi');
+  for (const path of ['/build/assets/hilang.js', '/build/manifest.json', '/illustration.png', '/peminjam']) {
+    assert.equal((await get(path)).headers.get('cache-control'), null, path);
+  }
+  proxy.close();
+  backend.close();
+});
