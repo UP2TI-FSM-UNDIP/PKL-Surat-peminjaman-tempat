@@ -231,6 +231,11 @@ class ReservationService
                 ->orderBy('start_time'),
         ])
             ->where('status', 'APPROVED')
+            // Saring riwayat di database; isCancellableApproved tetap penentu akhir.
+            ->whereDoesntHave('roomBookings', fn ($query) => $query->where('status', 'COMPLETED'))
+            ->whereHas('roomBookings', fn ($query) => $query
+                ->whereIn('status', ['PENDING', 'APPROVED'])
+                ->where('booking_date', '>=', $now->toDateString()))
             ->orderBy('id')
             ->get()
             ->filter(fn (Document $document) => $this->isCancellableApproved($document, $now))
