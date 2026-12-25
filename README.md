@@ -316,7 +316,7 @@ CI runs four jobs for pull requests that target `main`, pushes to `main`, and ma
 - `backend`: PHP 8.4, SQLite, `composer audit`, cache smoke test, test suite.
 - `backend-pgsql`: PHP 8.3 with PostgreSQL 16, `composer audit`.
 - `frontend`: lint, unit tests, production dependency audit, build, bundle budget.
-- `e2e`: Playwright after `backend` and `frontend` pass.
+- `e2e`: Playwright after `backend` and `frontend` pass, split into three shards on separate runners.
 
 See [`TESTING.md`](TESTING.md) for the full testing and UAT notes.
 
