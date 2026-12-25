@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Document;
+use Carbon\CarbonInterface;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -70,7 +71,7 @@ class PeminjamPagesTest extends TestCase
             ->get('/peminjam?from=kemarin&to=besok')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('calendar.from', now('Asia/Jakarta')->startOfMonth()->toDateString()));
+                ->where('calendar.from', now('Asia/Jakarta')->startOfMonth()->startOfWeek(CarbonInterface::SUNDAY)->toDateString()));
     }
 
     public function test_daftar_pengajuan_milik_sendiri_dengan_filter_status(): void

@@ -13,7 +13,6 @@ test('tombol dev masuk sebagai admin dan membuka dashboard', async ({ page }) =>
   await page.goto('/');
   await page.getByRole('button', { name: 'Masuk sebagai Admin' }).click();
   // TopBar.devLogin memuat ulang halaman; landing (guest) lalu mengarahkan admin ke /admin.
-  // Kalender dashboard lalu me-reload props dengan ?from=&to= rentang grid, jadi query boleh ada.
   await page.waitForURL(/\/admin(?:\?.*)?$/);
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   assertNoPageErrors();

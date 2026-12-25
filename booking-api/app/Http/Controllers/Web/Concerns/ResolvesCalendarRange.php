@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Concerns;
 use App\Models\Room;
 use App\Services\CalendarService;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
@@ -12,7 +13,7 @@ use Inertia\OptionalProp;
 
 /**
  * Rentang kalender dari query `from`/`to`/`room_id` (partial reload
- * BookingCalendar). Query tidak valid jatuh ke bulan berjalan.
+ * BookingCalendar). Query tidak valid jatuh ke grid bulan berjalan.
  */
 trait ResolvesCalendarRange
 {
@@ -83,11 +84,16 @@ trait ResolvesCalendarRange
         return [$today, $today];
     }
 
-    /** @return array{0: string, 1: string, 2: null} */
+    /**
+     * Grid enam minggu (mulai Minggu) yang ditampilkan FullCalendar untuk bulan
+     * berjalan, agar BookingCalendar tidak meminta ulang rentangnya saat dibuka.
+     *
+     * @return array{0: string, 1: string, 2: null}
+     */
     private function currentMonthRange(): array
     {
-        $today = CarbonImmutable::today('Asia/Jakarta');
+        $from = CarbonImmutable::today('Asia/Jakarta')->startOfMonth()->startOfWeek(CarbonInterface::SUNDAY);
 
-        return [$today->startOfMonth()->toDateString(), $today->endOfMonth()->toDateString(), null];
+        return [$from->toDateString(), $from->addDays(41)->toDateString(), null];
     }
 }

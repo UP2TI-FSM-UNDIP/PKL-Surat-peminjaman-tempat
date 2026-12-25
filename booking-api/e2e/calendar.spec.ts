@@ -134,3 +134,19 @@ test('matriks ketersediaan ruang bisa dicoba ulang setelah partial reload gagal'
   await expect(page.getByText(/ruang kosong di seluruh rentang/)).toBeVisible();
   await expect(alert).toHaveCount(0);
 });
+
+test('kalender tidak dimuat ulang saat dashboard dibuka', async ({ page }) => {
+  const reloads: string[] = [];
+  page.on('request', (request) => {
+    if (request.headers()['x-inertia-partial-data'] === 'calendar') reloads.push(request.url());
+  });
+  await loginAs(page, 'peminjam');
+  await page.goto('/peminjam');
+  await expect(page.locator('.fc-daygrid-day')).toHaveCount(42);
+
+  // Ganti bulan adalah pemuatan pertama; pemuatan saat halaman dibuka akan tercatat sebelumnya.
+  const next = page.waitForResponse((response) => response.request().headers()['x-inertia-partial-data'] === 'calendar');
+  await page.locator('.fc-next-button').click();
+  await next;
+  expect(reloads).toHaveLength(1);
+});

@@ -16,7 +16,7 @@ const ADMIN_ONLY = [
 /** Role salah dialihkan ke beranda role-nya (EnsureHasRole), sama dengan guard SPA di main. */
 async function expectRedirected(page: Page, path: string, home: '/peminjam' | '/admin' | '/menunggu-role') {
   await page.goto(path);
-  // Beranda peminjam menambah ?from=&to= rentang kalender setelah mount.
+  // Beranda peminjam memakai ?from=&to= saat rentang kalender diganti.
   await expect(page, path).toHaveURL(new RegExp(`^[^?]*${home}/?(?:\\?.*)?$`));
 }
 
