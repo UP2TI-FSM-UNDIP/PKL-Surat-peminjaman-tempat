@@ -53,9 +53,9 @@ export default function Landing() {
         </section>
 
         <div className='hidden min-h-0 items-center justify-center md:flex'>
-          {/* Ilustrasi PNG transparan, tanpa kotak pembungkus. */}
+          {/* Ilustrasi transparan, tanpa kotak pembungkus. */}
           <img
-            src={`${app.assetBase}illustration.png`}
+            src={`${app.assetBase}illustration.webp`}
             alt='Ilustrasi kalender peminjaman ruang'
             className='aspect-square h-auto max-h-[min(64svh,520px)] w-auto object-contain animate-in fade-in zoom-in-95 duration-700 delay-150'
           />

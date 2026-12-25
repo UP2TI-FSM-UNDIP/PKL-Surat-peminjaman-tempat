@@ -83,7 +83,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                             </p>
                         </div>
                         <img
-                            src={`${app.assetBase}illustration.png`}
+                            src={`${app.assetBase}illustration.webp`}
                             alt="FSM Illustration"
                             className="w-full max-w-[260px] h-auto drop-shadow-2xl brightness-110 contrast-105"
                         />
