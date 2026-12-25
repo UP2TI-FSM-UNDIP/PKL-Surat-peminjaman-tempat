@@ -14,11 +14,10 @@ class SubmissionController extends Controller
     public function index(Request $request, DocumentService $documents): Response
     {
         $status = (string) $request->query('status', '');
-        $lists = $documents->listDocuments($request->user(), [
+        $mine = $documents->listDocuments($request->user(), 'my', [
             'mine' => 1,
             'status' => $status !== '' && $status !== 'ALL' ? $status : null,
         ]);
-        $mine = $lists['my_documents'];
 
         return Inertia::render('peminjam/pinjam/index', [
             'status' => $status === 'ALL' ? '' : $status,

@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Document;
 use App\Models\DocumentLog;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -17,120 +19,101 @@ class DocumentService
         $this->workflowEngine = $workflowEngine;
     }
 
-    public function listDocuments(User $user, array $filters): array
+    /** Satu daftar dokumen: `my` (milik sendiri), `pending` (antrean), atau `processed` (riwayat). */
+    public function listDocuments(User $user, string $list, array $filters = []): LengthAwarePaginator
     {
-        $isAdmin = $user->role?->slug === 'admin';
-        $perPage = $filters['per_page'] ?? 10;
-        $search = $filters['q'] ?? null;
+        $documents = $this->documentQuery($user, $list, $filters)
+            ->latest()
+            ->paginate($filters['per_page'] ?? 10, ['*'], "page_{$list}");
 
-        if ($isAdmin) {
-            return $this->listDocumentsForAdmin($user, $filters, $perPage, $search);
-        }
-
-        return $this->listDocumentsForUser($user, $filters, $perPage, $search);
-    }
-
-    private function listDocumentsForAdmin(User $user, array $filters, int $perPage, ?string $search): array
-    {
-        $baseQuery = Document::with(['workflow', 'currentHolder', 'creator', 'unit', 'logs']);
-
-        if (!empty($filters['workflow_id'])) {
-            $baseQuery->where('workflow_id', $filters['workflow_id']);
-        }
-        if (!empty($filters['unit_id'])) {
-            $baseQuery->where('unit_id', $filters['unit_id']);
-        }
-
-        $myQuery = clone $baseQuery;
-        // `mine=1`: halaman "Pengajuan saya" admin hanya menampilkan dokumen buatannya sendiri.
-        if (filter_var($filters['mine'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-            $myQuery->where('creator_id', $user->id);
-        }
-        if (!empty($filters['status'])) {
-            $myQuery->whereIn('status', $this->statusFilter($filters['status']));
-        }
-        $this->applySearch($myQuery, $search);
-        $myDocuments = $myQuery->latest()->paginate($perPage, ['*'], 'page_my');
-
-        $pendingQuery = clone $baseQuery;
-        $pendingQuery->whereIn('status', ['IN_PROGRESS', 'REVISION']);
-        $this->applySearch($pendingQuery, $search);
-        $pendingDocuments = $pendingQuery->latest()->paginate($perPage, ['*'], 'page_pending');
-
-        $processedQuery = clone $baseQuery;
-        $processedQuery->whereIn('status', ['APPROVED', 'REJECTED', 'RETURNED', 'EXPIRED', 'CANCELLED']);
-        $this->applySearch($processedQuery, $search);
-        $processedDocuments = $processedQuery->latest()->paginate($perPage, ['*'], 'page_processed');
-
-        return [
-            'my_documents' => $myDocuments,
-            'pending_documents' => $pendingDocuments,
-            'processed_documents' => $processedDocuments,
-        ];
-    }
-
-    private function listDocumentsForUser(User $user, array $filters, int $perPage, ?string $search): array
-    {
-        $myDocumentsQuery = Document::with(['workflow', 'currentHolder.role', 'creator', 'unit', 'logs.user.unit'])
-            ->where('creator_id', $user->id);
-
-        if (!empty($filters['status'])) {
-            $myDocumentsQuery->whereIn('status', $this->statusFilter($filters['status']));
-        }
-        if (!empty($filters['workflow_id'])) {
-            $myDocumentsQuery->where('workflow_id', $filters['workflow_id']);
-        }
-
-        $this->applySearch($myDocumentsQuery, $search);
-        $myDocuments = $myDocumentsQuery->latest()->paginate($perPage, ['*'], 'page_my');
-
-        $myDocuments->getCollection()->transform(function ($doc) {
-            $doc->current_holder_info = $doc->currentHolder ? [
-                'id' => $doc->currentHolder->id,
-                'name' => $doc->currentHolder->name,
-                'role' => $doc->currentHolder->role?->name ?? 'Unknown',
-            ] : null;
-            return $doc;
-        });
-
-        $pendingDocumentsQuery = Document::with(['workflow', 'creator', 'unit'])
-            ->where('current_holder_id', $user->id)
-            ->whereIn('status', ['IN_PROGRESS', 'REVISION']);
-
-        if (!empty($filters['workflow_id'])) {
-            $pendingDocumentsQuery->where('workflow_id', $filters['workflow_id']);
-        }
-
-        $this->applySearch($pendingDocumentsQuery, $search);
-        $pendingDocuments = $pendingDocumentsQuery->latest()->paginate($perPage, ['*'], 'page_pending');
-
-        $processedDocumentIds = DocumentLog::where('user_id', $user->id)
-            ->whereIn('action', ['APPROVED', 'REJECTED', 'RETURNED'])
-            ->pluck('document_id')
-            ->unique();
-
-        $processedDocumentsQuery = Document::with(['workflow', 'currentHolder', 'creator', 'unit', 'logs.user.role'])
-            ->whereIn('id', $processedDocumentIds)
-            ->where(function ($query) use ($user) {
-                $query->where('current_holder_id', '!=', $user->id)
-                      ->orWhereNull('current_holder_id');
+        if ($list === 'my' && !$user->isAdmin()) {
+            $documents->getCollection()->transform(function ($doc) {
+                $doc->current_holder_info = $doc->currentHolder ? [
+                    'id' => $doc->currentHolder->id,
+                    'name' => $doc->currentHolder->name,
+                    'role' => $doc->currentHolder->role?->name ?? 'Unknown',
+                ] : null;
+                return $doc;
             });
-
-        if (!empty($filters['status'])) {
-            $processedDocumentsQuery->whereIn('status', $this->statusFilter($filters['status']));
-        }
-        if (!empty($filters['workflow_id'])) {
-            $processedDocumentsQuery->where('workflow_id', $filters['workflow_id']);
         }
 
-        $this->applySearch($processedDocumentsQuery, $search);
-        $processedDocuments = $processedDocumentsQuery->latest()->paginate($perPage, ['*'], 'page_processed');
+        return $documents;
+    }
+
+    /**
+     * Angka dashboard: hitungan dari 100 pengajuan terbaru milik user,
+     * plus total antrean/riwayat untuk approver.
+     */
+    public function dashboardStats(User $user): array
+    {
+        $mine = $this->documentQuery($user, 'my', ['mine' => 1])->latest()->limit(100)->pluck('status');
+        $count = fn (array $statuses) => $mine->intersect($statuses)->count();
 
         return [
-            'my_documents' => $myDocuments,
-            'pending_documents' => $pendingDocuments,
-            'processed_documents' => $processedDocuments,
+            'total' => $mine->count(),
+            'approved' => $count(['APPROVED']),
+            'in_progress' => $count(['IN_PROGRESS']),
+            'needs_action' => $count(['DRAFT', 'REVISION']),
+            'pending' => $this->documentQuery($user, 'pending')->count(),
+            'processed' => $this->documentQuery($user, 'processed')->count(),
         ];
+    }
+
+    private function documentQuery(User $user, string $list, array $filters = []): Builder
+    {
+        $query = $user->isAdmin()
+            ? $this->adminDocumentQuery($user, $list, $filters)
+            : $this->userDocumentQuery($user, $list, $filters);
+
+        if (!empty($filters['workflow_id'])) {
+            $query->where('workflow_id', $filters['workflow_id']);
+        }
+        $this->applySearch($query, $filters['q'] ?? null);
+
+        return $query;
+    }
+
+    private function adminDocumentQuery(User $user, string $list, array $filters): Builder
+    {
+        $query = Document::with(['workflow', 'currentHolder', 'creator', 'unit', 'logs']);
+
+        if (!empty($filters['unit_id'])) {
+            $query->where('unit_id', $filters['unit_id']);
+        }
+
+        return match ($list) {
+            'my' => $query
+                // `mine=1`: halaman "Pengajuan saya" admin hanya menampilkan dokumen buatannya sendiri.
+                ->when(filter_var($filters['mine'] ?? false, FILTER_VALIDATE_BOOLEAN), fn ($q) => $q->where('creator_id', $user->id))
+                ->when(!empty($filters['status']), fn ($q) => $q->whereIn('status', $this->statusFilter($filters['status']))),
+            'pending' => $query->whereIn('status', ['IN_PROGRESS', 'REVISION']),
+            'processed' => $query->whereIn('status', ['APPROVED', 'REJECTED', 'RETURNED', 'EXPIRED', 'CANCELLED']),
+        };
+    }
+
+    private function userDocumentQuery(User $user, string $list, array $filters): Builder
+    {
+        $query = match ($list) {
+            'my' => Document::with(['workflow', 'currentHolder.role', 'creator', 'unit', 'logs.user.unit'])
+                ->where('creator_id', $user->id),
+            'pending' => Document::with(['workflow', 'creator', 'unit'])
+                ->where('current_holder_id', $user->id)
+                ->whereIn('status', ['IN_PROGRESS', 'REVISION']),
+            'processed' => Document::with(['workflow', 'currentHolder', 'creator', 'unit', 'logs.user.role'])
+                ->whereIn('id', DocumentLog::select('document_id')
+                    ->where('user_id', $user->id)
+                    ->whereIn('action', ['APPROVED', 'REJECTED', 'RETURNED']))
+                ->where(function ($query) use ($user) {
+                    $query->where('current_holder_id', '!=', $user->id)
+                          ->orWhereNull('current_holder_id');
+                }),
+        };
+
+        if ($list !== 'pending' && !empty($filters['status'])) {
+            $query->whereIn('status', $this->statusFilter($filters['status']));
+        }
+
+        return $query;
     }
 
     private function applySearch($query, ?string $search): void

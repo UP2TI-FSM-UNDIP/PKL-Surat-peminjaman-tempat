@@ -39,14 +39,14 @@ class ApprovalController extends Controller
 
     public function index(Request $request): Response
     {
-        $pending = $this->documents->listDocuments($request->user(), [])['pending_documents'];
+        $pending = $this->documents->listDocuments($request->user(), 'pending');
 
         return Inertia::render('approval/queue', $this->listProps($request, $pending));
     }
 
     public function history(Request $request): Response
     {
-        $processed = $this->documents->listDocuments($request->user(), [])['processed_documents'];
+        $processed = $this->documents->listDocuments($request->user(), 'processed');
 
         return Inertia::render('approval/history', $this->listProps($request, $processed));
     }
