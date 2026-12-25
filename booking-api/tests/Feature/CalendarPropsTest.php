@@ -71,12 +71,29 @@ class CalendarPropsTest extends TestCase
         ])->get("/peminjam?{$query}");
     }
 
-    /** Query tidak valid jatuh ke bulan berjalan (ResolvesCalendarRange), bukan 422. */
+    /** Query tidak valid jatuh ke grid bulan berjalan (ResolvesCalendarRange), bukan 422. */
     private function assertBulanBerjalan(TestResponse $response): void
     {
         $response->assertOk()
-            ->assertJsonPath('props.calendar.from', now('Asia/Jakarta')->startOfMonth()->toDateString())
-            ->assertJsonPath('props.calendar.to', now('Asia/Jakarta')->endOfMonth()->toDateString());
+            // 1 November 2026 hari Minggu; grid enam minggu berakhir 12 Desember.
+            ->assertJsonPath('props.calendar.from', '2026-11-01')
+            ->assertJsonPath('props.calendar.to', '2026-12-12');
+    }
+
+    public function test_rentang_default_sama_dengan_grid_enam_minggu_kalender(): void
+    {
+        $this->actingAs($this->reservationOn('2026-12-01')->creator);
+
+        $this->assertBulanBerjalan($this->calendarPage(''));
+
+        // 1 Agustus 2026 hari Sabtu, 1 Februari 2027 hari Senin.
+        foreach (['2026-08-31' => ['2026-07-26', '2026-09-05'], '2027-02-28' => ['2027-01-31', '2027-03-13']] as $today => [$from, $to]) {
+            Carbon::setTestNow(Carbon::parse("{$today} 23:30:00", 'Asia/Jakarta'));
+            $this->calendarPage('')
+                ->assertOk()
+                ->assertJsonPath('props.calendar.from', $from)
+                ->assertJsonPath('props.calendar.to', $to);
+        }
     }
 
     public function test_calendar_contract_and_range_filter(): void
