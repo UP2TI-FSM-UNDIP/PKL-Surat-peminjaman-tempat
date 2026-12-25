@@ -311,12 +311,13 @@ Separately:
 | End-to-end | `(cd booking-api && npm run test:e2e)` | Builds assets, starts Laravel on 18100, uses `booking-api/database/e2e-inertia.sqlite`. |
 | Lint, build, budget | `(cd booking-api && npm run lint && npm run build && npm run budget)` | Same checks as CI. |
 
-CI runs four jobs for pull requests that target `main`, pushes to `main`, and manual dispatch:
+CI runs five jobs for pull requests that target `main`, pushes to `main`, and manual dispatch:
 
-- `backend`: PHP 8.4, SQLite, `composer audit`, cache smoke test, test suite.
-- `backend-pgsql`: PHP 8.3 with PostgreSQL 16, `composer audit`.
-- `frontend`: lint, unit tests, production dependency audit, build, bundle budget.
-- `e2e`: Playwright after `backend` and `frontend` pass, split into three shards on separate runners.
+- `audit`: `composer audit` and `npm audit` for production dependencies. No other job waits for it, so an advisory does not hide test results, but it still has to pass.
+- `backend`: PHP 8.4, SQLite, cache smoke test, test suite.
+- `backend-pgsql`: PHP 8.3 with PostgreSQL 16.
+- `frontend`: lint, unit tests, build, bundle budget.
+- `e2e`: Playwright, split into three shards on separate runners. It does not wait for the other jobs.
 
 See [`TESTING.md`](TESTING.md) for the full testing and UAT notes.
 
@@ -369,7 +370,7 @@ See [`DEPLOYMENT.md`](DEPLOYMENT.md) for the complete procedure. The short versi
    (cd booking-api && php artisan test)
    (cd booking-api && npm run lint && npm test && npm run build && npm run budget)
    ```
-4. Open a pull request against `main`. Make sure the `backend`, `backend-pgsql`, `frontend`, and `e2e` jobs pass.
+4. Open a pull request against `main`. Make sure the `audit`, `backend`, `backend-pgsql`, `frontend`, and `e2e` jobs pass.
 
 ## License
 
