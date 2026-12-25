@@ -64,6 +64,40 @@ class PeminjamPagesTest extends TestCase
             ->assertJsonMissingPath('props.stats');
     }
 
+    public function test_statistik_dashboard_dari_100_pengajuan_terbaru_dan_total_antrean(): void
+    {
+        $holder = $this->userWithRole('staff-akademik');
+        $copy = fn (array $overrides, int $count) => collect(range(1, $count))->map(function () use ($overrides) {
+            $document = $this->document->replicate(['public_id']);
+            $document->forceFill($overrides)->save();
+
+            return $document;
+        });
+        // Di luar 100 terbaru: tidak ikut dihitung.
+        $copy(['creator_id' => $holder->id, 'status' => 'REJECTED', 'created_at' => now()->subDay()], 3);
+        $copy(['creator_id' => $holder->id, 'status' => 'APPROVED', 'created_at' => now()], 97);
+        $copy(['creator_id' => $holder->id, 'status' => 'IN_PROGRESS', 'created_at' => now()], 1);
+        $copy(['creator_id' => $holder->id, 'status' => 'REVISION', 'created_at' => now()], 2);
+        // Antrean dan riwayat; dua log pada dokumen yang sama dihitung satu kali.
+        $copy(['current_holder_id' => $holder->id, 'status' => 'IN_PROGRESS'], 12);
+        $copy(['status' => 'APPROVED'], 11)->each(fn ($document) => $document->logs()->createMany([
+            ['user_id' => $holder->id, 'action' => 'RETURNED'],
+            ['user_id' => $holder->id, 'action' => 'APPROVED'],
+        ]));
+
+        $this->actingAs($holder)
+            ->get('/peminjam')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('stats', [
+                'total' => 100,
+                'approved' => 97,
+                'in_progress' => 1,
+                'needs_action' => 2,
+                'pending' => 12,
+                'processed' => 11,
+            ]));
+    }
+
     public function test_rentang_kalender_tidak_valid_jatuh_ke_bulan_ini(): void
     {
         $this->actingAs($this->document->creator)
