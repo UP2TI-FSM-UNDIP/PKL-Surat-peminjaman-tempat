@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Document;
 use App\Models\Room;
 use App\Models\User;
+use App\Services\ReservationService;
 use Carbon\Carbon;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
@@ -209,6 +210,33 @@ class SupervisorCancellationTest extends TestCase
         $this->assertContains($future->id, $ids);
         $this->assertNotContains($past->id, $ids);
         $this->assertNotContains($draft->id, $ids);
+    }
+
+    public function test_daftar_memakai_jam_mulai_hari_ini_dan_booking_yang_masih_aktif(): void
+    {
+        // Sekarang 2026-11-20 10:00 WIB.
+        $laterToday = $this->approvedDocument('2026-12-01');
+        $laterToday->roomBookings()->update(['booking_date' => '2026-11-20', 'start_time' => '13:00', 'end_time' => '15:00']);
+
+        $startedToday = $this->approvedDocument('2026-12-02');
+        $startedToday->roomBookings()->update(['booking_date' => '2026-11-20']);
+
+        $partlyCompleted = $this->approvedDocumentWithSlots([['booking_date' => '2026-12-09'], ['booking_date' => '2026-12-10']]);
+        $partlyCompleted->roomBookings()->orderBy('booking_date')->first()->update(['status' => 'COMPLETED']);
+
+        $partlyStarted = $this->approvedDocumentWithSlots([['booking_date' => '2026-12-03'], ['booking_date' => '2026-12-04']]);
+        $partlyStarted->roomBookings()->orderBy('booking_date')->first()->update(['booking_date' => '2026-11-19']);
+
+        $cancelledBooking = $this->approvedDocument('2026-12-05');
+        $cancelledBooking->roomBookings()->update(['status' => 'CANCELLED']);
+
+        // Slot lampau yang batal tidak menghalangi slot mendatang.
+        $firstCancelled = $this->approvedDocumentWithSlots([['booking_date' => '2026-12-07'], ['booking_date' => '2026-12-08']]);
+        $firstCancelled->roomBookings()->orderBy('booking_date')->first()->update(['booking_date' => '2026-11-19', 'status' => 'CANCELLED']);
+
+        $documents = app(ReservationService::class)->cancellableApprovedDocuments();
+
+        $this->assertSame([$laterToday->id, $firstCancelled->id], collect($documents)->pluck('id')->all());
     }
 
     public function test_slot_pertama_sudah_dimulai_tapi_slot_lain_masih_future_ditolak(): void
