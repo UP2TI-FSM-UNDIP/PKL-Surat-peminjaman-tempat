@@ -213,6 +213,33 @@ class ApprovalPagesTest extends TestCase
         $this->assertSame($this->approvers['staff-akademik']->id, $document->current_holder_id);
     }
 
+    public function test_domain_exception_generik_tetap_dianggap_galat_internal(): void
+    {
+        Log::spy();
+        $this->mock(WorkflowEngine::class, function ($mock) {
+            $mock->shouldReceive('approveDocument')
+                ->once()
+                ->andThrow(new \DomainException('Detail domain generik yang tidak boleh tampil'));
+        });
+
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->from("/staff-akademik/{$this->key()}")
+            ->post("/staff-akademik/{$this->key()}/approve")
+            ->assertRedirect("/staff-akademik/{$this->key()}")
+            ->assertSessionHas('error', 'Gagal menyetujui dokumen. Silakan coba lagi.');
+
+        $this->assertSame('IN_PROGRESS', $this->document->fresh()->status);
+
+        Log::shouldHaveReceived('error')->once()->withArgs(function (string $message, array $context) {
+            return $message === 'Failed to approve document'
+                && $context['document_id'] === $this->document->id
+                && $context['action'] === 'approve'
+                && $context['exception'] === \DomainException::class
+                && ! array_key_exists('reason', $context)
+                && ! str_contains(json_encode($context), 'Detail domain generik');
+        });
+    }
+
     public function test_approval_galat_lain_menampilkan_pesan_umum_dan_log_aman(): void
     {
         Log::spy();

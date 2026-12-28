@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Exceptions\ApprovalDomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Document\ApproveDocumentRequest;
 use App\Http\Requests\Document\RejectDocumentRequest;
@@ -87,8 +88,8 @@ class ApprovalController extends Controller
 
     /**
      * Aturan disalin dari API dokumen lama: hanya pemegang saat ini,
-     * hanya dokumen IN_PROGRESS. Hanya galat domain yang menampilkan pesannya;
-     * galat lain memakai pesan umum agar detail internal tidak bocor.
+     * hanya dokumen IN_PROGRESS. Hanya ApprovalDomainException yang menampilkan
+     * pesannya; galat lain memakai pesan umum agar detail internal tidak bocor.
      */
     private function process(Request $request, string $documentId, string $action, \Closure $run): RedirectResponse
     {
@@ -102,7 +103,7 @@ class ApprovalController extends Controller
         try {
             $run($document);
         } catch (\Throwable $e) {
-            $safe = $e instanceof \DomainException;
+            $safe = $e instanceof ApprovalDomainException;
             $context = [
                 'document_id' => $document->id,
                 'action' => $action,
