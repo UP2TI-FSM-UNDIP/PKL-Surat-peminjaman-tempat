@@ -6,6 +6,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class RejectDocumentRequest extends FormRequest
 {
+    public const NOTE_MIN_LENGTH = 10;
+
     public function authorize(): bool
     {
         return true;
@@ -14,7 +16,7 @@ class RejectDocumentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'note' => 'required|string|min:10',
+            'note' => 'required|string|min:'.self::NOTE_MIN_LENGTH,
         ];
     }
 
@@ -22,7 +24,7 @@ class RejectDocumentRequest extends FormRequest
     {
         return [
             'note.required' => 'Alasan penolakan wajib diisi',
-            'note.min'       => 'Alasan penolakan minimal 10 karakter',
+            'note.min'       => 'Alasan penolakan minimal '.self::NOTE_MIN_LENGTH.' karakter',
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Exceptions\ApprovalDomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Document\ApproveDocumentRequest;
 use App\Http\Requests\Document\RejectDocumentRequest;
@@ -9,7 +10,7 @@ use App\Http\Requests\Document\ReviseDocumentRequest;
 use App\Models\Document;
 use App\Services\DocumentService;
 use App\Services\ReservationService;
-use Illuminate\Database\QueryException;
+use App\Services\WorkflowEngine;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -21,7 +22,7 @@ use Inertia\Response;
  * Antrean, riwayat, detail, dan aksi approval untuk ketiga role approver
  * (Staff Akademik, Supervisor Akademik, Wakil Dekan 1).
  * Role (dan base path halaman) diambil dari prefix route; logika workflow
- * tetap di DocumentService.
+ * ada di WorkflowEngine.
  */
 class ApprovalController extends Controller
 {
@@ -33,8 +34,10 @@ class ApprovalController extends Controller
         'revise' => 'Gagal mengembalikan dokumen. Silakan coba lagi.',
     ];
 
-    public function __construct(private DocumentService $documents)
-    {
+    public function __construct(
+        private DocumentService $documents,
+        private WorkflowEngine $workflow,
+    ) {
     }
 
     public function index(Request $request): Response
@@ -68,7 +71,7 @@ class ApprovalController extends Controller
     public function approve(ApproveDocumentRequest $request, string $documentId): RedirectResponse
     {
         return $this->process($request, $documentId, 'approve',
-            fn (Document $document) => $this->documents->approveDocument($document, $request->user(), $request->validated()['note'] ?? null));
+            fn (Document $document) => $this->workflow->approveDocument($document, $request->user(), $request->validated()['note'] ?? null));
     }
 
     public function reject(RejectDocumentRequest $request, string $documentId): RedirectResponse
@@ -85,7 +88,8 @@ class ApprovalController extends Controller
 
     /**
      * Aturan disalin dari API dokumen lama: hanya pemegang saat ini,
-     * hanya dokumen IN_PROGRESS; kegagalan workflow dilaporkan ke pengguna.
+     * hanya dokumen IN_PROGRESS. Hanya ApprovalDomainException yang menampilkan
+     * pesannya; galat lain memakai pesan umum agar detail internal tidak bocor.
      */
     private function process(Request $request, string $documentId, string $action, \Closure $run): RedirectResponse
     {
@@ -98,10 +102,19 @@ class ApprovalController extends Controller
 
         try {
             $run($document);
-        } catch (\Exception $e) {
-            Log::error("Failed to {$action} document", ['document_id' => $document->id, 'error' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            $safe = $e instanceof ApprovalDomainException;
+            $context = [
+                'document_id' => $document->id,
+                'action' => $action,
+                'exception' => $e::class,
+            ];
+            if ($safe) {
+                $context['reason'] = $e->getMessage();
+            }
+            Log::error("Failed to {$action} document", $context);
 
-            return back()->with('error', $e instanceof QueryException ? self::FAILURE_MESSAGES[$action] : $e->getMessage());
+            return back()->with('error', $safe ? $e->getMessage() : self::FAILURE_MESSAGES[$action]);
         }
 
         return redirect()->route($this->role($request).'.home')->with('success', 'Keputusan tersimpan.');

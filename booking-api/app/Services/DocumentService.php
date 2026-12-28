@@ -198,11 +198,6 @@ class DocumentService
         return $document->fresh(['currentHolder', 'roomBookings']);
     }
 
-    public function approveDocument(Document $document, User $user, ?string $note): string
-    {
-        return $this->workflowEngine->approveDocument($document, $user, $note);
-    }
-
     public function reviseDocument(Document $document, User $user, string $note): string
     {
         return $this->workflowEngine->reviseDocument($document, $user, $note);
