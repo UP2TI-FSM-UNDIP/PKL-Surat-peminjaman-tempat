@@ -43,7 +43,7 @@ class WorkflowEngine
 
         foreach ($pending as $booking) {
             if (!$booking->approve($actor)) {
-                throw new \Exception(
+                throw new \DomainException(
                     "Ruangan {$booking->room?->name} pada " . $booking->booking_date->format('d-m-Y') .
                     ' ' . substr($booking->start_time, 0, 5) . '-' . substr($booking->end_time, 0, 5) .
                     ' sudah dipakai booking lain yang disetujui. Kembalikan dokumen untuk revisi jadwal/ruangan.',
@@ -161,7 +161,7 @@ class WorkflowEngine
     {
         $facultyUnit = Unit::where('category', 'FAKULTAS')->first();
         if (!$facultyUnit) {
-            throw new \Exception('Unit FAKULTAS tidak ditemukan.');
+            throw new \DomainException('Unit FAKULTAS tidak ditemukan.');
         }
 
         $approver = User::where('unit_id', $facultyUnit->id)
@@ -169,7 +169,7 @@ class WorkflowEngine
             ->first();
 
         if (!$approver) {
-            throw new \Exception("Approver '{$step->target_role_slug}' di unit fakultas tidak ditemukan.");
+            throw new \DomainException("Approver '{$step->target_role_slug}' di unit fakultas tidak ditemukan.");
         }
 
         return $approver;

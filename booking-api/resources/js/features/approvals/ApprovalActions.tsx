@@ -9,6 +9,8 @@ import { appPath } from '@/lib/http';
 
 type Action = 'approve' | 'reject' | 'revise';
 
+const REJECT_NOTE_MIN_LENGTH = 10;
+
 /**
  * Setujui / revisi / tolak. Server mengarahkan kembali ke antrean dengan
  * flash sukses; kegagalan workflow datang sebagai flash error.
@@ -18,10 +20,12 @@ export function ApprovalActions({ basePath, documentId }: { basePath: string; do
   const [note, setNote] = useState('');
   const [pending, setPending] = useState(false);
 
+  const trimmedNote = note.trim();
+
   const submit = (current: Action) =>
     router.post(
       appPath(`${basePath}/${documentId}/${current}`),
-      { note: current === 'approve' ? note.trim() || null : note },
+      { note: current === 'approve' ? trimmedNote || null : trimmedNote },
       {
         preserveScroll: true,
         onStart: () => setPending(true),
@@ -34,7 +38,7 @@ export function ApprovalActions({ basePath, documentId }: { basePath: string; do
       },
     );
 
-  const invalid = action === 'reject' ? note.trim().length < 10 : action === 'revise' ? note.trim().length === 0 : false;
+  const invalid = action === 'reject' ? trimmedNote.length < REJECT_NOTE_MIN_LENGTH : action === 'revise' ? trimmedNote.length === 0 : false;
 
   return (
     <>
@@ -56,7 +60,7 @@ export function ApprovalActions({ basePath, documentId }: { basePath: string; do
           <DialogHeader>
             <DialogTitle>{action === 'approve' ? 'Setujui pengajuan' : action === 'revise' ? 'Kembalikan untuk revisi' : 'Tolak pengajuan'}</DialogTitle>
             <DialogDescription>
-              {action === 'approve' ? 'Catatan opsional.' : action === 'revise' ? 'Catatan wajib.' : 'Catatan minimal 10 karakter.'}
+              {action === 'approve' ? 'Catatan opsional.' : action === 'revise' ? 'Catatan wajib.' : `Catatan minimal ${REJECT_NOTE_MIN_LENGTH} karakter.`}
             </DialogDescription>
           </DialogHeader>
           <Textarea aria-label="Catatan" placeholder="Tulis catatan…" className="rounded-xl" value={note} onChange={(event) => setNote(event.target.value)} rows={4} />

@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Models\Document;
 use App\Models\User;
 use App\Services\DocumentService;
+use App\Services\WorkflowEngine;
 use Database\Seeders\BookingPolicySeeder;
 use Database\Seeders\WorkflowSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Feature\Concerns\CreatesReservationFixtures;
 use Tests\TestCase;
@@ -166,10 +168,21 @@ class ApprovalPagesTest extends TestCase
             ->assertSessionHasErrors(['note' => 'Alasan penolakan minimal 10 karakter']);
 
         $this->actingAs($this->approvers['staff-akademik'])
-            ->post("/staff-akademik/{$this->key()}/reject", ['note' => 'Jadwal tidak sesuai.'])
+            ->from("/staff-akademik/{$this->key()}")
+            ->post("/staff-akademik/{$this->key()}/reject", ['note' => '   pendek   '])
+            ->assertRedirect("/staff-akademik/{$this->key()}")
+            ->assertSessionHasErrors(['note' => 'Alasan penolakan minimal 10 karakter']);
+
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->post("/staff-akademik/{$this->key()}/reject", ['note' => '  Jadwal OK.  '])
             ->assertRedirect('/staff-akademik');
 
         $this->assertSame('REJECTED', $this->document->fresh()->status);
+        $this->assertDatabaseHas('document_logs', [
+            'document_id' => $this->document->id,
+            'action' => 'REJECTED',
+            'note' => 'Jadwal OK.',
+        ]);
     }
 
     public function test_revisi_mengembalikan_dokumen_ke_peminjam(): void
@@ -183,6 +196,47 @@ class ApprovalPagesTest extends TestCase
             ->assertRedirect('/staff-akademik');
 
         $this->assertSame('REVISION', $this->document->fresh()->status);
+    }
+
+    public function test_approval_galat_domain_menampilkan_pesan_aman(): void
+    {
+        $this->approvers['spv-akademik']->delete();
+
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->from("/staff-akademik/{$this->key()}")
+            ->post("/staff-akademik/{$this->key()}/approve")
+            ->assertRedirect("/staff-akademik/{$this->key()}")
+            ->assertSessionHas('error', "Approver 'spv-akademik' di unit fakultas tidak ditemukan.");
+
+        $document = $this->document->fresh();
+        $this->assertSame('IN_PROGRESS', $document->status);
+        $this->assertSame($this->approvers['staff-akademik']->id, $document->current_holder_id);
+    }
+
+    public function test_approval_galat_lain_menampilkan_pesan_umum_dan_log_aman(): void
+    {
+        Log::spy();
+        $this->mock(WorkflowEngine::class, function ($mock) {
+            $mock->shouldReceive('approveDocument')
+                ->once()
+                ->andThrow(new \RuntimeException('SQLSTATE[08006] koneksi rahasia'));
+        });
+
+        $this->actingAs($this->approvers['staff-akademik'])
+            ->from("/staff-akademik/{$this->key()}")
+            ->post("/staff-akademik/{$this->key()}/approve")
+            ->assertRedirect("/staff-akademik/{$this->key()}")
+            ->assertSessionHas('error', 'Gagal menyetujui dokumen. Silakan coba lagi.');
+
+        $this->assertSame('IN_PROGRESS', $this->document->fresh()->status);
+
+        Log::shouldHaveReceived('error')->once()->withArgs(function (string $message, array $context) {
+            return $message === 'Failed to approve document'
+                && $context['document_id'] === $this->document->id
+                && $context['action'] === 'approve'
+                && $context['exception'] === \RuntimeException::class
+                && ! array_key_exists('reason', $context);
+        });
     }
 
     public function test_dokumen_bukan_in_progress_tidak_dapat_diproses(): void
